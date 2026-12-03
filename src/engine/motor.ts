@@ -8,6 +8,7 @@ import {
   calcSupervisorCom, calcTransferido, fmt, type SituacaoCaptacao,
 } from './calculos';
 import { compDe, dsrDaCompetencia, nomeComp, r2 } from './calendario';
+import { MOTIVOS_CENTRAL, MOTIVO_NOVA_INSTALACAO } from './regras';
 
 export interface OpcoesMotor { planilha?: boolean }
 
@@ -104,6 +105,22 @@ export function calcularCompetencia(
       situacao = 'Receber Diferença Ass.'; parcela = '2/2'; osRef = primeiraOS;
     }
 
+    // Especificação §4.2: precisa de OS de central (motivos 1, 2, 3, 29, 45) ou de nova instalação/virada (46)
+    // concluída até o fim do mês. A central pode ter sido concluída antes; o tanque precisa ser do mês.
+    if (!planilha && situacao && situacao !== 'Receber Diferença Ass.') {
+      const temCentral = (osPorCliente.get(conta.codTotvs) ?? []).some(o => o.dtConclusao && o.dtConclusao <= fimMes
+        && (MOTIVOS_CENTRAL.includes(o.motivo) || o.motivo === MOTIVO_NOVA_INSTALACAO));
+      if (!temCentral) {
+        add({
+          profId: prof?.id ?? `sem-id:${c.vendedorSF}`, equipeId, modulo: 'COM', tipo: 'captacao', categoria: 'Captações',
+          chave: `${chave}|semcentral`, parcela: '-', valor: 0, data: osRef?.dtConclusao ?? c.criadoEm, origemIds: [c.id, ...(osRef ? [osRef.nr] : [])], classificacao: 'atencao', situacao: 'Aguardando OS',
+          motivos: ['Tanque entregue, mas falta a OS de central (motivos 1, 2, 3, 29 ou 45) ou de nova instalação/virada (46) concluída até o fim do mês'], clienteNome: conta.nome,
+          memoria: { formula: 'Sem cálculo até a OS de central ou de nova instalação ser concluída', passos: ['Regra da central e da nova instalação (especificação §4.2)'], origem: [{ sistema: 'Salesforce', tipo: 'Captação', id: c.id, desc: conta.nome }] },
+        });
+        continue;
+      }
+    }
+
     if (!situacao) {
       if (compDe(c.criadoEm) === comp && osTanques.length === 0) add({
         profId: prof?.id ?? `sem-id:${c.vendedorSF}`, equipeId, modulo: 'COM', tipo: 'captacao', categoria: 'Captações',
@@ -197,13 +214,44 @@ export function calcularCompetencia(
     if (classificacao !== 'bloqueado') pagosNovos[`${chave}#1/1`] = comp;
   }
 
+  // ---------------- Acordos comerciais ESOS0306 (peças e serviços de condomínio) ----------------
+  // Especificação §4.7: situação "Atendida" com conclusão no mês; Nº Proposta = acordo; premissa de 1 parcela e 0% de
+  // desconto (20%) salvo informação em contrário; não duplicar OS já lançada pelo Salesforce; sem equipe = não considerado.
+  const osJaLancadas = new Set(ds.oportunidades.filter(o => o.sync && o.osRef).map(o => o.osRef!));
+  const profByTotvs = new Map(ds.profissionais.filter(x => x.codTotvs).map(x => [x.codTotvs!, x]));
+  const contaByTotvs = new Map(ds.contas.filter(c => c.codTotvs).map(c => [c.codTotvs!, c]));
+  for (const ac of ds.acordos ?? []) {
+    if (!ac.sync || ac.situacao !== 'Atendida' || compDe(ac.dtConclusao) !== comp) continue;
+    const prof = profByTotvs.get(ac.codRepres);
+    const conta = contaByTotvs.get(ac.codCliente);
+    const chave = `ACO|${ac.nr}`;
+    const parcelas = ac.parcelas ?? 1, desconto = ac.desconto ?? 0;
+    const calc = calcPecas(ac.valor, desconto, parcelas, p, { planilha });
+    const motivos: string[] = [];
+    let classificacao = 'liberado' as Lancamento['classificacao'];
+    let valor = calc.valor;
+    if (ac.parcelas == null || ac.desconto == null) motivos.push('Acordo sem parcelas/desconto no TOTVS: considerado 1 parcela e 0% de desconto (premissa da especificação)');
+    if (ac.osRef && osJaLancadas.has(ac.osRef)) { classificacao = 'bloqueado'; motivos.push(`OS ${ac.osRef} já lançada pela oportunidade do Salesforce`); valor = 0; }
+    const pago = jaPago(chave, ['1/1']);
+    if (pago) { classificacao = 'bloqueado'; motivos.push(`Acordo já pago em ${pago}`); valor = 0; }
+    const semEquipe = !prof || !prof.equipeId || prof.desligado || prof.cargo !== 'consultor';
+    if (semEquipe) { classificacao = 'atencao'; motivos.push(`Representante ${ac.codRepres} sem consultor ativo em equipe: não considerado`); valor = 0; }
+    add({
+      profId: prof?.id ?? `sem-id:${ac.codRepres}`, equipeId: prof?.equipeId ?? 'sem-equipe', modulo: prof?.modulo ?? 'COM', tipo: 'pecas',
+      categoria: 'Peças e serviços', chave, parcela: '1/1', valor, classificacao, motivos, clienteNome: conta?.nome, data: ac.dtConclusao!, origemIds: [ac.nr, ...(ac.osRef ? [ac.osRef] : [])],
+      situacao: 'Acordo ESOS0306',
+      memoria: { formula: 'Valor do serviço × 20% (1 parcela, sem desconto) ou 10%', passos: calc.passos, origem: [{ sistema: 'TOTVS', tipo: 'Acordo ESOS0306', id: ac.nr, desc: `${fmt.brl(ac.valor)} · concluído em ${ac.dtConclusao!.split('-').reverse().join('/')}` }] },
+    });
+    if (classificacao === 'liberado' || (classificacao === 'atencao' && !semEquipe)) pagosNovos[`${chave}#1/1`] = comp;
+  }
+
   // ---------------- Novos negócios (Pós-Vendas) ----------------
   for (const oc of ds.ocorrencias) {
     if (!oc.sync || !NN_TIPOS.includes(oc.tipo) || compDe(oc.conclusao) !== comp) continue;
     const prof = profBySF.get(oc.ownerSF);
     const conta = contaById.get(oc.contaId);
     const chave = `NN|${oc.tipo}|${oc.contaId}`;
-    const nn = calcNovoNegocio(oc.tipo, oc.baseKg ?? 0, oc.precoKg ?? 0, oc.valor ?? 0, p);
+    const nn = calcNovoNegocio(oc.tipo, oc.baseKg ?? 0, oc.precoKg ?? 0, oc.valor ?? 0, p, { condominio: conta?.segmento === 'Condomínio', consumoKgMes: oc.consumoKgMes });
     const motivos: string[] = [];
     let classificacao = 'liberado' as Lancamento['classificacao'];
     let valor = nn.valor;

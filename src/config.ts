@@ -29,7 +29,7 @@ export const CONFIG: Config = {
   supabase: { url: 'https://kwadhzmdaakxkztggigm.supabase.co', chave: 'sb_publishable_8kEj3zY3ebOMZDYutUBv5A_wbLELNIM' },
   intervaloSegundos: 5,
   hoje: '',
-  modulos: ['COM'],
+  modulos: ['COM', 'PV'],
   login: 'demo',
   faixa: 'AMBIENTE DE SIMULAÇÃO · dados 100% fictícios · Salesforce e TOTVS simulados · data simulada 30/11/2026',
 };

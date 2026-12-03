@@ -40,12 +40,17 @@ export interface SFOcorrencia {
   id: string; numero: string; contaId: string; ownerSF: string; tipo: TipoOcorrencia;
   abertura: string; conclusao: string | null; noPrazo: boolean;
   recipiente?: string | null; qtd?: number; baseKg?: number; precoKg?: number; valor?: number; sync: boolean;
+  consumoKgMes?: number; clienteOriginal?: string | null;
 }
 
 // ---------- TOTVS Datasul (simulado) ----------
 export interface TotvsOS { // ESOS0301
   nr: string; codCliente: string; motivo: number; situacao: 'Aberta' | 'Atendida' | 'Executada';
   dtConclusao: string | null; item: string; recipiente: string | null; qt: number; codRepres: string; sync: boolean;
+}
+export interface TotvsAcordo { // ESOS0306 · acordos comerciais (peças/serviços de condomínio)
+  nr: string; codCliente: string; situacao: 'Aberta' | 'Atendida' | 'Cancelada'; dtConclusao: string | null;
+  valor: number; codRepres: string; parcelas?: number; desconto?: number; osRef?: string | null; sync: boolean;
 }
 export interface TotvsRepresentante { // ESCD0114
   cod: string; nome: string; ativo: boolean; departamento: 'Comercial' | 'Pós-Vendas'; supervisorCod: string | null;
@@ -56,6 +61,7 @@ export interface Dataset {
   regionais: Regional[]; bases: Base[]; equipes: Equipe[]; profissionais: Profissional[];
   contas: SFConta[]; captacoes: SFCaptacao[]; oportunidades: SFOportunidade[]; ocorrencias: SFOcorrencia[];
   os: TotvsOS[]; representantes: TotvsRepresentante[]; faturamento: TotvsFaturamento[];
+  acordos?: TotvsAcordo[];
   metasPV: Record<string, Record<string, number>>; // profId -> comp -> meta lucro bruto
   ocorrenciasSup: Record<string, Record<string, number>>; // equipeId -> comp -> % no prazo
   recipientes?: Record<string, number>; // código -> capacidade em kg (quando vem da fonte real)
@@ -74,6 +80,7 @@ export interface Params {
   pv: {
     faixas: FaixaLB[]; ocorrenciaMinimo: number; pctConsumoExtra: number; pctReativacao: number;
     pctIndicacao: number; pctFidelizacao: number; pctComodato: number; supPct: number;
+    pctReativacaoAlta: number; reativacaoKgAlta: number;
   };
   dsr: { modo: 'auto' | 'manual'; manual: Record<string, number> };
   recipientes: Record<string, number>;

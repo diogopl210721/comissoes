@@ -53,6 +53,7 @@ CREATE TABLE entrada.profissionais (
   base_id nvarchar(20) NULL,
   regional_id nvarchar(20) NULL,
   equipe_id nvarchar(20) NULL,
+  localidade nvarchar(60) NULL,
   usuario_salesforce nvarchar(40) NULL,
   codigo_representante nvarchar(20) NULL,
   email nvarchar(120) NOT NULL,
@@ -114,6 +115,26 @@ CREATE TABLE entrada.ordens_servico (
   recipiente nvarchar(20) NULL,
   quantidade int NOT NULL,
   codigo_representante nvarchar(20) NOT NULL,
+  endereco_entrega nvarchar(200) NULL,
+  cep nvarchar(9) NULL,
+  qt_retorno int NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (numero)
+);
+GO
+
+-- Acordos comerciais (peças e serviços de condomínio) · origem: TOTVS ESOS0306 · Fase 1
+IF OBJECT_ID('entrada.acordos') IS NULL
+CREATE TABLE entrada.acordos (
+  numero nvarchar(20) NOT NULL,
+  codigo_cliente nvarchar(20) NOT NULL,
+  situacao nvarchar(20) NOT NULL,
+  data_conclusao date NULL,
+  valor_servico decimal(14,4) NOT NULL,
+  codigo_representante nvarchar(20) NOT NULL,
+  parcelas int NULL,
+  desconto_pct decimal(14,4) NULL,
+  os_numero nvarchar(20) NULL,
   carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
   PRIMARY KEY (numero)
 );
@@ -166,6 +187,8 @@ CREATE TABLE entrada.ocorrencias (
   base_kg decimal(14,4) NULL,
   preco_kg decimal(14,4) NULL,
   valor decimal(14,4) NULL,
+  consumo_kg_mes decimal(14,4) NULL,
+  cliente_original nvarchar(160) NULL,
   carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
   PRIMARY KEY (id)
 );
@@ -177,6 +200,28 @@ CREATE TABLE entrada.ocorrencias_equipe (
   equipe_id nvarchar(20) NOT NULL,
   competencia nvarchar(7) NOT NULL,
   pct_no_prazo decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (equipe_id, competencia)
+);
+GO
+
+-- Percentual de DSR por localidade · origem: RH (calendário) · Fase 1
+IF OBJECT_ID('entrada.dsr_localidade') IS NULL
+CREATE TABLE entrada.dsr_localidade (
+  localidade nvarchar(60) NOT NULL,
+  competencia nvarchar(7) NOT NULL,
+  pct_dsr decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (localidade, competencia)
+);
+GO
+
+-- Posições (vagas) por equipe e mês · origem: Comercial (cadastro na plataforma) · Fase 1
+IF OBJECT_ID('entrada.posicoes_equipe') IS NULL
+CREATE TABLE entrada.posicoes_equipe (
+  equipe_id nvarchar(20) NOT NULL,
+  competencia nvarchar(7) NOT NULL,
+  posicoes int NOT NULL,
   carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
   PRIMARY KEY (equipe_id, competencia)
 );

@@ -139,8 +139,9 @@ export function calcLucroBrutoPV(lucro: number, meta: number, atendimento: numbe
   };
 }
 
-export function calcNovoNegocio(tipo: string, baseKg: number, precoKg: number, valorComodato: number, p: Params) {
+export function calcNovoNegocio(tipo: string, baseKg: number, precoKg: number, valorComodato: number, p: Params, extra: { condominio?: boolean; consumoKgMes?: number } = {}) {
   const pv = p.pv;
+  const reatAlta = tipo === 'reativacao' && (!!extra.condominio || (extra.consumoKgMes ?? 0) >= pv.reativacaoKgAlta);
   const mapa: Record<string, [number, string]> = {
     consumo_extra: [pv.pctConsumoExtra, 'Consumo extra'], reativacao: [pv.pctReativacao, 'Reativação'],
     indicacao: [pv.pctIndicacao, 'Indicação'], fid_contasim: [pv.pctFidelizacao, 'Fidelização Conta Sim'],
@@ -150,7 +151,10 @@ export function calcNovoNegocio(tipo: string, baseKg: number, precoKg: number, v
     const v = r2(valorComodato * pv.pctComodato);
     return { valor: v, nome: 'Retirada de comodato', passos: [`${brl(valorComodato)} × ${pct(pv.pctComodato)} = ${brl(v)}`] };
   }
-  const [pc, nome] = mapa[tipo];
+  const [pc0, nome] = mapa[tipo];
+  const pc = reatAlta ? pv.pctReativacaoAlta : pc0;
   const v = r2(baseKg * precoKg * pc);
-  return { valor: v, nome, passos: [`${num(baseKg)} kg × R$ ${num(precoKg, 4)}/kg × ${pct(pc)} = ${brl(v)}`] };
+  const passos = [`${num(baseKg)} kg × R$ ${num(precoKg, 4)}/kg × ${pct(pc)} = ${brl(v)}`];
+  if (tipo === 'reativacao') passos.unshift(reatAlta ? `Reativação com ${extra.condominio ? 'cliente condomínio' : `consumo de ${num(extra.consumoKgMes ?? 0)} kg/mês`}: ${pct(pv.pctReativacaoAlta)}` : `Reativação abaixo de ${num(pv.reativacaoKgAlta)} kg/mês: ${pct(pv.pctReativacao)}`);
+  return { valor: v, nome, passos };
 }

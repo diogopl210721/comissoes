@@ -58,6 +58,7 @@ create table if not exists entrada.profissionais (
   base_id varchar(20),
   regional_id varchar(20),
   equipe_id varchar(20),
+  localidade varchar(60),
   usuario_salesforce varchar(40),
   codigo_representante varchar(20),
   email varchar(120) not null,
@@ -74,6 +75,7 @@ comment on column entrada.profissionais.titulo is 'Cargo como aparece na tela';
 comment on column entrada.profissionais.base_id is 'Base (bases.id)';
 comment on column entrada.profissionais.regional_id is 'Regional (regionais.id)';
 comment on column entrada.profissionais.equipe_id is 'Equipe (equipes.id)';
+comment on column entrada.profissionais.localidade is 'Localidade no Quadro RH (define o % de DSR)';
 comment on column entrada.profissionais.usuario_salesforce is 'Id ou apelido do usuário no Salesforce (liga as vendas à matrícula)';
 comment on column entrada.profissionais.codigo_representante is 'Código do representante no TOTVS (liga as OS à matrícula)';
 comment on column entrada.profissionais.email is 'E-mail corporativo (login)';
@@ -149,6 +151,9 @@ create table if not exists entrada.ordens_servico (
   recipiente varchar(20),
   quantidade integer not null,
   codigo_representante varchar(20) not null,
+  endereco_entrega varchar(200),
+  cep varchar(9),
+  qt_retorno integer,
   carregado_em timestamp not null default now(),
   primary key (numero)
 );
@@ -161,6 +166,33 @@ comment on column entrada.ordens_servico.item is 'Item da OS. Instalação de ca
 comment on column entrada.ordens_servico.recipiente is 'Equipamento instalado (recipientes.codigo)';
 comment on column entrada.ordens_servico.quantidade is 'Quantidade';
 comment on column entrada.ordens_servico.codigo_representante is 'Representante da OS (profissionais.codigo_representante)';
+comment on column entrada.ordens_servico.endereco_entrega is 'Endereço de entrega da OS (captação única por endereço)';
+comment on column entrada.ordens_servico.cep is 'CEP da entrega';
+comment on column entrada.ordens_servico.qt_retorno is 'Quantidade de retorno';
+
+-- Acordos comerciais (peças e serviços de condomínio) · origem: TOTVS ESOS0306 · Fase 1
+create table if not exists entrada.acordos (
+  numero varchar(20) not null,
+  codigo_cliente varchar(20) not null,
+  situacao varchar(20) not null,
+  data_conclusao date,
+  valor_servico numeric(14,4) not null,
+  codigo_representante varchar(20) not null,
+  parcelas integer,
+  desconto_pct numeric(14,4),
+  os_numero varchar(20),
+  carregado_em timestamp not null default now(),
+  primary key (numero)
+);
+comment on column entrada.acordos.numero is 'Número do acordo (vira o Nº da proposta)';
+comment on column entrada.acordos.codigo_cliente is 'Código do cliente TOTVS';
+comment on column entrada.acordos.situacao is '''Aberta'', ''Atendida'' ou ''Cancelada'' (só ''Atendida'' gera comissão)';
+comment on column entrada.acordos.data_conclusao is 'Data de conclusão';
+comment on column entrada.acordos.valor_servico is 'Valor do serviço (R$)';
+comment on column entrada.acordos.codigo_representante is 'Representante';
+comment on column entrada.acordos.parcelas is 'Parcelas (vazio = considera 1)';
+comment on column entrada.acordos.desconto_pct is 'Desconto em fração (vazio = considera 0%)';
+comment on column entrada.acordos.os_numero is 'OS relacionada (evita pagar duas vezes com o Salesforce)';
 
 -- Representantes · origem: TOTVS ESCD0114 · Fase 1
 create table if not exists entrada.representantes (
@@ -219,6 +251,8 @@ create table if not exists entrada.ocorrencias (
   base_kg numeric(14,4),
   preco_kg numeric(14,4),
   valor numeric(14,4),
+  consumo_kg_mes numeric(14,4),
+  cliente_original varchar(160),
   carregado_em timestamp not null default now(),
   primary key (id)
 );
@@ -235,6 +269,8 @@ comment on column entrada.ocorrencias.quantidade is 'Quantidade (transferências
 comment on column entrada.ocorrencias.base_kg is 'Kg base (Pós-Vendas)';
 comment on column entrada.ocorrencias.preco_kg is 'Preço por kg (Pós-Vendas)';
 comment on column entrada.ocorrencias.valor is 'Valor (Pós-Vendas)';
+comment on column entrada.ocorrencias.consumo_kg_mes is 'Consumo mensal do cliente (reativação: 20% a partir de 5.000 kg/mês)';
+comment on column entrada.ocorrencias.cliente_original is 'Campo "Cliente original" da ocorrência (localiza o equipamento do transferido)';
 
 -- Ocorrências no prazo por equipe · origem: Salesforce Case (consolidado) · Fase 1
 create table if not exists entrada.ocorrencias_equipe (
@@ -247,6 +283,30 @@ create table if not exists entrada.ocorrencias_equipe (
 comment on column entrada.ocorrencias_equipe.equipe_id is 'Equipe (equipes.id)';
 comment on column entrada.ocorrencias_equipe.competencia is 'Mês AAAA-MM';
 comment on column entrada.ocorrencias_equipe.pct_no_prazo is 'Percentual no prazo, em fração (0,95 = 95%)';
+
+-- Percentual de DSR por localidade · origem: RH (calendário) · Fase 1
+create table if not exists entrada.dsr_localidade (
+  localidade varchar(60) not null,
+  competencia varchar(7) not null,
+  pct_dsr numeric(14,4) not null,
+  carregado_em timestamp not null default now(),
+  primary key (localidade, competencia)
+);
+comment on column entrada.dsr_localidade.localidade is 'Localidade (igual a profissionais.localidade)';
+comment on column entrada.dsr_localidade.competencia is 'Mês da comissão AAAA-MM (o % vem do calendário do mês seguinte)';
+comment on column entrada.dsr_localidade.pct_dsr is 'Percentual de DSR em fração (0,3043 = 30,43%)';
+
+-- Posições (vagas) por equipe e mês · origem: Comercial (cadastro na plataforma) · Fase 1
+create table if not exists entrada.posicoes_equipe (
+  equipe_id varchar(20) not null,
+  competencia varchar(7) not null,
+  posicoes integer not null,
+  carregado_em timestamp not null default now(),
+  primary key (equipe_id, competencia)
+);
+comment on column entrada.posicoes_equipe.equipe_id is 'Equipe';
+comment on column entrada.posicoes_equipe.competencia is 'Mês AAAA-MM';
+comment on column entrada.posicoes_equipe.posicoes is 'Número de posições (meta da equipe = posições × 3.000 kg)';
 
 -- Capacidade dos recipientes · origem: TOTVS (cadastro de itens) · Fase 1
 create table if not exists entrada.recipientes (

@@ -20,6 +20,7 @@ export const PARAMS_PADRAO: Params = {
     ],
     ocorrenciaMinimo: 0.92, pctConsumoExtra: 0.12, pctReativacao: 0.12, pctIndicacao: 0.08,
     pctFidelizacao: 0.1, pctComodato: 0.02, supPct: 0.2,
+    pctReativacaoAlta: 0.2, reativacaoKgAlta: 5000,
   },
   dsr: { modo: 'auto', manual: {} },
   recipientes: { ...RECIPIENTES_PADRAO },
@@ -56,7 +57,9 @@ export const CATALOGO: DefParametro[] = [
   { caminho: 'com.supBonusMinimo', modulo: 'Comercial', grupo: 'Supervisor', nome: 'Mínimo de ocorrências no prazo', tipo: 'pct', origem: 'SUPERVISOR!I21' },
   { caminho: 'pv.ocorrenciaMinimo', modulo: 'Pós-Vendas', grupo: 'Lucro bruto', nome: 'Atendimento mínimo para comissão cheia', tipo: 'pct', origem: '10 OUT!J10 (comentário do supervisor)' },
   { caminho: 'pv.pctConsumoExtra', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Consumo extra', tipo: 'pct', origem: 'Novos Negócios!P3' },
-  { caminho: 'pv.pctReativacao', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Reativação', tipo: 'pct', origem: 'Novos Negócios!P9 (condição dos 20% em aberto)', aguardando: true },
+  { caminho: 'pv.pctReativacao', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Reativação (consumo abaixo de 5.000 kg/mês)', tipo: 'pct', origem: 'Aditivo cláusula 2.2.1: 12%' },
+  { caminho: 'pv.pctReativacaoAlta', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Reativação (5.000 kg/mês ou mais, ou condomínio)', tipo: 'pct', origem: 'Aditivo cláusula 2.2.2: 20%' },
+  { caminho: 'pv.reativacaoKgAlta', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Consumo mensal que dá direito aos 20%', tipo: 'kg', origem: 'Aditivo cláusula 2.2.2' },
   { caminho: 'pv.pctIndicacao', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Indicação', tipo: 'pct', origem: 'Cabeçalho 8%; base fictícia', aguardando: true },
   { caminho: 'pv.pctFidelizacao', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Fidelizações (Conta Sim, Pit Stop, Cilindro/Granel)', tipo: 'pct', origem: 'Cabeçalho 10%; base fictícia', aguardando: true },
   { caminho: 'pv.pctComodato', modulo: 'Pós-Vendas', grupo: 'Novos negócios', nome: 'Retirada de comodato', tipo: 'pct', origem: 'Novos Negócios!L33' },
@@ -86,3 +89,7 @@ export function paramsDaCompetencia(versoes: RegraVersao[], comp: string): Regra
   for (const v of ord) if (v.vigenciaInicio <= comp) atual = v;
   return atual;
 }
+
+/** OS que validam a captação (especificação §4.2): central e nova instalação / virada. */
+export const MOTIVOS_CENTRAL = [1, 2, 3, 29, 45];
+export const MOTIVO_NOVA_INSTALACAO = 46;

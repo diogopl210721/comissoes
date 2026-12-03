@@ -9,9 +9,10 @@ const s = v => (v === null || v === undefined ? null : String(v));
 
 export async function montarDataset() {
   const q = t => consultar(`select * from entrada.${t}`);
-  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas] = await Promise.all([
+  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos] = await Promise.all([
     q('regionais'), q('bases'), q('equipes'), q('profissionais'), q('contas'), q('captacoes'), q('ordens_servico'),
     q('representantes'), q('oportunidades_pecas'), q('ocorrencias'), q('ocorrencias_equipe'), q('recipientes'), q('faturamento'), q('metas_pv'),
+    q('acordos'),
   ]);
   const ocorrenciasSup = {};
   for (const r of ocEq) (ocorrenciasSup[r.equipe_id] ??= {})[r.competencia] = n(r.pct_no_prazo);
@@ -30,7 +31,8 @@ export async function montarDataset() {
     contas: contas.map(r => ({ id: s(r.id), codTotvs: s(r.codigo_cliente_totvs), nome: s(r.nome), documento: s(r.documento), segmento: s(r.segmento), tipoRegistro: s(r.tipo_registro) ?? undefined, cidade: s(r.cidade), baseId: s(r.base_id), endereco: s(r.endereco), cep: s(r.cep) })),
     captacoes: caps.map(r => ({ id: s(r.id), contaId: s(r.conta_id), vendedorSF: s(r.vendedor_salesforce), recipiente: s(r.recipiente), qtd: n(r.quantidade), consumo: n(r.consumo_kg_mes), contratoMeses: n(r.contrato_meses), nf: s(r.nf_numero), dataNf: d(r.nf_data), assinado: b(r.assinado), dataAssinatura: d(r.data_assinatura), novaCaptacao: b(r.nova_captacao), criadoEm: d(r.criado_em), sync: true })),
     oportunidades: pecas.map(r => ({ id: s(r.id), contaId: s(r.conta_id), ownerSF: s(r.vendedor_salesforce), tipo: 'pecas', descricao: s(r.descricao), valor: n(r.valor), desconto: n(r.desconto_pct), parcelas: n(r.parcelas), proposta: s(r.proposta), fechamento: d(r.data_fechamento), osRef: s(r.os_numero), sync: true })),
-    ocorrencias: ocs.map(r => ({ id: s(r.id), numero: s(r.numero), contaId: s(r.conta_id), ownerSF: s(r.proprietario_salesforce), tipo: s(r.tipo), abertura: d(r.abertura), conclusao: d(r.conclusao), noPrazo: b(r.no_prazo), recipiente: s(r.recipiente), qtd: r.quantidade == null ? undefined : n(r.quantidade), baseKg: r.base_kg == null ? undefined : n(r.base_kg), precoKg: r.preco_kg == null ? undefined : n(r.preco_kg), valor: r.valor == null ? undefined : n(r.valor), sync: true })),
+    ocorrencias: ocs.map(r => ({ id: s(r.id), numero: s(r.numero), contaId: s(r.conta_id), ownerSF: s(r.proprietario_salesforce), tipo: s(r.tipo), abertura: d(r.abertura), conclusao: d(r.conclusao), noPrazo: b(r.no_prazo), recipiente: s(r.recipiente), qtd: r.quantidade == null ? undefined : n(r.quantidade), baseKg: r.base_kg == null ? undefined : n(r.base_kg), precoKg: r.preco_kg == null ? undefined : n(r.preco_kg), valor: r.valor == null ? undefined : n(r.valor), consumoKgMes: r.consumo_kg_mes == null ? undefined : n(r.consumo_kg_mes), clienteOriginal: s(r.cliente_original), sync: true })),
+    acordos: acordos.map(r => ({ nr: s(r.numero), codCliente: s(r.codigo_cliente), situacao: s(r.situacao), dtConclusao: d(r.data_conclusao), valor: n(r.valor_servico), codRepres: s(r.codigo_representante), parcelas: r.parcelas == null ? undefined : n(r.parcelas), desconto: r.desconto_pct == null ? undefined : n(r.desconto_pct), osRef: s(r.os_numero), sync: true })),
     os: os.map(r => ({ nr: s(r.numero), codCliente: s(r.codigo_cliente), motivo: n(r.motivo), situacao: s(r.situacao), dtConclusao: d(r.data_conclusao), item: s(r.item), recipiente: s(r.recipiente), qt: n(r.quantidade), codRepres: s(r.codigo_representante), sync: true })),
     representantes: reps.map(r => ({ cod: s(r.codigo), nome: s(r.nome), ativo: b(r.ativo), departamento: s(r.departamento), supervisorCod: s(r.codigo_supervisor) })),
     faturamento: fat.map(r => ({ codRepres: s(r.codigo_representante), mes: s(r.competencia), kg: n(r.kg), valor: n(r.valor), custo: n(r.custo) })),

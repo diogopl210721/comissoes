@@ -21,8 +21,18 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
 ## 2. Escopo da fase 1
 
 - **Comercial:** ativo.
-- **Pós-Vendas:** implementado e desligado. Para ligar, troque `MODULOS_ATIVOS = ['COM']` por `['COM','PV']` em `src/sim/seed.ts`. O store filtra o módulo em `filtrarModulos`.
+- **Pós-Vendas:** ativo (regras do aditivo; itens divergentes do fechamento real marcados "a confirmar"). Módulos visíveis definidos em `config.json` (`modulos`).
 - **Gratificação trimestral:** fora da fase 1.
+
+## 2b. Novidades da versão 1.2
+
+- **Pós-Vendas ligado de novo.** As regras do aditivo que diferem do fechamento real ficam marcadas "a confirmar".
+- **Indicador "Dá pra ganhar mais este mês"** na tela do consultor. Mostra o quanto ele recebe se concluir a instalação pendente, informar a NF, pegar a assinatura do contrato ou chegar aos prêmios de meta e de granel. No Pós-Vendas, mostra a próxima faixa de lucro bruto e as ocorrências no prazo.
+- **Regra da central e da nova instalação** (especificação §4.2).
+- **Acordos ESOS0306** (§4.7).
+- **Reativação de 20%** (aditivo 2.2.2).
+- **Planilha curta para a TI:** "O que a TI precisa fornecer".
+- **Checklist dos três arquivos contra a plataforma:** é o documento de controle do que ainda falta.
 
 ## 3. Perfis e permissões
 
@@ -73,7 +83,7 @@ As regras já foram recebidas da diretoria e serão cadastradas quando o módulo
 | Camada | Arquivos | Notas |
 |---|---|---|
 | Motor | `src/engine/*` | TypeScript puro, sem React. Uma função por regra (`calculos.ts`) e a orquestração por competência (`motor.ts`). Pode ser exposto como API para o CRM |
-| Testes | `src/engine/calculos.test.ts` | 25 casos (C1–C17 Comercial, P1–P6 Pós-Vendas e motor) |
+| Testes | `src/engine/calculos.test.ts` | 29 casos (Comercial, Pós-Vendas, motor, central/nova instalação, acordos ESOS0306, reativação 20%) |
 | Dados | `src/sim/seed.ts` | Gerador determinístico (semente fixa) com 12 meses, 4 bases (Barueri-SP, Araucária-PR, Porto Belo-SC, Canoas-RS) e 2 regionais. Inclui situações de teste: duplicidade, divergência, venda sem NF, vendedor sem matrícula, OS aberta |
 | Estado | `src/eventos.ts`, `src/store.tsx` | Event sourcing: o estado é a semente mais os eventos aplicados em ordem. Transporte local (BroadcastChannel) ou Supabase (tabela `cgp_eventos` e Realtime) |
 | Telas | `src/pages/*`, `src/ui/*` | Roteamento por hash com parâmetros (`comercial?base=ara`, `comissoes?cls=bloqueado`) e filtro global de período |
@@ -119,7 +129,7 @@ O guia completo está em `docs/IMPLANTACAO-TI.md`. O fluxo foi testado de ponta 
 1. Autenticação corporativa (Supabase Auth com SSO) e RLS por perfil e escopo.
 2. Conectores reais: API do Salesforce e conector do TOTVS na rede interna, no lugar dos simuladores.
 3. Persistência dos fechamentos aprovados e integração com a folha (RH).
-4. Ligar o Pós-Vendas com as regras do aditivo.
+4. Confirmar as regras do Pós-Vendas (faixas e mínimo de ocorrências) com o fechamento real.
 5. Expor o motor como serviço para o CRM da TI.
 
 ## 9. Divergências detectadas no modelo atual em planilha

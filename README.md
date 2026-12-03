@@ -2,7 +2,7 @@
 
 Plataforma de comissões e performance da Consigaz. Calcula as comissões a partir dos registros do Salesforce (vendas) e do TOTVS Datasul (ordens de serviço e faturamento). Cada valor tem memória de cálculo, a aprovação passa por três níveis e cada perfil tem sua visão no celular e no computador.
 
-**Fase 1: Comercial.** O módulo Pós-Vendas já existe no código e está desligado (`MODULOS_ATIVOS` em `src/sim/seed.ts`).
+**Módulos:** Comercial (regras da especificação e da planilha-modelo) e Pós-Vendas (regras do aditivo, algumas marcadas "a confirmar"). Os módulos visíveis são definidos no `config.json` (`modulos`).
 
 ## Stack
 

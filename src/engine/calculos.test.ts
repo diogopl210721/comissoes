@@ -157,4 +157,34 @@ describe('Motor – livro de comissões e bloqueios', () => {
     expect(l.valor).toBe(0);
     expect(l.situacao).toBe('Aguardando OS');
   });
+  it('§4.2 tanque entregue sem OS de central nem de nova instalação não é pago', () => {
+    const ds = base(); ds.os[0].motivo = 99; ds.captacoes[0].assinado = true;
+    const r = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09']);
+    const l = r['2026-09'].lancamentos.find(x => x.tipo === 'captacao')!;
+    expect(l.valor).toBe(0);
+    expect(l.motivos[0]).toContain('central');
+  });
+  it('§4.2 central concluída em mês anterior + tanque no mês é pago', () => {
+    const ds = base(); ds.os[0].motivo = 99; ds.captacoes[0].assinado = true;
+    ds.os.push({ nr: 'OSC', codCliente: '1001', motivo: 29, situacao: 'Atendida', dtConclusao: '2026-08-20', item: 'Central', recipiente: null, qt: 1, codRepres: 'T1', sync: true });
+    const r = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09']);
+    expect(r['2026-09'].lancamentos.find(x => x.tipo === 'captacao')!.valor).toBeGreaterThan(0);
+  });
+  it('§4.7 acordo ESOS0306 atendido no mês paga 20% e representante sem equipe fica fora', () => {
+    const ds = base();
+    ds.acordos = [
+      { nr: 'A1', codCliente: '1001', situacao: 'Atendida', dtConclusao: '2026-09-12', valor: 1000, codRepres: 'T1', sync: true },
+      { nr: 'A2', codCliente: '1001', situacao: 'Atendida', dtConclusao: '2026-09-12', valor: 1000, codRepres: 'X9', sync: true },
+      { nr: 'A3', codCliente: '1001', situacao: 'Aberta', dtConclusao: null, valor: 1000, codRepres: 'T1', sync: true },
+    ];
+    const ls = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'].lancamentos.filter(x => x.chave.startsWith('ACO|'));
+    expect(ls.length).toBe(2);
+    expect(ls.find(x => x.chave === 'ACO|A1')!.valor).toBe(200);
+    expect(ls.find(x => x.chave === 'ACO|A2')!.valor).toBe(0);
+  });
+  it('Aditivo 2.2: reativação de condomínio ou com 5.000 kg/mês paga 20%', () => {
+    expect(calcNovoNegocio('reativacao', 1000, 10, 0, PARAMS_PADRAO).valor).toBe(1200);
+    expect(calcNovoNegocio('reativacao', 1000, 10, 0, PARAMS_PADRAO, { consumoKgMes: 6000 }).valor).toBe(2000);
+    expect(calcNovoNegocio('reativacao', 1000, 10, 0, PARAMS_PADRAO, { condominio: true }).valor).toBe(2000);
+  });
 });

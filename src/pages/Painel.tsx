@@ -8,6 +8,7 @@ import { Contador, Sparkline, Anel, CalendarioCalor, MapaBases, Confete, AoVivo 
 import { nomeComp } from '../engine/calendario';
 import { nomeProf, nomeBase, resumoPeriodo, lancsDoPeriodo, porDia, ehMensal } from '../derivados';
 import type { Lancamento } from '../engine/types';
+import { potencialConsultor } from '../potencial';
 import { Conexao, useMenu } from '../ui/Layout';
 
 const tt = { contentStyle: { borderRadius: 14, border: '1px solid #e2e8f0', fontSize: 12, boxShadow: '0 10px 30px rgba(0,0,0,.08)' } };
@@ -341,6 +342,8 @@ function PainelConsultor() {
         </div>
       </div>
 
+      {per.tipo !== 'tudo' && <DaPraGanharMais compRef={compRef} />}
+
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {ehCom ? <>
           <div onClick={() => ir('vendas')} className="entrar entrar-1 rounded-2xl bg-white border border-slate-200 shadow-card p-4 cursor-pointer hover:shadow-lg hover:-translate-y-0.5 transition">
@@ -475,6 +478,45 @@ export function ModoTV() {
         </div>
         <div className="text-center text-xs text-slate-500">Ambiente de simulação · dados fictícios · {user?.nome}</div>
       </div>
+    </div>
+  );
+}
+
+/** Indicador "dá pra ganhar mais": pendências que viram dinheiro e prêmios ao alcance. */
+function DaPraGanharMais({ compRef }: { compRef: string }) {
+  const { user, st, periodo, versaoDe, ir, comps } = useApp();
+  const [aberto, setAberto] = useState(false);
+  const hist = comps.filter(c => c < compRef).slice(-3).map(c => periodo[c]);
+  const pot = useMemo(() => potencialConsultor(st.ds, periodo[compRef], hist, versaoDe(compRef).params, user!.id), [st.ds, periodo, compRef, user]); // eslint-disable-line
+  if (!pot.itens.length) return null;
+  const comDSR = pot.total * (1 + pot.dsrPct);
+  const lista = aberto ? pot.itens : pot.itens.slice(0, 3);
+  return (
+    <div className="entrar rounded-2xl border border-emerald-200 bg-gradient-to-br from-emerald-50 via-white to-white shadow-card overflow-hidden">
+      <div className="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0"><TrendingUp size={22} /></div>
+          <div>
+            <div className="text-xs font-semibold uppercase tracking-wide text-emerald-700">Dá pra ganhar mais este mês</div>
+            <div className="text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">+ {brl(comDSR)}</div>
+            <div className="text-xs text-slate-500">{brl(pot.total)} + DSR, se você resolver o que está abaixo até o fim do mês</div>
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-emerald-100 divide-y divide-slate-100">
+        {lista.map(i => (
+          <button key={i.id} onClick={() => ir(i.rota)} className="w-full text-left px-4 sm:px-5 py-3 flex items-center gap-3 hover:bg-emerald-50/60 transition">
+            <span className={cx('w-2 h-2 rounded-full shrink-0', i.tipo === 'pendencia' ? 'bg-amber-500' : i.tipo === 'premio' ? 'bg-emerald-500' : 'bg-slate-300')} />
+            <div className="flex-1 min-w-0">
+              <div className="text-sm font-medium text-slate-800 leading-snug">{i.titulo}</div>
+              <div className="text-xs text-slate-500 leading-snug">{i.detalhe}</div>
+            </div>
+            {i.valor > 0 && <div className="text-sm font-bold text-emerald-700 tabular-nums whitespace-nowrap">+ {brl(i.valor * (1 + pot.dsrPct))}</div>}
+            <ChevronRight size={16} className="text-slate-300 shrink-0" />
+          </button>
+        ))}
+      </div>
+      {pot.itens.length > 3 && <button onClick={() => setAberto(!aberto)} className="w-full text-xs font-semibold text-emerald-700 py-2 hover:bg-emerald-50 border-t border-emerald-100">{aberto ? 'Mostrar menos' : `Ver tudo (${pot.itens.length})`}</button>}
     </div>
   );
 }

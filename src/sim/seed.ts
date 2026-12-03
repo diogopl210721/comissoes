@@ -2,7 +2,7 @@
 // Nenhum nome, cliente ou documento corresponde a pessoas ou empresas reais.
 import type {
   Base, Dataset, Equipe, Profissional, Regional, SFCaptacao, SFConta, SFOcorrencia, SFOportunidade, TotvsFaturamento,
-  TotvsOS, TotvsRepresentante, Segmento, TipoOcorrencia,
+  TotvsOS, TotvsRepresentante, TotvsAcordo, Segmento, TipoOcorrencia,
 } from '../engine/types';
 import { compsEntre } from '../engine/calendario';
 
@@ -11,7 +11,7 @@ export let COMP_ATUAL = '2026-11';
 export let HOJE = '2026-11-30';
 export const SENHA_DEMO = 'teste1234';
 /** Módulos visíveis nesta fase. Pós-Vendas fica oculto até ser iniciado. */
-export let MODULOS_ATIVOS: ('COM' | 'PV')[] = ['COM'];
+export let MODULOS_ATIVOS: ('COM' | 'PV')[] = ['COM', 'PV'];
 
 /** Chamado na inicialização (main.tsx) com a config.json. hoje = null mantém as datas do simulador. */
 export function configurar(hoje: string | null, modulos: ('COM' | 'PV')[]) {
@@ -353,8 +353,38 @@ export function gerarDataset(): Dataset {
     supervisorCod: p.equipeId ? PROFISSIONAIS.find(s => s.id === EQUIPES.find(e => e.id === p.equipeId)!.supervisorId)?.codTotvs ?? null : null,
   }));
 
+  // Gerador separado (semente própria) para não alterar os dados acima, que são a base dos testes.
+  const r2nd = prng(20261204);
+  const rint = (a: number, b: number) => a + Math.floor(r2nd() * (b - a + 1));
+  // Consumo mensal nas reativações (define 12% ou 20% · aditivo cláusula 2.2)
+  for (const oc of ocorrencias) if (oc.tipo === 'reativacao') oc.consumoKgMes = r2nd() < 0.3 ? rint(50, 120) * 100 : rint(5, 45) * 100;
+  // Acordos comerciais ESOS0306 (peças/serviços de condomínio)
+  const acordos: TotvsAcordo[] = [];
+  let nAc = 0;
+  const consAcordo = PROFISSIONAIS.filter(x => x.cargo === 'consultor' && x.modulo === 'COM' && x.codTotvs);
+  for (const comp of comps) {
+    const [a, m] = comp.split('-').map(Number); const ult = new Date(Date.UTC(a, m, 0)).getUTCDate();
+    for (const prof of consAcordo) {
+      if (prof.desligado) continue;
+      const condos = contas.filter(c => c.baseId === prof.baseId && c.segmento === 'Condomínio' && c.codTotvs);
+      if (!condos.length) continue;
+      for (let k = 0, n = rint(0, 2); k < n; k++) {
+        const cli = condos[Math.floor(r2nd() * condos.length)];
+        const fechado = comp < COMP_ATUAL || r2nd() < 0.8;
+        acordos.push({
+          nr: `AC${String(70000 + ++nAc)}`, codCliente: cli.codTotvs!, situacao: fechado ? 'Atendida' : 'Aberta',
+          dtConclusao: fechado ? `${comp}-${String(rint(1, comp === COMP_ATUAL ? 29 : ult)).padStart(2, '0')}` : null,
+          valor: rint(30, 300) * 10, codRepres: prof.codTotvs!, sync: true,
+        });
+      }
+    }
+    // Um acordo por mês de representante sem equipe (aparece em "não considerados")
+    const cli = contas.find(c => c.segmento === 'Condomínio' && c.codTotvs);
+    if (cli) acordos.push({ nr: `AC${String(70000 + ++nAc)}`, codCliente: cli.codTotvs!, situacao: 'Atendida', dtConclusao: `${comp}-15`, valor: rint(30, 120) * 10, codRepres: '9999', sync: true });
+  }
+
   return {
     regionais: REGIONAIS, bases: BASES, equipes: EQUIPES, profissionais: PROFISSIONAIS,
-    contas, captacoes, oportunidades, ocorrencias, os, representantes, faturamento, metasPV, ocorrenciasSup,
+    contas, captacoes, oportunidades, ocorrencias, os, representantes, faturamento, metasPV, ocorrenciasSup, acordos,
   };
 }
