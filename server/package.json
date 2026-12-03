@@ -1,0 +1,19 @@
+{
+  "name": "consigaz-performance-servidor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Servidor de referência da plataforma Consigaz Performance: entrega o site e a API (dataset, eventos, login).",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "usuario": "node criar-usuario.js"
+  },
+  "engines": { "node": ">=20" },
+  "dependencies": {
+    "pg": "^8.13.0"
+  },
+  "optionalDependencies": {
+    "mssql": "^11.0.0"
+  }
+}

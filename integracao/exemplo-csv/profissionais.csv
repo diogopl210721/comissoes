@@ -1,0 +1,33 @@
+﻿matricula;nome;cargo;modulo;titulo;base_id;regional_id;equipe_id;usuario_salesforce;codigo_representante;email;ativo;data_desligamento
+0001;Ricardo Almeida Prado;presidente;;Presidente;;;;;;presidente@demo.test;1;
+0002;Gilberto Nunes Ferreira;presidente;;Diretor de Tecnologia;;;;;;diretor@demo.test;1;
+0010;Fernanda Costa Lima;gg;COM;Gerente Geral Comercial;;;;;;gg.comercial@demo.test;1;
+0011;Marcos Vinícius Teles;gg;PV;Gerente Geral de Pós-Vendas;;;;;;gg.posvendas@demo.test;1;
+0101;Paulo Henrique Duarte;regional;;Gerente Regional 1 (Barueri e Araucária);;r1;;;;regional1@demo.test;1;
+0102;Juliana Ferraz;regional;;Gerente Regional 2 (Porto Belo e Canoas);;r2;;;;regional2@demo.test;1;
+1101;André Nogueira;supervisor;COM;Supervisor Comercial · Barueri;bar;r1;com-bar;SF-1101;71101;sup.barueri@demo.test;1;
+1102;Camila Rocha;supervisor;COM;Supervisora Comercial · Araucária;ara;r1;com-ara;SF-1102;71102;sup.araucaria@demo.test;1;
+1103;Thiago Martins;supervisor;COM;Supervisor Comercial · Porto Belo;pob;r2;com-pob;SF-1103;71103;sup.portobelo@demo.test;1;
+1104;Luciana Becker;supervisor;COM;Supervisora Comercial · Canoas;can;r2;com-can;SF-1104;71104;sup.canoas@demo.test;1;
+1201;Roberto Sá;supervisor;PV;Supervisor de Pós-Vendas · Regional 1;;r1;pv-r1;SF-1201;71201;sup.pv1@demo.test;1;
+1202;Aline Schmitt;supervisor;PV;Supervisora de Pós-Vendas · Regional 2;;r2;pv-r2;SF-1202;71202;sup.pv2@demo.test;1;
+2311;Bruno Carvalho;consultor;COM;Consultor(a) Comercial · Barueri;bar;r1;com-bar;SF-2311;72311;bruno.carvalho@demo.test;1;
+2312;Larissa Mendes;consultor;COM;Consultor(a) Comercial · Barueri;bar;r1;com-bar;SF-2312;72312;larissa.mendes@demo.test;1;
+2313;Felipe Araújo;consultor;COM;Consultor(a) Comercial · Barueri;bar;r1;com-bar;SF-2313;72313;felipe.araujo@demo.test;1;
+2321;Gustavo Pereira;consultor;COM;Consultor(a) Comercial · Araucária;ara;r1;com-ara;SF-2321;72321;gustavo.pereira@demo.test;1;
+2322;Renata Kowalski;consultor;COM;Consultor(a) Comercial · Araucária;ara;r1;com-ara;SF-2322;72322;renata.kowalski@demo.test;1;
+2331;Eduardo Silveira;consultor;COM;Consultor(a) Comercial · Porto Belo;pob;r2;com-pob;SF-2331;72331;eduardo.silveira@demo.test;1;
+2332;Priscila Hoffmann;consultor;COM;Consultor(a) Comercial · Porto Belo;pob;r2;com-pob;SF-2332;72332;priscila.hoffmann@demo.test;1;
+2333;Mateus Koch;consultor;COM;Consultor(a) Comercial · Porto Belo;pob;r2;com-pob;SF-2333;72333;mateus.koch@demo.test;1;
+2341;Vanessa Lopes;consultor;COM;Consultor(a) Comercial · Canoas;can;r2;com-can;SF-2341;72341;vanessa.lopes@demo.test;1;
+2342;Rafael Moreira;consultor;COM;Consultor(a) Comercial · Canoas;can;r2;com-can;SF-2342;72342;rafael.moreira@demo.test;1;
+2343;Sérgio Lima;consultor;COM;Consultor Comercial · Canoas (desligado em out/26);can;r2;com-can;SF-2343;72343;sergio.lima@demo.test;0;2026-10-31
+3311;Daniela Ribeiro;consultor;PV;Consultor(a) de Pós-Vendas · Barueri;bar;r1;pv-r1;SF-3311;73311;daniela.ribeiro@demo.test;1;
+3312;Leonardo Faria;consultor;PV;Consultor(a) de Pós-Vendas · Barueri;bar;r1;pv-r1;SF-3312;73312;leonardo.faria@demo.test;1;
+3321;Tatiane Wolff;consultor;PV;Consultor(a) de Pós-Vendas · Araucária;ara;r1;pv-r1;SF-3321;73321;tatiane.wolff@demo.test;1;
+3322;Henrique Bastos;consultor;PV;Consultor(a) de Pós-Vendas · Araucária;ara;r1;pv-r1;SF-3322;73322;henrique.bastos@demo.test;1;
+3331;Carolina Zanella;consultor;PV;Consultor(a) de Pós-Vendas · Porto Belo;pob;r2;pv-r2;SF-3331;73331;carolina.zanella@demo.test;1;
+3332;Murilo Fontana;consultor;PV;Consultor(a) de Pós-Vendas · Porto Belo;pob;r2;pv-r2;SF-3332;73332;murilo.fontana@demo.test;1;
+3341;Isabela Krause;consultor;PV;Consultor(a) de Pós-Vendas · Canoas;can;r2;pv-r2;SF-3341;73341;isabela.krause@demo.test;1;
+3342;Otávio Schneider;consultor;PV;Consultor(a) de Pós-Vendas · Canoas;can;r2;pv-r2;SF-3342;73342;otavio.schneider@demo.test;1;
+9000;Administrador TI;admin;;Administrador da plataforma (TI);;;;;;admin@demo.test;1;

@@ -1,0 +1,32 @@
+@import '@fontsource/inter/latin-400.css';
+@import '@fontsource/inter/latin-500.css';
+@import '@fontsource/inter/latin-600.css';
+@import '@fontsource/inter/latin-700.css';
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html { -webkit-tap-highlight-color: transparent; }
+body { font-feature-settings: 'cv11', 'ss01'; color: #0f172a; }
+.tabular-nums { font-variant-numeric: tabular-nums; }
+@keyframes slide { from { transform: translateX(24px); opacity: .6 } to { transform: none; opacity: 1 } }
+@media print {
+  aside, header, .no-print, .fixed { display: none !important; }
+  main { padding: 0 !important; }
+}
+
+/* ---- efeitos ---- */
+@keyframes entrar { from { opacity: 0; transform: translateY(10px) } to { opacity: 1; transform: none } }
+.entrar { animation: entrar .55s cubic-bezier(.2,.8,.2,1) both }
+.entrar-1 { animation-delay: .05s } .entrar-2 { animation-delay: .1s } .entrar-3 { animation-delay: .15s } .entrar-4 { animation-delay: .2s } .entrar-5 { animation-delay: .25s } .entrar-6 { animation-delay: .3s }
+@keyframes pulso { 0%,100% { transform: scale(.85); opacity: .55 } 50% { transform: scale(1.15); opacity: .95 } }
+.mapa-pulso { animation: pulso 3.2s ease-in-out infinite }
+.mapa-pulso-forte { animation: pulso .7s ease-in-out 6 }
+@keyframes cair { 0% { transform: translateY(-10vh) rotate(0) } 100% { transform: translateY(110vh) rotate(720deg) } }
+.confete { position: absolute; top: -12px; width: 8px; height: 14px; border-radius: 2px; animation: cair 2.6s cubic-bezier(.3,.6,.4,1) forwards; opacity: .9 }
+@keyframes brilho { 0% { background-position: -200% 0 } 100% { background-position: 200% 0 } }
+.brilho { background-image: linear-gradient(110deg, transparent 30%, rgba(255,255,255,.18) 50%, transparent 70%); background-size: 200% 100%; animation: brilho 3.5s linear infinite }
+@keyframes feedEntra { from { opacity: 0; transform: translateX(-14px); background: rgba(16,185,129,.18) } to { opacity: 1; transform: none; background: transparent } }
+.feed-novo { animation: feedEntra 1.6s ease-out both }
+.vidro { background: rgba(255,255,255,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) }
+.no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}

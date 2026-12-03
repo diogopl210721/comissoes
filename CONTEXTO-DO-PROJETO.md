@@ -1,0 +1,141 @@
+# Consigaz Performance · briefing técnico
+
+Documento de referência do projeto. Leia antes de qualquer alteração.
+
+## 1. Objetivo
+
+Hoje as comissões são apuradas em planilhas manuais. A plataforma substitui esse processo, e o cálculo sai direto dos sistemas de origem:
+
+- **Salesforce:** vendas, captações, transferências e indicações.
+- **TOTVS Datasul:** ordens de serviço (ESOS0301/0306), acordos, representantes (ESCD0114) e faturamento.
+
+O sistema faz quatro coisas:
+
+1. Calcula a comissão de cada profissional, com a memória de cálculo de cada valor.
+2. Impede pagamento em duplicidade e bloqueia lançamentos inconsistentes.
+3. Conduz a aprovação: supervisor → gerente regional → gerente geral → fechamento congelado.
+4. Mostra a cada perfil apenas o que lhe cabe.
+
+O sistema será apresentado à diretoria como protótipo funcional (v1), com integrações simuladas e dados fictícios. A TI conectará as fontes reais depois.
+
+## 2. Escopo da fase 1
+
+- **Comercial:** ativo.
+- **Pós-Vendas:** implementado e desligado. Para ligar, troque `MODULOS_ATIVOS = ['COM']` por `['COM','PV']` em `src/sim/seed.ts`. O store filtra o módulo em `filtrarModulos`.
+- **Gratificação trimestral:** fora da fase 1.
+
+## 3. Perfis e permissões
+
+| Perfil | Menu | Escopo |
+|---|---|---|
+| Consultor | Início, Minhas vendas, Meu extrato (Excel e PDF), Minha evolução | Só os próprios dados |
+| Supervisor | Painel, Comercial, Profissionais, Comissões, Aprovações, Exceções, Relatórios | A própria equipe |
+| Gerente regional | Igual ao supervisor | As bases da regional |
+| Gerente geral | Igual ao supervisor, mais Enviar ao RH (demonstrativo) | Todas as bases |
+| Presidente / Diretor | Painel, Comercial, Profissionais, Comissões, Relatórios | Todas as bases. Somente leitura, com visão por Brasil, estado, regional, base ou consultor |
+| ADM | Tudo, mais o grupo "Simulação": Integrações, Salesforce e TOTVS simulados, Planilha × Plataforma, Administração e Modo TV | Operador da demonstração: é o único que lança dados nos simuladores |
+
+O menu de cada perfil é definido em `useMenu` (`src/ui/Layout.tsx`). As rotas que não estão no menu são bloqueadas em `App.tsx`.
+
+## 4. Regras do Comercial
+
+Os parâmetros ficam em `PARAMS_PADRAO.com` (`src/engine/regras.ts`). As regras são versionadas por competência e alteradas em Administração › Regras, que tem simulação de impacto antes de salvar.
+
+| Regra | Parâmetro |
+|---|---|
+| Captação | Fator base 0,35. Se o kg for maior que 1.000 e o giro menor que 0,7, o valor cai 50%. Adicional de condomínio e demais: completa R$ 400 e R$ 250; reduzida R$ 200 e R$ 125. Outra linha com giro baixo: R$ 0 |
+| Transferidos | R$ 0,25 por kg |
+| Prêmio meta | A partir de 3.000 kg: kg ÷ 3.000 × R$ 500 |
+| Prêmio granel | R$ 100 por captação granel, a partir de 5 |
+| Peças e serviços | 20% (cheio) ou 10% (reduzido), até 5 parcelas. Desconto acima de 20% não gera comissão (**aguardando confirmação**) |
+| Supervisor | 40% sobre a comissão da equipe, mais 20% sobre peças, mais bônus de R$ 1.000 se as ocorrências no prazo forem 93% ou mais |
+| DSR | Dias de descanso do mês seguinte ÷ dias úteis (automático, com opção manual) |
+
+Anti-duplicidade: a chave é o endereço normalizado mais o cliente e a parcela, registrada no livro de lançamentos. Classificação de cada lançamento: liberado, atenção ou bloqueado. Bloqueado não entra no total e impede a aprovação.
+
+## 5. Pós-Vendas (fase 2): regras do aditivo
+
+As regras já foram recebidas da diretoria e serão cadastradas quando o módulo for ligado:
+
+- **Faixas de lucro bruto:** 90%, 95%, 100%, 105% e 110%, que pagam R$ 2.000, R$ 2.500, R$ 3.000, R$ 3.500 e R$ 4.000.
+- **Ocorrências no prazo:** mínimo de 96%.
+- **Reativação:** 12%, ou 20% para clientes com 5.000 kg/mês ou mais e para condomínios.
+- **Percentuais:**
+  - consumo extra 12%;
+  - fidelizações 10%;
+  - retirada de inativos 2%;
+  - indicação 8%;
+  - peças 20% e 10%.
+- **Pendência:** o fechamento real de out/2026 (R$ 4.500 com 127,61% e 95,29%) não bate com o aditivo, que daria R$ 3.970,42. É preciso validar com a diretoria antes de ligar o módulo.
+
+## 6. Arquitetura
+
+| Camada | Arquivos | Notas |
+|---|---|---|
+| Motor | `src/engine/*` | TypeScript puro, sem React. Uma função por regra (`calculos.ts`) e a orquestração por competência (`motor.ts`). Pode ser exposto como API para o CRM |
+| Testes | `src/engine/calculos.test.ts` | 25 casos (C1–C17 Comercial, P1–P6 Pós-Vendas e motor) |
+| Dados | `src/sim/seed.ts` | Gerador determinístico (semente fixa) com 12 meses, 4 bases (Barueri-SP, Araucária-PR, Porto Belo-SC, Canoas-RS) e 2 regionais. Inclui situações de teste: duplicidade, divergência, venda sem NF, vendedor sem matrícula, OS aberta |
+| Estado | `src/eventos.ts`, `src/store.tsx` | Event sourcing: o estado é a semente mais os eventos aplicados em ordem. Transporte local (BroadcastChannel) ou Supabase (tabela `cgp_eventos` e Realtime) |
+| Telas | `src/pages/*`, `src/ui/*` | Roteamento por hash com parâmetros (`comercial?base=ara`, `comissoes?cls=bloqueado`) e filtro global de período |
+| Relatórios | `src/relatorios/excel.ts`, `montar.ts` | ExcelJS com logo, cabeçalho, formatos R$ e kg, totais por `SUBTOTAL`, filtro e impressão. PDF por layout de impressão |
+
+**Período:** Mês, Trimestre, Ano e Tudo são oficiais (soma dos fechamentos mensais). Hoje, 7 dias e Personalizado mostram a produção pela data do lançamento.
+
+**Relatórios disponíveis:**
+
+- Fechamento completo (Resumo por base, Consultores, Supervisores e Lançamentos).
+- Extrato por profissional.
+- Quadro para a folha (uma aba por filial).
+- Relatório executivo em PDF.
+- Extrato individual do consultor (Excel e PDF).
+- Livro de comissões.
+
+## 7. Implantação na Consigaz
+
+A plataforma não depende do GitHub nem do Supabase. O `config.json`, lido em tempo de execução, troca o simulador pelos dados reais (`fonte: "api"`). Para ligar, a TI:
+
+1. cria as tabelas do contrato de dados (`sql/postgres` ou `sql/sqlserver`);
+2. alimenta o schema `entrada` a partir do Salesforce, do TOTVS e do RH;
+3. sobe o servidor de referência (`server/`, Docker ou Node) ou implementa as quatro rotas de `docs/api.yaml`.
+
+O guia completo está em `docs/IMPLANTACAO-TI.md`. O fluxo foi testado de ponta a ponta com PostgreSQL: dados, login, aprovação e atualização entre aparelhos.
+
+## 7b. Publicação da demonstração
+
+1. **Supabase**, num projeto da região São Paulo:
+   - Executar `sql/cgp_eventos.sql`.
+   - Preencher `SUPABASE.url` e `SUPABASE.chave` (chave publicável) em `src/eventos.ts`.
+   - Definir `ativo: true`.
+2. **GitHub:**
+   - Criar o repositório `consigaz-performance` e enviar o código para a branch `main`.
+   - Ativar Pages com a origem "GitHub Actions". O workflow roda os testes, faz o build e publica.
+3. **Validação:**
+   - Abrir o link em dois aparelhos.
+   - No ADM, lançar uma captação no Salesforce simulado e concluir a OS no TOTVS simulado.
+   - Conferir o aviso no consultor e o feed no painel da diretoria.
+
+## 8. Roadmap pós-aprovação
+
+1. Autenticação corporativa (Supabase Auth com SSO) e RLS por perfil e escopo.
+2. Conectores reais: API do Salesforce e conector do TOTVS na rede interna, no lugar dos simuladores.
+3. Persistência dos fechamentos aprovados e integração com a folha (RH).
+4. Ligar o Pós-Vendas com as regras do aditivo.
+5. Expor o motor como serviço para o CRM da TI.
+
+## 9. Divergências detectadas no modelo atual em planilha
+
+A plataforma previne estes problemas, que foram encontrados nas planilhas de referência:
+
+1. `#REF!` em M32:M51 zera a comissão de peças e serviços.
+2. As abas CONSULTOR 2 a 4 usam a coluna P em vez da U em Q14:Q28, então a diferença de assinatura paga R$ 0.
+3. O adicional de outra linha com giro baixo é pago.
+4. A conferência em T14:T28 divide pela coluna errada e mostra um falso "ERRO".
+5. Os transferidos excluem o B60000 do intervalo pesquisado.
+6. Faltam P13 e P20 recarregáveis na tabela.
+7. Há `#DIV/0!` em O29.
+8. O bônus devolve o texto "0".
+9. Novos Contratos soma uma única célula.
+10. Fechamento_02_26 recalcula o lucro bruto e dá uma diferença de R$ 99.298,27.
+11. DSR e lucro bruto são digitados à mão.
+
+A tela "Planilha × Plataforma" (só ADM) reproduz essa comparação.

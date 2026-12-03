@@ -1,0 +1,536 @@
+﻿id;codigo_cliente_totvs;nome;documento;segmento;tipo_registro;endereco;cep;cidade;base_id
+ACC-00001;400007;Pousada Estrela Azul Ltda;89.616.361/0001-11;Empresa;;Rua João Pessoa, 3516;06495-553;Carapicuíba;bar
+ACC-00002;400014;Sônia Pires;***.831.204-**;Pessoa Física;;Avenida Beira Mar, 712;06480-805;Barueri;bar
+ACC-00003;400021;Residencial Porto Seguro;49.840.101/0001-41;Condomínio;Conta Sim;Avenida Brasil, 171;06435-698;Osasco;bar
+ACC-00004;400028;Condomínio Village Bosque Imperial;26.748.394/0001-87;Condomínio;Coletivo;Rua Sete de Setembro, 3855;06420-730;Barueri;bar
+ACC-00005;400035;Carlos Pires;***.619.379-**;Pessoa Física;;Rua Santos Dumont, 2214;06498-993;Osasco;bar
+ACC-00006;400042;Padaria Estrela Azul ME;67.711.586/0001-53;Empresa;;Rua Tiradentes, 2878;83714-953;Araucária;ara
+ACC-00007;400049;Condomínio Village Costa Azul;35.967.569/0001-69;Condomínio;Conta Sim;Rua João Pessoa, 2538;83768-346;Curitiba;ara
+ACC-00008;400056;Lavanderia Ponte Alta Eireli;50.909.292/0001-28;Empresa;;Rua Tiradentes, 3032;83760-722;Curitiba;ara
+ACC-00009;400063;Cozinha Industrial Ponte Alta ME;64.959.159/0001-13;Empresa;;Rua Santos Dumont, 3457;83744-574;Campo Largo;ara
+ACC-00010;400070;Panificadora Boa Mesa Ltda;58.343.184/0001-82;Empresa;;Rua dos Pinheiros, 1007;83739-765;São José dos Pinhais;ara
+ACC-00011;400077;Lavanderia Pinheiral S/A;17.801.858/0001-41;Empresa;;Rua João Pessoa, 3383;83731-731;São José dos Pinhais;ara
+ACC-00012;400084;Hotel São Jorge S/A;42.910.874/0001-21;Empresa;;Avenida das Indústrias, 3612;88360-338;Itapema;pob
+ACC-00013;400091;Condomínio Edifício Recanto Verde;84.284.752/0001-90;Condomínio;Coletivo;Rua Tiradentes, 2120;88314-883;Balneário Camboriú;pob
+ACC-00014;400098;Rogério Pires;***.803.217-**;Pessoa Física;;Rua Marechal Deodoro, 164;88375-850;Bombinhas;pob
+ACC-00015;400105;Condomínio Residencial Costa Azul;38.689.866/0001-45;Condomínio;Conta Sim;Rua das Palmeiras, 2439;88375-397;Itapema;pob
+ACC-00016;400112;Lavanderia São Jorge Ltda;68.923.917/0001-56;Empresa;;Avenida das Indústrias, 1810;88369-924;Balneário Camboriú;pob
+ACC-00017;400119;Condomínio Village Porto Seguro;15.152.522/0001-68;Condomínio;Coletivo;Avenida Brasil, 3842;88333-153;Porto Belo;pob
+ACC-00018;400126;Padaria Santa Clara ME;52.952.628/0001-27;Empresa;;Rua XV de Novembro, 3788;88395-563;Balneário Camboriú;pob
+ACC-00019;400133;Condomínio Residencial Recanto Verde;37.494.563/0001-46;Condomínio;Coletivo;Rua Sete de Setembro, 1253;88347-792;Porto Belo;pob
+ACC-00020;400140;Hotel Lago Claro Ltda;82.319.815/0001-45;Empresa;;Rua Santos Dumont, 3560;88381-947;Porto Belo;pob
+ACC-00021;400147;Hospital Vila Rica Ltda;95.428.688/0001-56;Empresa;;Avenida das Indústrias, 3463;88388-429;Itapema;pob
+ACC-00022;400154;Sônia Duarte;***.100.357-**;Pessoa Física;;Avenida das Indústrias, 3164;88325-905;Porto Belo;pob
+ACC-00023;400161;Condomínio Edifício Costa Azul;83.548.450/0001-83;Condomínio;Coletivo;Rua Tiradentes, 1270;88372-788;Bombinhas;pob
+ACC-00024;400168;Restaurante Pão Dourado Ltda;18.347.840/0001-80;Empresa;;Avenida Beira Mar, 2521;88366-109;Itapema;pob
+ACC-00025;400175;Condomínio Edifício Solar dos Pinheiros;36.982.928/0001-44;Condomínio;Conta Sim;Avenida das Indústrias, 1600;88372-103;Porto Belo;pob
+ACC-00026;400182;Condomínio Village Solar dos Pinheiros;91.336.957/0001-24;Condomínio;Coletivo;Avenida Beira Mar, 1778;88390-551;Balneário Camboriú;pob
+ACC-00027;400189;Cozinha Industrial Primavera ME;57.944.909/0001-83;Empresa;;Rua XV de Novembro, 2657;92472-604;Esteio;can
+ACC-00028;400196;Academia Bom Gosto S/A;35.714.442/0001-91;Empresa;;Rua João Pessoa, 3632;92422-130;Canoas;can
+ACC-00029;400203;Churrascaria Vila Rica Ltda;46.771.369/0001-59;Empresa;;Rua Tiradentes, 1544;92482-769;Porto Alegre;can
+ACC-00030;400210;Cozinha Industrial Santa Clara S/A;88.914.833/0001-65;Empresa;;Rua dos Pinheiros, 1888;92485-978;Canoas;can
+ACC-00031;400217;Condomínio Village Recanto Verde;96.246.585/0001-13;Condomínio;Coletivo;Rua Santos Dumont, 3508;92438-409;Porto Alegre;can
+ACC-00032;400224;Carlos Siqueira;***.961.555-**;Pessoa Física;;Rua Tiradentes, 2067;92449-153;Porto Alegre;can
+ACC-00033;400231;Condomínio Residencial Recanto Verde;48.706.125/0001-82;Condomínio;Coletivo;Rua Marechal Deodoro, 1229;06423-660;Carapicuíba;bar
+ACC-00034;400238;Cláudia Moreira;***.821.687-**;Pessoa Física;;Rua João Pessoa, 410;06461-729;Santana de Parnaíba;bar
+ACC-00035;400245;Residencial Costa Azul;29.358.759/0001-30;Condomínio;Coletivo;Avenida das Indústrias, 2415;06470-909;Osasco;bar
+ACC-00036;400252;Cozinha Industrial Horizonte Ltda;29.225.272/0001-34;Empresa;;Rua Santos Dumont, 397;06411-726;Santana de Parnaíba;bar
+ACC-00037;400259;Metalúrgica São Jorge Eireli;96.373.185/0001-12;Empresa;;Rua dos Pinheiros, 57;06495-634;Osasco;bar
+ACC-00038;400266;Residencial Recanto Verde;96.383.159/0001-42;Condomínio;Coletivo;Avenida Getúlio Vargas, 3471;06499-134;Carapicuíba;bar
+ACC-00039;400273;Lavanderia Pinheiral S/A;49.956.218/0001-93;Empresa;;Rua Tiradentes, 2795;06493-458;Osasco;bar
+ACC-00040;400280;Hotel Estrela Azul Eireli;73.875.257/0001-98;Empresa;;Avenida Beira Mar, 569;06456-893;Osasco;bar
+ACC-00041;400287;Metalúrgica Serra Azul ME;33.697.395/0001-92;Empresa;;Rua João Pessoa, 989;06472-599;Osasco;bar
+ACC-00042;400294;Lavanderia Canto Verde ME;62.371.948/0001-87;Empresa;;Avenida Beira Mar, 1244;06487-366;Barueri;bar
+ACC-00043;400301;Academia Vale Real Eireli;12.700.406/0001-95;Empresa;;Rua Tiradentes, 3716;06460-181;Carapicuíba;bar
+ACC-00044;400308;Condomínio Residencial Bosque Imperial;77.751.337/0001-12;Condomínio;Coletivo;Rua Santos Dumont, 2272;83713-234;Campo Largo;ara
+ACC-00045;400315;Condomínio Residencial Alto da Serra;61.472.964/0001-74;Condomínio;Coletivo;Rua Sete de Setembro, 1940;83729-126;Campo Largo;ara
+ACC-00046;400322;Pousada Primavera Eireli;99.855.402/0001-19;Empresa;;Rua Marechal Deodoro, 3002;83721-192;Araucária;ara
+ACC-00047;400329;Lanchonete Canto Verde Ltda;67.467.702/0001-71;Empresa;;Rua Santos Dumont, 19;83724-800;São José dos Pinhais;ara
+ACC-00048;400336;Hospital Morada S/A;69.581.835/0001-72;Empresa;;Avenida Beira Mar, 3834;83730-605;Campo Largo;ara
+ACC-00049;400343;Metalúrgica Monte Verde S/A;40.536.376/0001-52;Empresa;;Rua Tiradentes, 2646;83732-380;Campo Largo;ara
+ACC-00050;400350;Condomínio Residencial Alto da Serra;91.779.211/0001-96;Condomínio;Coletivo;Avenida Getúlio Vargas, 1212;83713-539;Curitiba;ara
+ACC-00051;400357;Lanchonete Bela Vista ME;39.378.481/0001-43;Empresa;;Avenida Beira Mar, 1223;83710-470;Campo Largo;ara
+ACC-00052;400364;Padaria Santa Clara Ltda;93.667.324/0001-58;Empresa;;Rua João Pessoa, 3550;83793-151;Campo Largo;ara
+ACC-00053;400371;Condomínio Residencial Vista Mar;30.450.884/0001-12;Condomínio;Conta Sim;Rua das Palmeiras, 1412;88370-474;Balneário Camboriú;pob
+ACC-00054;400378;Hotel Ponte Alta Ltda;26.566.860/0001-86;Empresa;;Rua dos Pinheiros, 339;88320-307;Porto Belo;pob
+ACC-00055;400385;Condomínio Residencial Mirante Sul;50.106.407/0001-14;Condomínio;Coletivo;Rua Marechal Deodoro, 3021;88355-174;Bombinhas;pob
+ACC-00056;400392;Maria Moreira;***.878.637-**;Pessoa Física;;Avenida Brasil, 638;88317-470;Itapema;pob
+ACC-00057;400399;Pousada Santa Clara Ltda;17.426.960/0001-24;Empresa;;Rua João Pessoa, 2746;88352-335;Itapema;pob
+ACC-00058;400406;Lavanderia Atlântico Eireli;41.197.812/0001-90;Empresa;;Rua Marechal Deodoro, 702;88362-580;Bombinhas;pob
+ACC-00059;400413;Cláudia Teixeira;***.268.862-**;Pessoa Física;;Rua Tiradentes, 696;88339-499;Porto Belo;pob
+ACC-00060;400420;Condomínio Edifício Bosque Imperial;24.362.742/0001-83;Condomínio;Coletivo;Rua Tiradentes, 2016;88334-854;Itapema;pob
+ACC-00061;400427;Frigorífico Bom Gosto ME;32.497.488/0001-21;Empresa;;Rua dos Pinheiros, 3330;88367-477;Itapema;pob
+ACC-00062;400434;Padaria Pão Dourado S/A;38.164.465/0001-81;Empresa;;Rua João Pessoa, 1939;88313-972;Itapema;pob
+ACC-00063;400441;Churrascaria Ipê Amarelo Eireli;16.521.714/0001-52;Empresa;;Rua Marechal Deodoro, 536;88399-390;Porto Belo;pob
+ACC-00064;400448;Lanchonete Atlântico Ltda;32.857.554/0001-78;Empresa;;Rua João Pessoa, 1036;88351-703;Balneário Camboriú;pob
+ACC-00065;400455;Lavanderia Primavera S/A;77.556.630/0001-28;Empresa;;Rua Santos Dumont, 454;88311-319;Bombinhas;pob
+ACC-00066;400462;Lavanderia Boa Mesa Eireli;36.884.507/0001-51;Empresa;;Avenida Getúlio Vargas, 3656;88366-213;Porto Belo;pob
+ACC-00067;400469;Antônio Lemos;***.785.397-**;Pessoa Física;;Rua Marechal Deodoro, 2060;88391-605;Balneário Camboriú;pob
+ACC-00068;400476;Condomínio Village Parque das Águas;63.669.805/0001-61;Condomínio;Coletivo;Avenida Brasil, 2627;92498-405;Sapucaia do Sul;can
+ACC-00069;400483;Lanchonete Recanto Ltda;94.782.595/0001-55;Empresa;;Rua Tiradentes, 268;92437-362;Esteio;can
+ACC-00070;400490;Hotel Estrela Azul ME;60.713.939/0001-17;Empresa;;Rua Tiradentes, 1097;92447-632;Sapucaia do Sul;can
+ACC-00071;400497;Pousada Pão Dourado Ltda;71.476.448/0001-55;Empresa;;Rua João Pessoa, 1792;92489-371;Porto Alegre;can
+ACC-00072;400504;Cozinha Industrial Santa Clara ME;65.976.590/0001-50;Empresa;;Rua João Pessoa, 3512;92457-895;Sapucaia do Sul;can
+ACC-00073;400511;Pizzaria Horizonte S/A;36.368.311/0001-26;Empresa;;Rua das Palmeiras, 2656;92490-150;Sapucaia do Sul;can
+ACC-00074;400518;Padaria Bom Gosto S/A;14.934.297/0001-33;Empresa;;Avenida das Indústrias, 2448;92478-237;Porto Alegre;can
+ACC-00075;400525;Hotel Ponte Alta Eireli;58.352.380/0001-51;Empresa;;Avenida das Indústrias, 271;92494-777;Sapucaia do Sul;can
+ACC-00076;400532;Frigorífico Pão Dourado S/A;81.690.247/0001-58;Empresa;;Rua das Palmeiras, 590;92456-310;Porto Alegre;can
+ACC-00077;400539;Indústria Vale Real S/A;90.771.852/0001-18;Empresa;;Avenida Getúlio Vargas, 518;92465-350;Porto Alegre;can
+ACC-00078;400546;Condomínio Edifício Torres do Lago;35.730.173/0001-19;Condomínio;Conta Sim;Rua Tiradentes, 3462;92468-529;Esteio;can
+ACC-00079;400553;Academia Lago Claro Eireli;80.588.581/0001-74;Empresa;;Avenida Brasil, 1069;92448-314;Esteio;can
+ACC-00080;400560;Churrascaria Lago Claro Ltda;86.502.132/0001-16;Empresa;;Rua XV de Novembro, 3268;92457-603;Canoas;can
+ACC-00081;400567;Luiza Brandão;***.393.605-**;Pessoa Física;;Rua dos Pinheiros, 2191;06442-981;Santana de Parnaíba;bar
+ACC-00082;400574;Paulo Siqueira;***.355.732-**;Pessoa Física;;Rua dos Pinheiros, 3685;06489-104;Santana de Parnaíba;bar
+ACC-00083;400581;Restaurante Serra Azul Ltda;99.106.624/0001-92;Empresa;;Avenida das Indústrias, 2294;06412-872;Santana de Parnaíba;bar
+ACC-00084;400588;Condomínio Village Villa Toscana;35.455.143/0001-59;Condomínio;Coletivo;Rua Marechal Deodoro, 76;06465-432;Carapicuíba;bar
+ACC-00085;400595;Cláudia Brandão;***.302.198-**;Pessoa Física;;Avenida Beira Mar, 3333;06475-449;Barueri;bar
+ACC-00086;400602;Hospital Ipê Amarelo Ltda;50.673.606/0001-13;Empresa;;Rua Sete de Setembro, 3112;06449-222;Carapicuíba;bar
+ACC-00087;400609;Condomínio Village Torres do Lago;13.482.268/0001-37;Condomínio;Coletivo;Avenida Brasil, 3767;06449-105;Carapicuíba;bar
+ACC-00088;400616;Panificadora Bom Gosto Eireli;82.513.284/0001-24;Empresa;;Avenida das Indústrias, 3037;06439-392;Santana de Parnaíba;bar
+ACC-00089;400623;Condomínio Residencial Mirante Sul;88.805.147/0001-73;Condomínio;Coletivo;Rua Tiradentes, 539;06452-711;Santana de Parnaíba;bar
+ACC-00090;400630;Lanchonete Recanto S/A;69.173.514/0001-90;Empresa;;Rua das Palmeiras, 139;06476-989;Osasco;bar
+ACC-00091;400637;Pizzaria Pinheiral ME;36.311.663/0001-57;Empresa;;Rua XV de Novembro, 3587;06479-311;Santana de Parnaíba;bar
+ACC-00092;400644;Condomínio Village Torres do Lago;57.784.828/0001-18;Condomínio;Conta Sim;Rua Marechal Deodoro, 2092;06488-288;Santana de Parnaíba;bar
+ACC-00093;400651;Condomínio Edifício Solar dos Pinheiros;15.234.978/0001-49;Condomínio;Coletivo;Rua dos Pinheiros, 3597;06462-275;Osasco;bar
+ACC-00094;400658;Residencial Villa Toscana;90.601.444/0001-47;Condomínio;Conta Sim;Avenida das Indústrias, 309;06438-547;Carapicuíba;bar
+ACC-00095;400665;Hospital Pinheiral Ltda;46.443.810/0001-22;Empresa;;Avenida Getúlio Vargas, 2031;83710-410;Araucária;ara
+ACC-00096;400672;Padaria Canto Verde Ltda;53.649.623/0001-64;Empresa;;Rua João Pessoa, 37;83781-794;Araucária;ara
+ACC-00097;400679;Helena Fagundes;***.239.178-**;Pessoa Física;;Rua Santos Dumont, 2809;83734-113;São José dos Pinhais;ara
+ACC-00098;400686;Restaurante Pão Dourado Ltda;65.789.897/0001-21;Empresa;;Rua Santos Dumont, 3177;83787-163;São José dos Pinhais;ara
+ACC-00099;400693;Padaria Santa Clara ME;55.793.386/0001-78;Empresa;;Avenida Brasil, 2714;83795-570;Campo Largo;ara
+ACC-00100;400700;Condomínio Village Bosque Imperial;78.407.832/0001-19;Condomínio;Conta Sim;Rua Marechal Deodoro, 3997;83769-205;São José dos Pinhais;ara
+ACC-00101;400707;Padaria Boa Mesa Eireli;25.414.896/0001-93;Empresa;;Avenida Getúlio Vargas, 3355;83756-304;São José dos Pinhais;ara
+ACC-00102;400714;Condomínio Village Alto da Serra;26.849.932/0001-68;Condomínio;Conta Sim;Rua Sete de Setembro, 3343;83796-466;São José dos Pinhais;ara
+ACC-00103;400721;Lavanderia Pão Dourado Ltda;98.511.830/0001-57;Empresa;;Rua das Palmeiras, 615;88362-344;Balneário Camboriú;pob
+ACC-00104;400728;Lanchonete Estrela Azul Ltda;63.452.630/0001-40;Empresa;;Rua das Palmeiras, 3895;88371-983;Bombinhas;pob
+ACC-00105;400735;Frigorífico Atlântico S/A;60.469.494/0001-67;Empresa;;Avenida Brasil, 1690;88327-912;Balneário Camboriú;pob
+ACC-00106;400742;Luiza Pires;***.823.561-**;Pessoa Física;;Rua Sete de Setembro, 2082;88315-573;Itapema;pob
+ACC-00107;400749;Maria Pires;***.243.635-**;Pessoa Física;;Rua XV de Novembro, 558;88387-356;Itapema;pob
+ACC-00108;400756;Sônia Duarte;***.108.324-**;Pessoa Física;;Rua Sete de Setembro, 173;88382-375;Balneário Camboriú;pob
+ACC-00109;400763;Laticínios Atlântico Ltda;71.815.607/0001-22;Empresa;;Rua das Palmeiras, 3369;88336-215;Itapema;pob
+ACC-00110;400770;Residencial Solar dos Pinheiros;76.230.412/0001-36;Condomínio;Coletivo;Avenida Beira Mar, 1041;88396-137;Itapema;pob
+ACC-00111;400777;Pizzaria Boa Mesa Eireli;95.865.519/0001-28;Empresa;;Rua das Palmeiras, 793;88347-156;Itapema;pob
+ACC-00112;400784;Churrascaria Pinheiral Ltda;78.857.279/0001-68;Empresa;;Rua das Palmeiras, 2273;88354-751;Itapema;pob
+ACC-00113;400791;Condomínio Residencial Alto da Serra;36.331.380/0001-64;Condomínio;Conta Sim;Avenida Brasil, 1224;88372-572;Balneário Camboriú;pob
+ACC-00114;400798;Pousada Bom Gosto Ltda;16.767.971/0001-90;Empresa;;Rua Sete de Setembro, 494;92417-713;Sapucaia do Sul;can
+ACC-00115;400805;Cláudia Moreira;***.979.520-**;Pessoa Física;;Rua Tiradentes, 266;92416-138;Porto Alegre;can
+ACC-00116;400812;Laticínios Estrela Azul Ltda;28.451.121/0001-93;Empresa;;Rua das Palmeiras, 1924;92488-314;Canoas;can
+ACC-00117;400819;Luiza Siqueira;***.280.591-**;Pessoa Física;;Avenida das Indústrias, 1522;92414-722;Canoas;can
+ACC-00118;400826;Cozinha Industrial Serra Azul Ltda;89.873.670/0001-56;Empresa;;Avenida Beira Mar, 1248;92463-821;Sapucaia do Sul;can
+ACC-00119;400833;Indústria Pinheiral Eireli;15.276.519/0001-95;Empresa;;Rua XV de Novembro, 3734;92441-933;Esteio;can
+ACC-00120;400840;Pousada Vale Real Ltda;21.593.929/0001-69;Empresa;;Rua XV de Novembro, 1452;92436-791;Porto Alegre;can
+ACC-00121;400847;Condomínio Edifício Parque das Águas;74.964.335/0001-47;Condomínio;Coletivo;Rua Tiradentes, 3415;06425-832;Barueri;bar
+ACC-00122;400854;Condomínio Edifício Alto da Serra;55.376.750/0001-36;Condomínio;Coletivo;Avenida das Indústrias, 2714;06491-780;Osasco;bar
+ACC-00123;400861;Residencial Torres do Lago;33.602.380/0001-91;Condomínio;Coletivo;Rua Marechal Deodoro, 665;06418-520;Osasco;bar
+ACC-00124;400868;Condomínio Edifício Mirante Sul;28.578.652/0001-64;Condomínio;Coletivo;Rua Sete de Setembro, 1691;06482-674;Barueri;bar
+ACC-00125;400875;Carlos Bianchi;***.400.276-**;Pessoa Física;;Rua Santos Dumont, 1777;06489-297;Santana de Parnaíba;bar
+ACC-00126;400882;Residencial Vista Mar;14.693.559/0001-96;Condomínio;Conta Sim;Rua João Pessoa, 2472;06487-323;Barueri;bar
+ACC-00127;400889;Padaria São Jorge ME;56.762.666/0001-46;Empresa;;Rua Santos Dumont, 211;06437-780;Carapicuíba;bar
+ACC-00128;400896;José Moreira;***.725.892-**;Pessoa Física;;Rua dos Pinheiros, 2461;06473-785;Carapicuíba;bar
+ACC-00129;400903;Restaurante Pão Dourado ME;27.139.791/0001-65;Empresa;;Avenida Getúlio Vargas, 1662;06417-979;Carapicuíba;bar
+ACC-00130;400910;Indústria Pinheiral ME;43.441.146/0001-38;Empresa;;Avenida Getúlio Vargas, 2750;06450-206;Barueri;bar
+ACC-00131;400917;Restaurante Bela Vista Ltda;67.627.330/0001-55;Empresa;;Rua das Palmeiras, 1712;06471-198;Santana de Parnaíba;bar
+ACC-00132;400924;Academia Pinheiral Eireli;11.398.353/0001-73;Empresa;;Rua João Pessoa, 496;06436-347;Santana de Parnaíba;bar
+ACC-00133;400931;Metalúrgica São Jorge ME;65.622.101/0001-76;Empresa;;Avenida das Indústrias, 3019;06451-554;Santana de Parnaíba;bar
+ACC-00134;400938;Churrascaria Monte Verde Ltda;16.384.240/0001-56;Empresa;;Rua dos Pinheiros, 2748;06410-576;Osasco;bar
+ACC-00135;400945;Cláudia Duarte;***.786.479-**;Pessoa Física;;Rua Sete de Setembro, 2712;83732-969;São José dos Pinhais;ara
+ACC-00136;400952;Cozinha Industrial Vila Rica Ltda;32.800.575/0001-27;Empresa;;Rua XV de Novembro, 707;83784-901;São José dos Pinhais;ara
+ACC-00137;400959;Condomínio Residencial Villa Toscana;47.269.712/0001-92;Condomínio;Conta Sim;Rua Santos Dumont, 3871;83761-390;São José dos Pinhais;ara
+ACC-00138;400966;Padaria Vale Real Eireli;45.272.265/0001-22;Empresa;;Avenida Getúlio Vargas, 3620;83733-653;Campo Largo;ara
+ACC-00139;400973;Residencial Recanto Verde;26.205.583/0001-48;Condomínio;Coletivo;Rua Marechal Deodoro, 2121;83767-828;São José dos Pinhais;ara
+ACC-00140;400980;Hotel Horizonte S/A;55.721.590/0001-89;Empresa;;Avenida Beira Mar, 582;83741-399;Araucária;ara
+ACC-00141;400987;Hospital Santa Clara Ltda;41.179.899/0001-84;Empresa;;Rua Sete de Setembro, 981;83735-254;Curitiba;ara
+ACC-00142;400994;Condomínio Village Parque das Águas;47.653.628/0001-81;Condomínio;Conta Sim;Rua Marechal Deodoro, 1710;83728-131;São José dos Pinhais;ara
+ACC-00143;401001;Condomínio Residencial Bosque Imperial;79.209.496/0001-63;Condomínio;Coletivo;Rua João Pessoa, 2282;83732-529;São José dos Pinhais;ara
+ACC-00144;401008;Helena Duarte;***.659.421-**;Pessoa Física;;Rua Marechal Deodoro, 3038;88346-936;Itapema;pob
+ACC-00145;401015;Condomínio Edifício Mirante Sul;39.218.801/0001-38;Condomínio;Coletivo;Rua João Pessoa, 77;88332-623;Balneário Camboriú;pob
+ACC-00146;401022;Maria Moreira;***.279.647-**;Pessoa Física;;Avenida Getúlio Vargas, 3394;88330-557;Porto Belo;pob
+ACC-00147;401029;Helena Bianchi;***.299.884-**;Pessoa Física;;Rua XV de Novembro, 3172;88331-133;Porto Belo;pob
+ACC-00148;401036;Pousada Nova Era Ltda;99.248.509/0001-95;Empresa;;Rua Sete de Setembro, 3152;88393-462;Balneário Camboriú;pob
+ACC-00149;401043;Ana Siqueira;***.349.177-**;Pessoa Física;;Rua XV de Novembro, 1804;88318-107;Balneário Camboriú;pob
+ACC-00150;401050;Pizzaria Atlântico S/A;24.716.746/0001-45;Empresa;;Rua João Pessoa, 1499;88346-132;Balneário Camboriú;pob
+ACC-00151;401057;Antônio Duarte;***.339.102-**;Pessoa Física;;Rua Marechal Deodoro, 1611;88357-144;Itapema;pob
+ACC-00152;401064;Condomínio Residencial Villa Toscana;65.925.647/0001-56;Condomínio;Coletivo;Rua João Pessoa, 3306;88331-822;Bombinhas;pob
+ACC-00153;401071;Condomínio Residencial Parque das Águas;72.194.190/0001-31;Condomínio;Conta Sim;Avenida Brasil, 563;88347-511;Balneário Camboriú;pob
+ACC-00154;401078;Helena Pires;***.324.964-**;Pessoa Física;;Rua Marechal Deodoro, 531;88395-851;Balneário Camboriú;pob
+ACC-00155;401085;Condomínio Residencial Recanto Verde;39.160.898/0001-88;Condomínio;Conta Sim;Rua XV de Novembro, 3854;88333-302;Porto Belo;pob
+ACC-00156;401092;Residencial Villa Toscana;42.568.288/0001-63;Condomínio;Coletivo;Rua Tiradentes, 1729;88344-813;Bombinhas;pob
+ACC-00157;401099;Condomínio Edifício Villa Toscana;29.969.136/0001-17;Condomínio;Coletivo;Avenida Brasil, 2800;88388-328;Itapema;pob
+ACC-00158;401106;Metalúrgica Três Irmãos S/A;88.913.156/0001-93;Empresa;;Rua das Palmeiras, 1001;88383-943;Itapema;pob
+ACC-00159;401113;Cozinha Industrial Primavera S/A;93.854.953/0001-18;Empresa;;Rua dos Pinheiros, 3471;88371-882;Bombinhas;pob
+ACC-00160;401120;Laticínios Pinheiral ME;98.196.907/0001-92;Empresa;;Rua XV de Novembro, 3808;92454-327;Sapucaia do Sul;can
+ACC-00161;401127;Antônio Bianchi;***.708.168-**;Pessoa Física;;Rua dos Pinheiros, 2836;92474-637;Canoas;can
+ACC-00162;401134;Luiza Brandão;***.403.322-**;Pessoa Física;;Rua Tiradentes, 3682;92425-488;Sapucaia do Sul;can
+ACC-00163;401141;Pousada Sabor do Sul S/A;44.951.951/0001-88;Empresa;;Rua Sete de Setembro, 2081;92414-132;Porto Alegre;can
+ACC-00164;401148;Marcelo Pires;***.816.770-**;Pessoa Física;;Rua Santos Dumont, 924;92454-758;Esteio;can
+ACC-00165;401155;Condomínio Edifício Torres do Lago;65.864.986/0001-55;Condomínio;Coletivo;Rua dos Pinheiros, 1690;92442-959;Sapucaia do Sul;can
+ACC-00166;401162;Pizzaria Santa Clara Ltda;49.402.212/0001-29;Empresa;;Rua dos Pinheiros, 729;92476-660;Canoas;can
+ACC-00167;401169;Indústria Recanto Ltda;25.602.864/0001-10;Empresa;;Rua XV de Novembro, 2776;92443-727;Porto Alegre;can
+ACC-00168;401176;Laticínios Pão Dourado Ltda;62.571.806/0001-95;Empresa;;Avenida Beira Mar, 21;92417-437;Sapucaia do Sul;can
+ACC-00169;401183;Cozinha Industrial Nova Era Ltda;59.202.519/0001-81;Empresa;;Rua das Palmeiras, 3880;92438-287;Porto Alegre;can
+ACC-00170;401190;Academia Bom Gosto Ltda;87.359.439/0001-86;Empresa;;Rua Tiradentes, 2224;92452-714;Canoas;can
+ACC-00171;401197;Laticínios Bela Vista Ltda;57.734.521/0001-34;Empresa;;Rua Sete de Setembro, 99;92421-923;Sapucaia do Sul;can
+ACC-00172;401204;Cláudia Siqueira;***.363.607-**;Pessoa Física;;Rua Santos Dumont, 365;06477-928;Osasco;bar
+ACC-00173;401211;Hospital Pinheiral S/A;68.157.402/0001-84;Empresa;;Avenida Brasil, 3553;06436-700;Barueri;bar
+ACC-00174;401218;Panificadora Canto Verde Eireli;35.743.198/0001-23;Empresa;;Rua Santos Dumont, 2502;06487-519;Osasco;bar
+ACC-00175;401225;José Vargas;***.867.464-**;Pessoa Física;;Rua XV de Novembro, 2442;06444-470;Barueri;bar
+ACC-00176;401232;Condomínio Residencial Parque das Águas;17.905.994/0001-99;Condomínio;Conta Sim;Rua das Palmeiras, 3733;06479-923;Santana de Parnaíba;bar
+ACC-00177;401239;Laticínios Bom Gosto Ltda;11.433.408/0001-46;Empresa;;Avenida das Indústrias, 1936;06420-424;Osasco;bar
+ACC-00178;401246;Cláudia Siqueira;***.554.541-**;Pessoa Física;;Rua dos Pinheiros, 1667;06420-129;Santana de Parnaíba;bar
+ACC-00179;401253;Pousada Horizonte Ltda;72.118.688/0001-43;Empresa;;Avenida Beira Mar, 674;06485-234;Osasco;bar
+ACC-00180;401260;Cozinha Industrial Lago Claro ME;20.680.201/0001-44;Empresa;;Rua Marechal Deodoro, 3601;06429-604;Osasco;bar
+ACC-00181;401267;Residencial Solar dos Pinheiros;83.250.878/0001-95;Condomínio;Coletivo;Rua Tiradentes, 2134;06426-680;Santana de Parnaíba;bar
+ACC-00182;401274;Paulo Lemos;***.333.669-**;Pessoa Física;;Rua XV de Novembro, 249;06480-466;Osasco;bar
+ACC-00183;401281;Hotel Atlântico S/A;14.331.208/0001-89;Empresa;;Rua Marechal Deodoro, 3244;06487-250;Santana de Parnaíba;bar
+ACC-00184;401288;Helena Brandão;***.390.170-**;Pessoa Física;;Rua XV de Novembro, 2904;06445-697;Osasco;bar
+ACC-00185;401295;Padaria Estrela Azul Ltda;91.736.352/0001-67;Empresa;;Avenida Brasil, 2077;06421-877;Barueri;bar
+ACC-00186;401302;Condomínio Edifício Torres do Lago;60.262.995/0001-89;Condomínio;Coletivo;Rua Santos Dumont, 2136;06463-828;Barueri;bar
+ACC-00187;401309;Pousada Morada S/A;53.893.171/0001-31;Empresa;;Rua das Palmeiras, 1441;83724-415;São José dos Pinhais;ara
+ACC-00188;401316;Panificadora Três Irmãos Ltda;55.283.774/0001-72;Empresa;;Rua das Palmeiras, 1328;83776-637;Araucária;ara
+ACC-00189;401323;Panificadora Lago Claro Ltda;87.329.907/0001-36;Empresa;;Rua Tiradentes, 2492;83778-636;Curitiba;ara
+ACC-00190;401330;Pousada Horizonte Ltda;37.115.416/0001-91;Empresa;;Rua Sete de Setembro, 1011;83763-170;Campo Largo;ara
+ACC-00191;401337;Lavanderia Nova Era Ltda;80.826.660/0001-91;Empresa;;Rua João Pessoa, 1590;83756-605;Curitiba;ara
+ACC-00192;401344;Cozinha Industrial Horizonte Ltda;61.200.197/0001-46;Empresa;;Rua XV de Novembro, 593;83768-524;Campo Largo;ara
+ACC-00193;401351;Metalúrgica Atlântico Ltda;25.970.201/0001-89;Empresa;;Avenida Getúlio Vargas, 2422;83753-961;Curitiba;ara
+ACC-00194;401358;Pizzaria Bela Vista S/A;79.908.398/0001-46;Empresa;;Avenida Brasil, 1466;83720-904;Curitiba;ara
+ACC-00195;401365;Cozinha Industrial Sabor do Sul ME;73.792.628/0001-82;Empresa;;Rua João Pessoa, 1730;83752-266;São José dos Pinhais;ara
+ACC-00196;401372;Condomínio Village Villa Toscana;68.823.180/0001-27;Condomínio;Coletivo;Avenida das Indústrias, 3636;83738-550;São José dos Pinhais;ara
+ACC-00197;401379;Residencial Parque das Águas;37.515.172/0001-73;Condomínio;Coletivo;Rua dos Pinheiros, 3286;83721-772;São José dos Pinhais;ara
+ACC-00198;401386;Condomínio Village Vista Mar;53.815.229/0001-46;Condomínio;Conta Sim;Rua Marechal Deodoro, 1597;88387-863;Itapema;pob
+ACC-00199;401393;Hotel Ponte Alta Ltda;64.990.275/0001-42;Empresa;;Rua Marechal Deodoro, 1492;88370-886;Itapema;pob
+ACC-00200;401400;Residencial Torres do Lago;89.177.333/0001-17;Condomínio;Coletivo;Rua Sete de Setembro, 3344;88332-492;Porto Belo;pob
+ACC-00201;401407;Lanchonete Recanto Eireli;35.491.130/0001-14;Empresa;;Rua Tiradentes, 2321;88346-761;Itapema;pob
+ACC-00202;401414;Condomínio Residencial Bosque Imperial;74.173.195/0001-63;Condomínio;Coletivo;Rua dos Pinheiros, 2774;88377-746;Porto Belo;pob
+ACC-00203;401421;Frigorífico Três Irmãos Ltda;78.960.780/0001-53;Empresa;;Rua João Pessoa, 1935;88317-173;Bombinhas;pob
+ACC-00204;401428;Hospital Serra Azul S/A;34.403.378/0001-35;Empresa;;Avenida Getúlio Vargas, 864;88317-631;Bombinhas;pob
+ACC-00205;401435;José Duarte;***.740.651-**;Pessoa Física;;Avenida Brasil, 3505;88355-499;Bombinhas;pob
+ACC-00206;401442;Maria Vargas;***.997.469-**;Pessoa Física;;Avenida Brasil, 2341;88313-271;Balneário Camboriú;pob
+ACC-00207;401449;Hotel Vale Real Ltda;91.477.689/0001-17;Empresa;;Rua XV de Novembro, 2062;88343-895;Porto Belo;pob
+ACC-00208;401456;Padaria Boa Mesa Ltda;16.625.559/0001-95;Empresa;;Avenida das Indústrias, 1492;88311-340;Bombinhas;pob
+ACC-00209;401463;Lavanderia Sabor do Sul S/A;30.728.640/0001-23;Empresa;;Rua Tiradentes, 1026;92487-140;Canoas;can
+ACC-00210;401470;Condomínio Residencial Torres do Lago;49.674.300/0001-17;Condomínio;Coletivo;Rua Sete de Setembro, 3749;92466-141;Canoas;can
+ACC-00211;401477;Condomínio Edifício Costa Azul;52.485.868/0001-50;Condomínio;Coletivo;Avenida das Indústrias, 1426;92439-826;Esteio;can
+ACC-00212;401484;Rogério Siqueira;***.779.525-**;Pessoa Física;;Avenida Getúlio Vargas, 1365;92470-995;Canoas;can
+ACC-00213;401491;Hospital Sabor do Sul ME;52.950.948/0001-93;Empresa;;Avenida Getúlio Vargas, 884;92416-826;Sapucaia do Sul;can
+ACC-00214;401498;Pousada Vale Real Ltda;48.667.822/0001-91;Empresa;;Rua Tiradentes, 2820;92486-120;Porto Alegre;can
+ACC-00215;401505;Lavanderia Canto Verde Ltda;56.848.915/0001-49;Empresa;;Rua XV de Novembro, 2675;92484-359;Porto Alegre;can
+ACC-00216;401512;Churrascaria Morada ME;76.597.637/0001-59;Empresa;;Rua dos Pinheiros, 2231;92418-890;Canoas;can
+ACC-00217;401519;Residencial Vista Mar;40.905.224/0001-61;Condomínio;Coletivo;Rua dos Pinheiros, 1994;92437-632;Sapucaia do Sul;can
+ACC-00218;401526;Frigorífico São Jorge Eireli;76.336.452/0001-44;Empresa;;Rua XV de Novembro, 3398;92411-691;Esteio;can
+ACC-00219;401533;Sônia Brandão;***.228.700-**;Pessoa Física;;Avenida Brasil, 853;92477-738;Canoas;can
+ACC-00220;401540;Residencial Jardim das Flores;22.472.697/0001-24;Condomínio;Conta Sim;Rua das Palmeiras, 3681;92459-386;Sapucaia do Sul;can
+ACC-00221;401547;Condomínio Edifício Vista Mar;33.964.678/0001-82;Condomínio;Coletivo;Avenida Beira Mar, 2856;92443-889;Esteio;can
+ACC-00222;401554;Sônia Vargas;***.605.668-**;Pessoa Física;;Avenida Brasil, 868;92442-427;Porto Alegre;can
+ACC-00223;401561;Padaria Horizonte Ltda;48.530.699/0001-30;Empresa;;Rua dos Pinheiros, 1395;06462-209;Barueri;bar
+ACC-00224;401568;Cozinha Industrial Canto Verde Eireli;94.758.826/0001-44;Empresa;;Avenida Getúlio Vargas, 3026;06412-874;Santana de Parnaíba;bar
+ACC-00225;401575;Lavanderia Canto Verde ME;87.328.760/0001-38;Empresa;;Avenida Beira Mar, 818;06487-357;Santana de Parnaíba;bar
+ACC-00226;401582;Residencial Parque das Águas;44.728.666/0001-69;Condomínio;Conta Sim;Rua João Pessoa, 2088;06445-653;Osasco;bar
+ACC-00227;401589;Lanchonete Serra Azul Ltda;13.648.272/0001-83;Empresa;;Avenida das Indústrias, 1496;06470-254;Carapicuíba;bar
+ACC-00228;401596;Laticínios Lago Claro Ltda;83.164.185/0001-13;Empresa;;Rua das Palmeiras, 837;06484-841;Osasco;bar
+ACC-00229;401603;Frigorífico Recanto ME;29.241.284/0001-35;Empresa;;Avenida Getúlio Vargas, 3789;06485-203;Osasco;bar
+ACC-00230;401610;Condomínio Residencial Villa Toscana;98.222.766/0001-96;Condomínio;Coletivo;Rua das Palmeiras, 2997;06435-445;Osasco;bar
+ACC-00231;401617;Condomínio Village Jardim das Flores;77.824.695/0001-50;Condomínio;Coletivo;Rua das Palmeiras, 1571;06414-689;Santana de Parnaíba;bar
+ACC-00232;401624;Frigorífico Santa Clara S/A;74.318.679/0001-68;Empresa;;Rua João Pessoa, 2381;06444-920;Barueri;bar
+ACC-00233;401631;Metalúrgica Vale Real Ltda;62.129.638/0001-26;Empresa;;Rua das Palmeiras, 586;06443-547;Santana de Parnaíba;bar
+ACC-00234;401638;Frigorífico Vila Rica Eireli;52.464.108/0001-70;Empresa;;Rua Sete de Setembro, 3492;06448-865;Carapicuíba;bar
+ACC-00235;401645;Condomínio Residencial Porto Seguro;76.849.703/0001-45;Condomínio;Conta Sim;Rua dos Pinheiros, 923;06429-354;Barueri;bar
+ACC-00236;401652;Restaurante Vale Real Eireli;62.791.384/0001-19;Empresa;;Rua Sete de Setembro, 1719;06478-494;Osasco;bar
+ACC-00237;401659;Hospital Primavera Ltda;96.227.257/0001-66;Empresa;;Rua João Pessoa, 1217;06468-848;Carapicuíba;bar
+ACC-00238;401666;Hospital Santa Clara S/A;17.313.744/0001-78;Empresa;;Rua dos Pinheiros, 2598;83750-551;Campo Largo;ara
+ACC-00239;401673;Condomínio Village Parque das Águas;76.823.995/0001-48;Condomínio;Conta Sim;Rua dos Pinheiros, 2952;83759-365;Araucária;ara
+ACC-00240;401680;Lanchonete Recanto ME;26.910.408/0001-26;Empresa;;Rua XV de Novembro, 424;83733-462;Curitiba;ara
+ACC-00241;401687;Churrascaria Estrela Azul ME;60.802.600/0001-36;Empresa;;Rua Marechal Deodoro, 1376;83784-808;Campo Largo;ara
+ACC-00242;401694;Lanchonete Lago Claro Eireli;54.378.422/0001-77;Empresa;;Rua Tiradentes, 1368;83711-158;Araucária;ara
+ACC-00243;401701;Metalúrgica Bela Vista ME;95.893.732/0001-12;Empresa;;Rua Santos Dumont, 3867;83734-800;Campo Largo;ara
+ACC-00244;401708;Padaria Canto Verde Ltda;59.990.670/0001-85;Empresa;;Avenida Beira Mar, 3381;83766-499;São José dos Pinhais;ara
+ACC-00245;401715;Pizzaria Nova Era ME;26.161.671/0001-52;Empresa;;Avenida Getúlio Vargas, 3355;83754-677;Araucária;ara
+ACC-00246;401722;Residencial Torres do Lago;53.671.350/0001-99;Condomínio;Coletivo;Rua dos Pinheiros, 2289;83793-560;Araucária;ara
+ACC-00247;401729;Academia Canto Verde ME;96.150.671/0001-10;Empresa;;Rua Sete de Setembro, 3659;88355-957;Balneário Camboriú;pob
+ACC-00248;401736;Condomínio Edifício Vista Mar;84.846.460/0001-67;Condomínio;Conta Sim;Avenida Getúlio Vargas, 1361;88315-431;Bombinhas;pob
+ACC-00249;401743;Ana Fagundes;***.299.726-**;Pessoa Física;;Avenida das Indústrias, 610;88320-295;Itapema;pob
+ACC-00250;401750;Churrascaria Horizonte S/A;11.120.986/0001-55;Empresa;;Rua XV de Novembro, 3142;88348-481;Bombinhas;pob
+ACC-00251;401757;Laticínios Morada Eireli;15.333.860/0001-28;Empresa;;Avenida Getúlio Vargas, 2796;88389-637;Porto Belo;pob
+ACC-00252;401764;Pizzaria Horizonte Ltda;77.306.938/0001-71;Empresa;;Avenida Brasil, 2917;88333-548;Porto Belo;pob
+ACC-00253;401771;Helena Teixeira;***.300.646-**;Pessoa Física;;Avenida Brasil, 1468;88391-818;Balneário Camboriú;pob
+ACC-00254;401778;Indústria Bom Gosto Ltda;84.739.872/0001-58;Empresa;;Rua Sete de Setembro, 615;88386-164;Bombinhas;pob
+ACC-00255;401785;Academia Serra Azul Ltda;50.716.300/0001-93;Empresa;;Rua XV de Novembro, 2218;88333-333;Bombinhas;pob
+ACC-00256;401792;Laticínios Atlântico Ltda;11.465.412/0001-57;Empresa;;Rua dos Pinheiros, 3818;88392-125;Bombinhas;pob
+ACC-00257;401799;Rogério Duarte;***.996.986-**;Pessoa Física;;Rua dos Pinheiros, 2600;92484-377;Porto Alegre;can
+ACC-00258;401806;Carlos Teixeira;***.641.773-**;Pessoa Física;;Rua Marechal Deodoro, 1265;92410-386;Esteio;can
+ACC-00259;401813;Pousada São Jorge Eireli;17.703.285/0001-32;Empresa;;Rua XV de Novembro, 2859;92460-801;Esteio;can
+ACC-00260;401820;Metalúrgica Lago Claro S/A;24.783.135/0001-38;Empresa;;Rua das Palmeiras, 3313;92435-533;Porto Alegre;can
+ACC-00261;401827;Metalúrgica Canto Verde Ltda;91.718.410/0001-41;Empresa;;Rua João Pessoa, 3083;92414-383;Sapucaia do Sul;can
+ACC-00262;401834;Laticínios Santa Clara S/A;66.291.251/0001-22;Empresa;;Rua das Palmeiras, 2823;92460-898;Esteio;can
+ACC-00263;401841;Restaurante Bela Vista Ltda;89.679.826/0001-74;Empresa;;Rua das Palmeiras, 1555;92424-288;Esteio;can
+ACC-00264;401848;Condomínio Village Bosque Imperial;80.918.213/0001-30;Condomínio;Conta Sim;Rua Santos Dumont, 2863;92476-528;Sapucaia do Sul;can
+ACC-00265;401855;Pizzaria Pinheiral ME;49.533.140/0001-39;Empresa;;Avenida Beira Mar, 1783;92498-285;Porto Alegre;can
+ACC-00266;401862;Padaria Serra Azul S/A;80.729.374/0001-94;Empresa;;Rua XV de Novembro, 854;92465-468;Porto Alegre;can
+ACC-00267;401869;Hospital Bela Vista Ltda;96.135.276/0001-55;Empresa;;Rua XV de Novembro, 2255;92466-786;Canoas;can
+ACC-00268;401876;Restaurante Recanto Ltda;93.198.535/0001-13;Empresa;;Avenida Getúlio Vargas, 3526;06499-279;Barueri;bar
+ACC-00269;401883;Hospital Atlântico Ltda;23.647.549/0001-97;Empresa;;Avenida Beira Mar, 1403;06461-378;Santana de Parnaíba;bar
+ACC-00270;401890;Pousada Boa Mesa Ltda;26.920.344/0001-44;Empresa;;Rua Tiradentes, 1207;06485-680;Carapicuíba;bar
+ACC-00271;401897;Residencial Solar dos Pinheiros;83.807.923/0001-24;Condomínio;Conta Sim;Rua Tiradentes, 580;06444-658;Osasco;bar
+ACC-00272;401904;Pousada Lago Claro S/A;46.554.809/0001-94;Empresa;;Rua dos Pinheiros, 2666;06491-309;Santana de Parnaíba;bar
+ACC-00273;401911;Restaurante Estrela Azul Ltda;93.947.314/0001-66;Empresa;;Rua Santos Dumont, 1894;06417-139;Barueri;bar
+ACC-00274;401918;Cozinha Industrial Pão Dourado Ltda;89.920.234/0001-77;Empresa;;Rua Santos Dumont, 1400;06423-423;Osasco;bar
+ACC-00275;401925;Hotel Atlântico S/A;14.593.672/0001-39;Empresa;;Avenida das Indústrias, 2947;06431-249;Carapicuíba;bar
+ACC-00276;401932;Residencial Solar dos Pinheiros;39.992.317/0001-18;Condomínio;Coletivo;Rua Santos Dumont, 3626;06411-215;Barueri;bar
+ACC-00277;401939;Condomínio Village Bosque Imperial;85.123.434/0001-37;Condomínio;Coletivo;Rua Marechal Deodoro, 2959;06493-646;Barueri;bar
+ACC-00278;401946;Churrascaria Sabor do Sul Ltda;38.503.964/0001-19;Empresa;;Rua Marechal Deodoro, 891;06420-297;Barueri;bar
+ACC-00279;401953;Indústria Santa Clara Eireli;22.463.556/0001-64;Empresa;;Rua dos Pinheiros, 2563;83727-771;Campo Largo;ara
+ACC-00280;401960;Pousada Vila Rica Ltda;26.180.980/0001-16;Empresa;;Avenida das Indústrias, 129;83748-135;Curitiba;ara
+ACC-00281;401967;Pizzaria Lago Claro Ltda;48.231.939/0001-64;Empresa;;Rua das Palmeiras, 1035;83780-910;Curitiba;ara
+ACC-00282;401974;Residencial Costa Azul;49.226.642/0001-36;Condomínio;Conta Sim;Rua João Pessoa, 142;83798-447;São José dos Pinhais;ara
+ACC-00283;401981;Condomínio Residencial Solar dos Pinheiros;66.790.779/0001-64;Condomínio;Coletivo;Avenida Beira Mar, 3054;83766-872;Araucária;ara
+ACC-00284;401988;Hotel Bom Gosto ME;91.595.142/0001-55;Empresa;;Rua Marechal Deodoro, 1727;83789-738;São José dos Pinhais;ara
+ACC-00285;401995;Padaria Ipê Amarelo Ltda;62.767.263/0001-36;Empresa;;Rua XV de Novembro, 1995;83719-183;Campo Largo;ara
+ACC-00286;402002;José Teixeira;***.273.885-**;Pessoa Física;;Rua Marechal Deodoro, 2898;83781-629;Curitiba;ara
+ACC-00287;402009;Academia Sabor do Sul Ltda;54.323.435/0001-28;Empresa;;Avenida Brasil, 1420;83787-733;São José dos Pinhais;ara
+ACC-00288;402016;Condomínio Village Recanto Verde;98.695.274/0001-79;Condomínio;Coletivo;Rua XV de Novembro, 1371;83754-939;Campo Largo;ara
+ACC-00289;402023;Churrascaria Pão Dourado Ltda;32.402.838/0001-12;Empresa;;Rua Santos Dumont, 500;83766-395;Araucária;ara
+ACC-00290;402030;Churrascaria Horizonte Ltda;32.999.640/0001-68;Empresa;;Rua Sete de Setembro, 523;88356-214;Porto Belo;pob
+ACC-00291;402037;Residencial Recanto Verde;58.416.684/0001-18;Condomínio;Conta Sim;Avenida Brasil, 3749;88395-158;Balneário Camboriú;pob
+ACC-00292;402044;Condomínio Village Solar dos Pinheiros;11.186.740/0001-26;Condomínio;Coletivo;Rua João Pessoa, 383;88321-790;Balneário Camboriú;pob
+ACC-00293;402051;Pousada Bom Gosto Eireli;35.526.108/0001-32;Empresa;;Rua Marechal Deodoro, 3140;88315-727;Balneário Camboriú;pob
+ACC-00294;402058;Residencial Jardim das Flores;24.218.715/0001-94;Condomínio;Coletivo;Rua Sete de Setembro, 2743;88397-845;Porto Belo;pob
+ACC-00295;402065;Residencial Costa Azul;25.294.586/0001-77;Condomínio;Coletivo;Avenida Brasil, 3620;88343-334;Bombinhas;pob
+ACC-00296;402072;Luiza Moreira;***.347.626-**;Pessoa Física;;Rua Santos Dumont, 513;88353-289;Balneário Camboriú;pob
+ACC-00297;402079;Helena Pires;***.806.930-**;Pessoa Física;;Rua dos Pinheiros, 509;88354-888;Bombinhas;pob
+ACC-00298;402086;Cozinha Industrial Pão Dourado Ltda;87.470.852/0001-44;Empresa;;Rua João Pessoa, 2537;88331-190;Balneário Camboriú;pob
+ACC-00299;402093;Condomínio Edifício Villa Toscana;31.901.439/0001-84;Condomínio;Coletivo;Rua João Pessoa, 2565;88332-868;Balneário Camboriú;pob
+ACC-00300;402100;Condomínio Edifício Villa Toscana;63.466.747/0001-86;Condomínio;Coletivo;Avenida Brasil, 3592;88398-860;Bombinhas;pob
+ACC-00301;402107;Restaurante Vila Rica S/A;86.989.802/0001-46;Empresa;;Rua Santos Dumont, 1986;88369-296;Itapema;pob
+ACC-00302;402114;Marcelo Teixeira;***.304.574-**;Pessoa Física;;Rua Marechal Deodoro, 800;92415-990;Porto Alegre;can
+ACC-00303;402121;Panificadora Santa Clara ME;45.513.430/0001-11;Empresa;;Rua Santos Dumont, 3607;92447-285;Porto Alegre;can
+ACC-00304;402128;Condomínio Edifício Alto da Serra;29.263.435/0001-95;Condomínio;Conta Sim;Avenida Getúlio Vargas, 3841;92489-573;Canoas;can
+ACC-00305;402135;Laticínios Nova Era ME;52.265.548/0001-96;Empresa;;Rua João Pessoa, 3369;92487-345;Canoas;can
+ACC-00306;402142;Academia Canto Verde ME;20.489.751/0001-90;Empresa;;Rua Tiradentes, 1326;92467-672;Porto Alegre;can
+ACC-00307;402149;Indústria Primavera ME;57.366.437/0001-82;Empresa;;Avenida Beira Mar, 3669;92458-605;Sapucaia do Sul;can
+ACC-00308;402156;Hotel Morada Ltda;56.535.104/0001-23;Empresa;;Avenida das Indústrias, 1012;92427-161;Porto Alegre;can
+ACC-00309;402163;Metalúrgica Santa Clara Eireli;73.914.669/0001-28;Empresa;;Rua das Palmeiras, 3523;92427-289;Sapucaia do Sul;can
+ACC-00310;402170;Condomínio Residencial Solar dos Pinheiros;77.977.353/0001-42;Condomínio;Coletivo;Avenida Getúlio Vargas, 2184;92455-776;Canoas;can
+ACC-00311;402177;Residencial Bosque Imperial;54.224.673/0001-18;Condomínio;Coletivo;Rua Tiradentes, 2448;92443-706;Esteio;can
+ACC-00312;402184;Cozinha Industrial Três Irmãos S/A;54.444.807/0001-25;Empresa;;Rua Tiradentes, 2013;06452-796;Santana de Parnaíba;bar
+ACC-00313;402191;Churrascaria Atlântico Ltda;64.261.888/0001-31;Empresa;;Rua dos Pinheiros, 1811;06478-807;Barueri;bar
+ACC-00314;402198;Condomínio Village Solar dos Pinheiros;31.732.425/0001-51;Condomínio;Conta Sim;Avenida Brasil, 47;06499-131;Carapicuíba;bar
+ACC-00315;402205;Helena Duarte;***.547.880-**;Pessoa Física;;Rua Santos Dumont, 629;06411-446;Barueri;bar
+ACC-00316;402212;Restaurante Pinheiral ME;96.929.451/0001-91;Empresa;;Rua Marechal Deodoro, 191;06432-990;Carapicuíba;bar
+ACC-00317;402219;Helena Moreira;***.628.401-**;Pessoa Física;;Rua XV de Novembro, 3950;06431-346;Osasco;bar
+ACC-00318;402226;Restaurante Recanto S/A;32.350.344/0001-40;Empresa;;Rua das Palmeiras, 2514;06461-348;Barueri;bar
+ACC-00319;402233;Hospital Boa Mesa Ltda;64.719.225/0001-34;Empresa;;Rua XV de Novembro, 3281;06441-579;Carapicuíba;bar
+ACC-00320;402240;Pizzaria Primavera ME;19.904.447/0001-49;Empresa;;Rua das Palmeiras, 2319;83716-720;Curitiba;ara
+ACC-00321;402247;Condomínio Edifício Mirante Sul;43.941.130/0001-82;Condomínio;Coletivo;Rua Santos Dumont, 466;83759-585;Curitiba;ara
+ACC-00322;402254;Condomínio Village Bosque Imperial;80.852.997/0001-19;Condomínio;Conta Sim;Rua Santos Dumont, 1270;83779-152;Curitiba;ara
+ACC-00323;402261;Padaria Vila Rica Ltda;82.347.117/0001-66;Empresa;;Rua Tiradentes, 954;83738-315;São José dos Pinhais;ara
+ACC-00324;402268;Pizzaria Horizonte S/A;41.754.547/0001-34;Empresa;;Rua Tiradentes, 869;88335-283;Porto Belo;pob
+ACC-00325;402275;Laticínios Estrela Azul Ltda;44.413.148/0001-90;Empresa;;Rua Santos Dumont, 2901;88386-232;Itapema;pob
+ACC-00326;402282;Frigorífico Lago Claro ME;19.335.661/0001-58;Empresa;;Avenida Getúlio Vargas, 3386;88322-345;Itapema;pob
+ACC-00327;402289;Cláudia Moreira;***.525.583-**;Pessoa Física;;Rua João Pessoa, 956;88319-655;Itapema;pob
+ACC-00328;402296;Restaurante Três Irmãos ME;72.942.933/0001-85;Empresa;;Rua Santos Dumont, 3278;88325-384;Balneário Camboriú;pob
+ACC-00329;402303;Hotel Pinheiral Ltda;21.175.222/0001-33;Empresa;;Rua Sete de Setembro, 3396;88315-189;Bombinhas;pob
+ACC-00330;402310;Academia Ponte Alta Eireli;85.683.929/0001-89;Empresa;;Avenida Brasil, 1517;88365-345;Porto Belo;pob
+ACC-00331;402317;Padaria Serra Azul Ltda;43.809.166/0001-76;Empresa;;Rua Tiradentes, 661;88352-751;Itapema;pob
+ACC-00332;402324;Churrascaria Horizonte ME;44.177.928/0001-34;Empresa;;Rua Marechal Deodoro, 984;88366-224;Balneário Camboriú;pob
+ACC-00333;402331;Hotel Três Irmãos Ltda;54.521.241/0001-93;Empresa;;Rua XV de Novembro, 673;88336-168;Balneário Camboriú;pob
+ACC-00334;402338;Condomínio Edifício Alto da Serra;27.196.532/0001-10;Condomínio;Coletivo;Rua Tiradentes, 401;88329-329;Porto Belo;pob
+ACC-00335;402345;Panificadora Vale Real Ltda;71.736.589/0001-63;Empresa;;Rua Santos Dumont, 1403;88327-258;Balneário Camboriú;pob
+ACC-00336;402352;Rogério Lemos;***.218.778-**;Pessoa Física;;Avenida Brasil, 602;88342-384;Balneário Camboriú;pob
+ACC-00337;402359;Condomínio Village Vista Mar;88.924.342/0001-49;Condomínio;Coletivo;Rua Marechal Deodoro, 3331;88324-852;Balneário Camboriú;pob
+ACC-00338;402366;Condomínio Residencial Torres do Lago;64.678.440/0001-92;Condomínio;Conta Sim;Avenida Brasil, 659;92499-747;Porto Alegre;can
+ACC-00339;402373;Condomínio Edifício Mirante Sul;20.789.656/0001-95;Condomínio;Coletivo;Rua XV de Novembro, 2359;92432-502;Esteio;can
+ACC-00340;402380;Luiza Pires;***.920.690-**;Pessoa Física;;Avenida Brasil, 1995;92423-178;Sapucaia do Sul;can
+ACC-00341;402387;Condomínio Village Villa Toscana;79.571.706/0001-85;Condomínio;Coletivo;Avenida das Indústrias, 1777;92452-811;Sapucaia do Sul;can
+ACC-00342;402394;Condomínio Residencial Recanto Verde;27.807.557/0001-78;Condomínio;Coletivo;Rua das Palmeiras, 1465;92419-288;Porto Alegre;can
+ACC-00343;402401;Condomínio Village Vista Mar;52.928.168/0001-44;Condomínio;Conta Sim;Rua João Pessoa, 1955;92476-926;Porto Alegre;can
+ACC-00344;402408;Frigorífico Bom Gosto Ltda;55.196.809/0001-66;Empresa;;Rua Sete de Setembro, 2485;92452-590;Sapucaia do Sul;can
+ACC-00345;402415;Panificadora Ipê Amarelo Ltda;91.795.526/0001-89;Empresa;;Rua Santos Dumont, 922;92437-967;Canoas;can
+ACC-00346;402422;Hospital Vale Real S/A;82.906.975/0001-71;Empresa;;Rua dos Pinheiros, 3002;92462-289;Sapucaia do Sul;can
+ACC-00347;402429;Lanchonete Três Irmãos Ltda;85.581.187/0001-90;Empresa;;Rua Tiradentes, 2249;92416-372;Esteio;can
+ACC-00348;402436;Frigorífico Boa Mesa Eireli;73.353.402/0001-12;Empresa;;Avenida das Indústrias, 2602;92438-164;Esteio;can
+ACC-00349;402443;Condomínio Residencial Villa Toscana;37.798.545/0001-62;Condomínio;Conta Sim;Rua Sete de Setembro, 651;06463-713;Carapicuíba;bar
+ACC-00350;402450;Cozinha Industrial Nova Era Ltda;83.200.226/0001-23;Empresa;;Avenida das Indústrias, 904;06484-583;Osasco;bar
+ACC-00351;402457;Pizzaria Primavera S/A;95.603.367/0001-87;Empresa;;Rua das Palmeiras, 48;06433-752;Barueri;bar
+ACC-00352;402464;Condomínio Residencial Mirante Sul;26.947.967/0001-40;Condomínio;Conta Sim;Rua Marechal Deodoro, 868;06437-958;Carapicuíba;bar
+ACC-00353;402471;Panificadora Recanto Ltda;72.431.221/0001-58;Empresa;;Rua dos Pinheiros, 838;06485-778;Osasco;bar
+ACC-00354;402478;Cozinha Industrial Monte Verde Ltda;44.428.786/0001-43;Empresa;;Rua Tiradentes, 721;06479-248;Carapicuíba;bar
+ACC-00355;402485;Condomínio Edifício Villa Toscana;99.890.653/0001-26;Condomínio;Coletivo;Avenida das Indústrias, 3959;06454-137;Santana de Parnaíba;bar
+ACC-00356;402492;Condomínio Residencial Bosque Imperial;19.462.237/0001-72;Condomínio;Conta Sim;Rua Santos Dumont, 11;06461-836;Barueri;bar
+ACC-00357;402499;Lanchonete Sabor do Sul Ltda;57.471.773/0001-48;Empresa;;Rua dos Pinheiros, 1392;06442-892;Santana de Parnaíba;bar
+ACC-00358;402506;Cozinha Industrial São Jorge Ltda;92.140.177/0001-11;Empresa;;Avenida das Indústrias, 1474;06423-880;Santana de Parnaíba;bar
+ACC-00359;402513;Hotel Vila Rica Ltda;39.282.558/0001-33;Empresa;;Avenida Beira Mar, 660;06414-694;Barueri;bar
+ACC-00360;402520;Carlos Bianchi;***.712.557-**;Pessoa Física;;Rua Sete de Setembro, 1050;06441-519;Barueri;bar
+ACC-00361;402527;Hotel Canto Verde S/A;18.847.917/0001-30;Empresa;;Rua Marechal Deodoro, 1626;06430-585;Santana de Parnaíba;bar
+ACC-00362;402534;Pousada Ponte Alta S/A;48.685.588/0001-23;Empresa;;Rua Tiradentes, 766;06497-386;Barueri;bar
+ACC-00363;402541;Condomínio Village Alto da Serra;18.408.375/0001-10;Condomínio;Conta Sim;Avenida Beira Mar, 2983;83722-538;Curitiba;ara
+ACC-00364;402548;Condomínio Village Alto da Serra;91.242.966/0001-15;Condomínio;Coletivo;Avenida Beira Mar, 2807;83786-992;Campo Largo;ara
+ACC-00365;402555;Lanchonete Ponte Alta Ltda;52.891.274/0001-80;Empresa;;Avenida Beira Mar, 1289;83741-108;Campo Largo;ara
+ACC-00366;402562;Cozinha Industrial Vale Real Eireli;70.233.756/0001-96;Empresa;;Avenida Getúlio Vargas, 2889;83715-713;Araucária;ara
+ACC-00367;402569;Pizzaria Bom Gosto Eireli;64.456.746/0001-91;Empresa;;Avenida das Indústrias, 2779;83716-464;Curitiba;ara
+ACC-00368;402576;Lavanderia Atlântico Eireli;83.994.949/0001-39;Empresa;;Rua Sete de Setembro, 31;83794-706;São José dos Pinhais;ara
+ACC-00369;402583;Hotel Três Irmãos Ltda;40.240.484/0001-97;Empresa;;Rua Tiradentes, 2843;83773-309;São José dos Pinhais;ara
+ACC-00370;402590;Hospital Pinheiral Ltda;24.126.852/0001-58;Empresa;;Rua Tiradentes, 2689;83765-944;Campo Largo;ara
+ACC-00371;402597;Panificadora Serra Azul ME;61.916.819/0001-47;Empresa;;Rua Sete de Setembro, 190;88345-354;Bombinhas;pob
+ACC-00372;402604;Lavanderia Sabor do Sul Eireli;42.435.123/0001-37;Empresa;;Rua Santos Dumont, 2530;88381-842;Balneário Camboriú;pob
+ACC-00373;402611;Condomínio Village Alto da Serra;39.639.532/0001-20;Condomínio;Coletivo;Rua XV de Novembro, 1431;88352-180;Porto Belo;pob
+ACC-00374;402618;Padaria Sabor do Sul ME;48.171.622/0001-60;Empresa;;Avenida Brasil, 1659;88371-778;Balneário Camboriú;pob
+ACC-00375;402625;Antônio Fagundes;***.653.611-**;Pessoa Física;;Avenida das Indústrias, 173;88312-215;Porto Belo;pob
+ACC-00376;402632;Helena Bianchi;***.824.642-**;Pessoa Física;;Avenida das Indústrias, 2794;88385-907;Bombinhas;pob
+ACC-00377;402639;Condomínio Edifício Torres do Lago;20.449.626/0001-29;Condomínio;Conta Sim;Rua XV de Novembro, 2066;88382-549;Porto Belo;pob
+ACC-00378;402646;Condomínio Village Villa Toscana;91.912.225/0001-79;Condomínio;Conta Sim;Avenida das Indústrias, 2899;88325-563;Bombinhas;pob
+ACC-00379;402653;Condomínio Village Solar dos Pinheiros;66.345.671/0001-64;Condomínio;Coletivo;Avenida Beira Mar, 281;88351-211;Bombinhas;pob
+ACC-00380;402660;Condomínio Village Alto da Serra;16.861.932/0001-93;Condomínio;Coletivo;Rua João Pessoa, 150;88336-791;Balneário Camboriú;pob
+ACC-00381;402667;Pizzaria Nova Era Eireli;52.239.155/0001-19;Empresa;;Rua dos Pinheiros, 90;88388-521;Porto Belo;pob
+ACC-00382;402674;Paulo Pires;***.645.114-**;Pessoa Física;;Rua dos Pinheiros, 2094;88360-683;Porto Belo;pob
+ACC-00383;402681;Restaurante Serra Azul Ltda;85.700.219/0001-98;Empresa;;Avenida Getúlio Vargas, 2780;88317-910;Balneário Camboriú;pob
+ACC-00384;402688;Metalúrgica Serra Azul ME;61.678.576/0001-26;Empresa;;Avenida Getúlio Vargas, 24;88315-794;Itapema;pob
+ACC-00385;402695;Paulo Moreira;***.970.996-**;Pessoa Física;;Rua XV de Novembro, 450;88343-889;Bombinhas;pob
+ACC-00386;402702;Residencial Parque das Águas;51.471.957/0001-79;Condomínio;Coletivo;Rua Sete de Setembro, 653;92456-539;Porto Alegre;can
+ACC-00387;402709;Laticínios Horizonte Eireli;77.183.945/0001-10;Empresa;;Rua Tiradentes, 3456;92430-575;Sapucaia do Sul;can
+ACC-00388;402716;Residencial Villa Toscana;25.408.590/0001-63;Condomínio;Coletivo;Rua Sete de Setembro, 3613;92416-826;Canoas;can
+ACC-00389;402723;Hospital Vila Rica ME;81.214.766/0001-90;Empresa;;Avenida Beira Mar, 2271;92476-572;Esteio;can
+ACC-00390;402730;Lavanderia Três Irmãos ME;79.597.674/0001-20;Empresa;;Rua Sete de Setembro, 3674;92470-973;Canoas;can
+ACC-00391;402737;Restaurante Três Irmãos Ltda;84.270.299/0001-39;Empresa;;Rua Marechal Deodoro, 191;92498-913;Esteio;can
+ACC-00392;402744;Luiza Teixeira;***.231.836-**;Pessoa Física;;Rua Sete de Setembro, 2044;92413-956;Esteio;can
+ACC-00393;402751;Frigorífico Estrela Azul ME;92.949.893/0001-33;Empresa;;Rua Marechal Deodoro, 3919;92446-273;Canoas;can
+ACC-00394;402758;Hospital São Jorge Eireli;35.686.497/0001-17;Empresa;;Avenida Brasil, 1335;92450-133;Canoas;can
+ACC-00395;402765;Residencial Porto Seguro;70.297.761/0001-13;Condomínio;Coletivo;Rua Marechal Deodoro, 1725;92421-566;Porto Alegre;can
+ACC-00396;402772;Metalúrgica Lago Claro Eireli;77.325.286/0001-79;Empresa;;Avenida Beira Mar, 66;92424-684;Sapucaia do Sul;can
+ACC-00397;402779;Metalúrgica Bom Gosto Ltda;14.654.422/0001-37;Empresa;;Rua Santos Dumont, 2193;06498-959;Carapicuíba;bar
+ACC-00398;402786;Hospital Bom Gosto Ltda;65.643.614/0001-66;Empresa;;Rua XV de Novembro, 3717;06473-154;Osasco;bar
+ACC-00399;402793;Residencial Torres do Lago;53.465.847/0001-62;Condomínio;Coletivo;Rua Marechal Deodoro, 1219;06449-485;Santana de Parnaíba;bar
+ACC-00400;402800;Condomínio Residencial Torres do Lago;54.458.381/0001-50;Condomínio;Coletivo;Rua João Pessoa, 2290;06433-821;Osasco;bar
+ACC-00401;402807;Metalúrgica Pão Dourado S/A;86.544.947/0001-20;Empresa;;Rua Marechal Deodoro, 206;06410-277;Osasco;bar
+ACC-00402;402814;Pizzaria São Jorge Ltda;42.984.300/0001-12;Empresa;;Rua Tiradentes, 181;06419-451;Santana de Parnaíba;bar
+ACC-00403;402821;Marcelo Fagundes;***.523.810-**;Pessoa Física;;Rua João Pessoa, 2657;06475-194;Barueri;bar
+ACC-00404;402828;Metalúrgica Sabor do Sul ME;51.802.498/0001-42;Empresa;;Rua Tiradentes, 3884;06496-979;Barueri;bar
+ACC-00405;402835;Restaurante Ipê Amarelo S/A;74.754.864/0001-78;Empresa;;Avenida das Indústrias, 2797;06492-294;Osasco;bar
+ACC-00406;402842;Residencial Porto Seguro;41.575.703/0001-38;Condomínio;Coletivo;Avenida Brasil, 3361;83765-426;Araucária;ara
+ACC-00407;402849;Laticínios Canto Verde S/A;14.680.603/0001-83;Empresa;;Rua das Palmeiras, 532;83718-975;Curitiba;ara
+ACC-00408;402856;Pousada Bela Vista ME;38.968.279/0001-32;Empresa;;Rua Santos Dumont, 3463;83776-317;Araucária;ara
+ACC-00409;402863;Pousada Lago Claro Ltda;61.842.178/0001-49;Empresa;;Avenida Beira Mar, 347;83749-569;Curitiba;ara
+ACC-00410;402870;Residencial Vista Mar;92.990.567/0001-60;Condomínio;Coletivo;Rua Marechal Deodoro, 401;83787-687;Campo Largo;ara
+ACC-00411;402877;Condomínio Village Costa Azul;53.140.919/0001-26;Condomínio;Coletivo;Rua Sete de Setembro, 3085;83712-768;Campo Largo;ara
+ACC-00412;402884;Metalúrgica Boa Mesa Eireli;46.606.924/0001-31;Empresa;;Rua Marechal Deodoro, 3638;83766-117;São José dos Pinhais;ara
+ACC-00413;402891;Residencial Recanto Verde;66.167.844/0001-33;Condomínio;Coletivo;Rua Sete de Setembro, 2055;83767-676;Araucária;ara
+ACC-00414;402898;Indústria Sabor do Sul S/A;18.898.483/0001-45;Empresa;;Rua Marechal Deodoro, 2376;83716-748;Araucária;ara
+ACC-00415;402905;Condomínio Residencial Alto da Serra;98.149.841/0001-22;Condomínio;Conta Sim;Avenida das Indústrias, 3992;88319-816;Balneário Camboriú;pob
+ACC-00416;402912;Academia Bela Vista ME;67.298.146/0001-21;Empresa;;Avenida Beira Mar, 322;88361-543;Balneário Camboriú;pob
+ACC-00417;402919;Condomínio Village Vista Mar;44.687.914/0001-66;Condomínio;Coletivo;Avenida das Indústrias, 711;88398-305;Itapema;pob
+ACC-00418;402926;Indústria Recanto Eireli;74.233.546/0001-55;Empresa;;Avenida das Indústrias, 546;88365-501;Balneário Camboriú;pob
+ACC-00419;402933;Panificadora Estrela Azul Ltda;97.854.389/0001-59;Empresa;;Avenida das Indústrias, 1266;88371-447;Balneário Camboriú;pob
+ACC-00420;402940;Panificadora Atlântico ME;17.121.178/0001-96;Empresa;;Avenida das Indústrias, 2448;88352-542;Itapema;pob
+ACC-00421;402947;Marcelo Siqueira;***.936.604-**;Pessoa Física;;Rua das Palmeiras, 3038;88335-817;Itapema;pob
+ACC-00422;402954;Condomínio Edifício Mirante Sul;71.709.755/0001-16;Condomínio;Conta Sim;Avenida Brasil, 1891;88312-515;Bombinhas;pob
+ACC-00423;402961;Paulo Teixeira;***.190.171-**;Pessoa Física;;Avenida Getúlio Vargas, 3496;88355-141;Bombinhas;pob
+ACC-00424;402968;Padaria Sabor do Sul ME;64.467.115/0001-87;Empresa;;Rua Marechal Deodoro, 3276;88366-594;Itapema;pob
+ACC-00425;402975;Academia Ipê Amarelo ME;55.771.402/0001-63;Empresa;;Avenida Getúlio Vargas, 682;88345-943;Porto Belo;pob
+ACC-00426;402982;Antônio Moreira;***.751.656-**;Pessoa Física;;Rua Tiradentes, 3299;88393-369;Itapema;pob
+ACC-00427;402989;Metalúrgica Santa Clara Eireli;11.572.583/0001-29;Empresa;;Rua Tiradentes, 2793;88362-744;Balneário Camboriú;pob
+ACC-00428;402996;Indústria Nova Era S/A;88.606.610/0001-51;Empresa;;Avenida Getúlio Vargas, 3977;88322-787;Bombinhas;pob
+ACC-00429;403003;Hotel Ponte Alta Ltda;64.678.705/0001-77;Empresa;;Rua das Palmeiras, 564;88315-679;Itapema;pob
+ACC-00430;403010;Maria Pires;***.198.464-**;Pessoa Física;;Rua dos Pinheiros, 3491;88339-805;Bombinhas;pob
+ACC-00431;403017;Lanchonete Recanto Ltda;61.731.409/0001-53;Empresa;;Rua Marechal Deodoro, 1298;88323-705;Balneário Camboriú;pob
+ACC-00432;403024;Laticínios Sabor do Sul Ltda;11.964.488/0001-50;Empresa;;Rua João Pessoa, 2764;92438-367;Esteio;can
+ACC-00433;403031;Condomínio Village Alto da Serra;95.867.606/0001-72;Condomínio;Conta Sim;Rua Santos Dumont, 1309;92455-777;Canoas;can
+ACC-00434;403038;Padaria Ipê Amarelo Ltda;65.169.617/0001-88;Empresa;;Rua Sete de Setembro, 929;92454-381;Canoas;can
+ACC-00435;403045;Cláudia Pires;***.832.760-**;Pessoa Física;;Avenida das Indústrias, 598;92485-315;Canoas;can
+ACC-00436;403052;Churrascaria Recanto Eireli;57.566.217/0001-32;Empresa;;Avenida Getúlio Vargas, 1365;92487-717;Porto Alegre;can
+ACC-00437;403059;Panificadora Estrela Azul ME;46.602.907/0001-11;Empresa;;Rua XV de Novembro, 1037;92413-753;Porto Alegre;can
+ACC-00438;403066;Cozinha Industrial Sabor do Sul S/A;17.706.137/0001-54;Empresa;;Rua Sete de Setembro, 3046;92438-773;Sapucaia do Sul;can
+ACC-00439;403073;Residencial Solar dos Pinheiros;50.490.861/0001-78;Condomínio;Coletivo;Avenida Beira Mar, 1600;06467-199;Carapicuíba;bar
+ACC-00440;403080;Condomínio Residencial Porto Seguro;49.753.925/0001-67;Condomínio;Coletivo;Rua dos Pinheiros, 1800;06464-827;Carapicuíba;bar
+ACC-00441;403087;Condomínio Village Porto Seguro;24.651.312/0001-67;Condomínio;Coletivo;Rua Tiradentes, 1436;06475-317;Carapicuíba;bar
+ACC-00442;403094;Metalúrgica Estrela Azul Eireli;35.569.811/0001-70;Empresa;;Rua XV de Novembro, 2764;06420-976;Osasco;bar
+ACC-00443;403101;Pizzaria Pinheiral Eireli;34.447.976/0001-41;Empresa;;Rua XV de Novembro, 1959;06470-680;Santana de Parnaíba;bar
+ACC-00444;403108;Restaurante Vale Real Ltda;84.435.824/0001-93;Empresa;;Rua Santos Dumont, 3215;06466-675;Santana de Parnaíba;bar
+ACC-00445;403115;Laticínios Estrela Azul S/A;80.208.704/0001-69;Empresa;;Rua Tiradentes, 3657;06449-884;Carapicuíba;bar
+ACC-00446;403122;Frigorífico Serra Azul S/A;64.534.359/0001-74;Empresa;;Rua João Pessoa, 3486;06470-507;Santana de Parnaíba;bar
+ACC-00447;403129;Condomínio Residencial Solar dos Pinheiros;61.327.106/0001-99;Condomínio;Coletivo;Rua dos Pinheiros, 2579;06472-884;Carapicuíba;bar
+ACC-00448;403136;Churrascaria Ipê Amarelo Eireli;26.746.436/0001-89;Empresa;;Avenida das Indústrias, 3029;06416-501;Carapicuíba;bar
+ACC-00449;403143;Hotel Recanto S/A;17.686.899/0001-51;Empresa;;Avenida Getúlio Vargas, 3623;06479-988;Santana de Parnaíba;bar
+ACC-00450;403150;Churrascaria Recanto Ltda;25.602.220/0001-49;Empresa;;Avenida Beira Mar, 845;06468-100;Osasco;bar
+ACC-00451;403157;Frigorífico Ipê Amarelo ME;74.882.530/0001-83;Empresa;;Avenida Brasil, 174;06438-670;Osasco;bar
+ACC-00452;403164;Condomínio Edifício Bosque Imperial;91.728.601/0001-49;Condomínio;Conta Sim;Avenida Brasil, 1517;06443-454;Santana de Parnaíba;bar
+ACC-00453;403171;Sônia Fagundes;***.236.456-**;Pessoa Física;;Rua dos Pinheiros, 3633;83765-888;Campo Largo;ara
+ACC-00454;403178;Residencial Costa Azul;62.166.808/0001-89;Condomínio;Coletivo;Rua Tiradentes, 3133;83710-537;São José dos Pinhais;ara
+ACC-00455;403185;Marcelo Lemos;***.239.772-**;Pessoa Física;;Avenida Beira Mar, 3408;83738-528;São José dos Pinhais;ara
+ACC-00456;403192;Laticínios Pão Dourado Ltda;78.361.137/0001-81;Empresa;;Rua dos Pinheiros, 3669;83792-956;Araucária;ara
+ACC-00457;403199;Frigorífico Morada Ltda;60.278.720/0001-94;Empresa;;Rua Tiradentes, 3628;83733-911;São José dos Pinhais;ara
+ACC-00458;403206;Churrascaria Vila Rica Ltda;99.164.348/0001-79;Empresa;;Avenida Getúlio Vargas, 1884;83718-926;Curitiba;ara
+ACC-00459;403213;Restaurante Pão Dourado Ltda;10.899.861/0001-79;Empresa;;Rua Sete de Setembro, 1531;83728-364;Campo Largo;ara
+ACC-00460;403220;Pizzaria Pão Dourado ME;17.366.916/0001-76;Empresa;;Rua Marechal Deodoro, 397;83716-679;Araucária;ara
+ACC-00461;403227;Paulo Bianchi;***.971.521-**;Pessoa Física;;Rua XV de Novembro, 335;88356-632;Porto Belo;pob
+ACC-00462;403234;Lanchonete Três Irmãos Ltda;84.106.809/0001-40;Empresa;;Rua Santos Dumont, 2328;88380-399;Porto Belo;pob
+ACC-00463;403241;Carlos Moreira;***.681.402-**;Pessoa Física;;Rua dos Pinheiros, 2870;88373-731;Porto Belo;pob
+ACC-00464;403248;Churrascaria Recanto Ltda;37.484.202/0001-51;Empresa;;Rua das Palmeiras, 2178;88330-277;Balneário Camboriú;pob
+ACC-00465;403255;Indústria Bom Gosto Eireli;44.377.683/0001-50;Empresa;;Rua Marechal Deodoro, 1997;88332-394;Itapema;pob
+ACC-00466;403262;Academia Pão Dourado Eireli;88.323.354/0001-32;Empresa;;Rua João Pessoa, 659;88381-863;Porto Belo;pob
+ACC-00467;403269;Residencial Costa Azul;65.535.760/0001-37;Condomínio;Coletivo;Rua Sete de Setembro, 3103;88336-994;Itapema;pob
+ACC-00468;403276;Lavanderia Recanto S/A;70.375.466/0001-55;Empresa;;Rua Marechal Deodoro, 3969;88341-162;Porto Belo;pob
+ACC-00469;403283;Condomínio Edifício Bosque Imperial;91.793.669/0001-74;Condomínio;Coletivo;Rua Tiradentes, 1110;88353-565;Porto Belo;pob
+ACC-00470;403290;Academia Ponte Alta Ltda;11.646.250/0001-16;Empresa;;Rua dos Pinheiros, 3505;88336-494;Porto Belo;pob
+ACC-00471;403297;Condomínio Residencial Porto Seguro;89.331.495/0001-61;Condomínio;Coletivo;Avenida Brasil, 3419;88357-160;Itapema;pob
+ACC-00472;403304;Condomínio Edifício Jardim das Flores;44.797.205/0001-57;Condomínio;Conta Sim;Avenida das Indústrias, 2484;88379-895;Porto Belo;pob
+ACC-00473;403311;Lavanderia Canto Verde S/A;57.199.532/0001-66;Empresa;;Rua dos Pinheiros, 605;88336-669;Itapema;pob
+ACC-00474;403318;Condomínio Edifício Bosque Imperial;12.246.349/0001-84;Condomínio;Coletivo;Avenida Getúlio Vargas, 3748;88312-147;Bombinhas;pob
+ACC-00475;403325;Ana Pires;***.731.986-**;Pessoa Física;;Rua XV de Novembro, 1178;88323-725;Porto Belo;pob
+ACC-00476;403332;Hospital Pão Dourado Ltda;98.407.812/0001-18;Empresa;;Avenida das Indústrias, 2306;88319-553;Porto Belo;pob
+ACC-00477;403339;Laticínios Pinheiral Eireli;22.382.527/0001-48;Empresa;;Rua dos Pinheiros, 1661;88379-894;Balneário Camboriú;pob
+ACC-00478;403346;Academia Estrela Azul ME;35.620.997/0001-71;Empresa;;Avenida das Indústrias, 3080;88368-604;Itapema;pob
+ACC-00479;403353;Residencial Villa Toscana;94.734.918/0001-65;Condomínio;Coletivo;Rua Tiradentes, 2103;92469-693;Sapucaia do Sul;can
+ACC-00480;403360;Metalúrgica Atlântico S/A;17.597.814/0001-85;Empresa;;Rua das Palmeiras, 3191;92428-661;Porto Alegre;can
+ACC-00481;403367;Churrascaria Ipê Amarelo Eireli;28.350.779/0001-22;Empresa;;Avenida das Indústrias, 1950;92473-788;Esteio;can
+ACC-00482;403374;Ana Brandão;***.475.389-**;Pessoa Física;;Avenida Getúlio Vargas, 3622;92498-595;Porto Alegre;can
+ACC-00483;403381;Cozinha Industrial Primavera ME;30.402.624/0001-78;Empresa;;Rua das Palmeiras, 959;92412-931;Sapucaia do Sul;can
+ACC-00484;403388;Condomínio Residencial Villa Toscana;42.937.615/0001-18;Condomínio;Coletivo;Rua dos Pinheiros, 376;06445-351;Osasco;bar
+ACC-00485;403395;Churrascaria Bom Gosto Eireli;54.659.219/0001-10;Empresa;;Avenida Brasil, 1024;06489-142;Osasco;bar
+ACC-00486;403402;Condomínio Residencial Costa Azul;54.108.795/0001-29;Condomínio;Coletivo;Rua Marechal Deodoro, 1681;06412-305;Carapicuíba;bar
+ACC-00487;403409;Lavanderia Bela Vista S/A;77.212.138/0001-58;Empresa;;Rua Tiradentes, 166;06468-921;Barueri;bar
+ACC-00488;403416;Condomínio Edifício Porto Seguro;14.504.423/0001-25;Condomínio;Coletivo;Rua Tiradentes, 2837;06434-798;Carapicuíba;bar
+ACC-00489;403423;Indústria Ipê Amarelo Eireli;47.604.626/0001-21;Empresa;;Rua XV de Novembro, 3803;06476-365;Santana de Parnaíba;bar
+ACC-00490;403430;Luiza Pires;***.253.463-**;Pessoa Física;;Avenida Brasil, 1623;06461-170;Santana de Parnaíba;bar
+ACC-00491;403437;Laticínios Santa Clara Eireli;10.782.371/0001-63;Empresa;;Rua das Palmeiras, 2907;06427-794;Carapicuíba;bar
+ACC-00492;403444;Condomínio Village Bosque Imperial;44.232.553/0001-53;Condomínio;Coletivo;Rua dos Pinheiros, 965;06432-944;Barueri;bar
+ACC-00493;403451;Metalúrgica Vila Rica Ltda;61.771.669/0001-94;Empresa;;Avenida das Indústrias, 2329;06469-441;Carapicuíba;bar
+ACC-00494;403458;Churrascaria Lago Claro Ltda;74.367.638/0001-21;Empresa;;Rua Marechal Deodoro, 3747;06458-804;Barueri;bar
+ACC-00495;403465;Metalúrgica Canto Verde S/A;11.578.936/0001-62;Empresa;;Rua Sete de Setembro, 3748;06413-878;Carapicuíba;bar
+ACC-00496;403472;Hotel Canto Verde S/A;38.752.157/0001-60;Empresa;;Rua João Pessoa, 3074;83763-388;Campo Largo;ara
+ACC-00497;403479;Helena Moreira;***.901.230-**;Pessoa Física;;Rua dos Pinheiros, 19;83730-316;Curitiba;ara
+ACC-00498;403486;Laticínios Três Irmãos Ltda;61.939.343/0001-66;Empresa;;Rua dos Pinheiros, 2491;83715-988;Curitiba;ara
+ACC-00499;403493;Pizzaria Morada S/A;60.827.167/0001-79;Empresa;;Rua XV de Novembro, 1821;83735-162;Araucária;ara
+ACC-00500;403500;Frigorífico Estrela Azul Ltda;87.795.353/0001-82;Empresa;;Rua Santos Dumont, 3401;83733-964;São José dos Pinhais;ara
+ACC-00501;403507;Condomínio Edifício Parque das Águas;31.590.750/0001-96;Condomínio;Conta Sim;Avenida Getúlio Vargas, 3426;83783-625;São José dos Pinhais;ara
+ACC-00502;403514;Residencial Recanto Verde;72.183.856/0001-23;Condomínio;Conta Sim;Avenida Beira Mar, 1955;83729-464;Campo Largo;ara
+ACC-00503;403521;Lanchonete Vale Real Eireli;33.365.409/0001-20;Empresa;;Avenida das Indústrias, 459;83783-826;Araucária;ara
+ACC-00504;403528;Condomínio Village Vista Mar;62.567.639/0001-41;Condomínio;Conta Sim;Rua XV de Novembro, 21;83736-892;São José dos Pinhais;ara
+ACC-00505;403535;Laticínios Horizonte Eireli;12.757.298/0001-30;Empresa;;Avenida Beira Mar, 1126;83742-979;Campo Largo;ara
+ACC-00506;403542;Hospital Monte Verde ME;13.696.322/0001-97;Empresa;;Rua Sete de Setembro, 992;88351-611;Itapema;pob
+ACC-00507;403549;Indústria Lago Claro Eireli;51.473.317/0001-81;Empresa;;Avenida Beira Mar, 2843;88345-171;Porto Belo;pob
+ACC-00508;403556;Pizzaria Vale Real ME;64.528.987/0001-80;Empresa;;Avenida Beira Mar, 923;88359-522;Balneário Camboriú;pob
+ACC-00509;403563;Residencial Alto da Serra;57.246.881/0001-39;Condomínio;Coletivo;Rua Santos Dumont, 918;88322-512;Bombinhas;pob
+ACC-00510;403570;Condomínio Residencial Recanto Verde;51.910.872/0001-61;Condomínio;Conta Sim;Avenida Getúlio Vargas, 3217;88336-300;Itapema;pob
+ACC-00511;403577;Paulo Teixeira;***.391.851-**;Pessoa Física;;Rua dos Pinheiros, 863;88343-297;Bombinhas;pob
+ACC-00512;403584;Academia Três Irmãos Ltda;64.958.858/0001-34;Empresa;;Avenida das Indústrias, 1375;88331-390;Bombinhas;pob
+ACC-00513;403591;Condomínio Edifício Torres do Lago;55.427.962/0001-66;Condomínio;Conta Sim;Avenida Beira Mar, 3264;88389-448;Itapema;pob
+ACC-00514;403598;Condomínio Village Alto da Serra;68.525.470/0001-41;Condomínio;Coletivo;Avenida Getúlio Vargas, 1985;88365-255;Bombinhas;pob
+ACC-00515;403605;Hospital Pão Dourado Eireli;39.359.334/0001-97;Empresa;;Rua Sete de Setembro, 1223;88371-704;Itapema;pob
+ACC-00516;403612;Condomínio Edifício Torres do Lago;18.978.719/0001-92;Condomínio;Coletivo;Avenida Brasil, 744;88318-755;Bombinhas;pob
+ACC-00517;403619;Metalúrgica Monte Verde Ltda;27.355.153/0001-98;Empresa;;Avenida Brasil, 1386;88319-292;Balneário Camboriú;pob
+ACC-00518;403626;Indústria Vale Real Ltda;73.674.726/0001-96;Empresa;;Rua das Palmeiras, 506;88366-544;Balneário Camboriú;pob
+ACC-00519;403633;Churrascaria Atlântico ME;27.914.603/0001-36;Empresa;;Rua Tiradentes, 1521;92493-502;Porto Alegre;can
+ACC-00520;403640;Condomínio Village Alto da Serra;93.891.670/0001-75;Condomínio;Conta Sim;Rua XV de Novembro, 681;92435-608;Porto Alegre;can
+ACC-00521;403647;Hotel Ipê Amarelo Eireli;40.182.811/0001-16;Empresa;;Avenida das Indústrias, 2837;92444-840;Esteio;can
+ACC-00522;403654;Condomínio Village Bosque Imperial;19.800.169/0001-49;Condomínio;Conta Sim;Avenida das Indústrias, 2265;92439-979;Porto Alegre;can
+ACC-00523;403661;Padaria Santa Clara Ltda;55.656.334/0001-93;Empresa;;Avenida Brasil, 3707;92420-647;Porto Alegre;can
+ACC-00524;403668;Frigorífico Vale Real S/A;29.479.181/0001-56;Empresa;;Rua Marechal Deodoro, 3632;06493-829;Santana de Parnaíba;bar
+ACC-00525;403675;Condomínio Residencial Mirante Sul;25.322.927/0001-90;Condomínio;Coletivo;Rua João Pessoa, 2343;88395-554;Bombinhas;pob
+ACC-00526;403682;Hotel Estrela Azul Ltda;57.681.969/0001-10;Empresa;;Rua João Pessoa, 3396;92422-132;Sapucaia do Sul;can
+ACC-00527;403689;Padaria Pão Dourado ME;38.944.524/0001-79;Empresa;;Rua das Palmeiras, 314;88378-976;Porto Belo;pob
+ACC-00528;403696;Helena Siqueira;***.620.138-**;Pessoa Física;;Rua João Pessoa, 2346;83760-879;Curitiba;ara
+ACC-00529;403703;Lavanderia Canto Verde Ltda;17.400.550/0001-94;Empresa;;Avenida Getúlio Vargas, 3954;92464-639;Porto Alegre;can
+ACC-00530;403710;Indústria Atlântico S/A;99.746.976/0001-64;Empresa;;Avenida Brasil, 2258;88349-410;Itapema;pob
+ACC-00531;403717;Pizzaria Bom Gosto Ltda;83.137.394/0001-77;Empresa;;Avenida das Indústrias, 3074;06475-289;Osasco;bar
+ACC-00532;403724;Condomínio Edifício Torres do Lago;89.552.841/0001-99;Condomínio;Conta Sim;Rua Santos Dumont, 2086;83760-406;Curitiba;ara
+ACC-00533;403731;Churrascaria Ponte Alta Ltda;21.377.766/0001-84;Empresa;;Avenida Getúlio Vargas, 161;83757-710;Campo Largo;ara
+ACC-00534;403738;Restaurante Serra Azul Ltda;97.107.836/0001-67;Empresa;;Rua Marechal Deodoro, 3308;06490-962;Carapicuíba;bar
+ACC-00535;403745;Residencial Costa Azul;75.447.217/0001-44;Condomínio;Coletivo;Rua Marechal Deodoro, 267;92464-538;Sapucaia do Sul;can

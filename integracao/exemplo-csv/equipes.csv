@@ -1,0 +1,7 @@
+﻿id;nome;modulo;base_id;regional_id;supervisor_matricula;posicoes
+com-bar;Comercial Barueri;COM;bar;r1;1101;3
+com-ara;Comercial Araucária;COM;ara;r1;1102;3
+com-pob;Comercial Porto Belo;COM;pob;r2;1103;3
+com-can;Comercial Canoas;COM;can;r2;1104;3
+pv-r1;Pós-Vendas Regional 1;PV;;r1;1201;4
+pv-r2;Pós-Vendas Regional 2;PV;;r2;1202;4

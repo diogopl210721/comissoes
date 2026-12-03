@@ -1,0 +1,287 @@
+-- Consigaz Performance · contrato de dados (tabelas de entrada)
+-- Gerado em 03/12/2026 a partir de integracao/contrato.py. Não edite à mão.
+-- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).
+-- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.
+create schema if not exists entrada;
+
+-- Regionais de venda · origem: RH / Comercial · Fase 1
+create table if not exists entrada.regionais (
+  id varchar(20) not null,
+  nome varchar(80) not null,
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.regionais.id is 'Código da regional';
+comment on column entrada.regionais.nome is 'Nome da regional';
+
+-- Bases / filiais · origem: TOTVS (estabelecimentos) · Fase 1
+create table if not exists entrada.bases (
+  id varchar(20) not null,
+  nome varchar(80) not null,
+  uf varchar(2) not null,
+  regional_id varchar(20) not null,
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.bases.id is 'Código da filial';
+comment on column entrada.bases.nome is 'Nome da base';
+comment on column entrada.bases.uf is 'Estado';
+comment on column entrada.bases.regional_id is 'Regional da base (regionais.id)';
+
+-- Equipes comerciais · origem: RH / Comercial · Fase 1
+create table if not exists entrada.equipes (
+  id varchar(20) not null,
+  nome varchar(80) not null,
+  modulo varchar(3) not null,
+  base_id varchar(20),
+  regional_id varchar(20) not null,
+  supervisor_matricula varchar(20) not null,
+  posicoes integer not null,
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.equipes.id is 'Código da equipe';
+comment on column entrada.equipes.nome is 'Nome da equipe';
+comment on column entrada.equipes.modulo is 'Módulo: ''COM'' (Comercial) ou ''PV'' (Pós-Vendas)';
+comment on column entrada.equipes.base_id is 'Base da equipe (bases.id)';
+comment on column entrada.equipes.regional_id is 'Regional (regionais.id)';
+comment on column entrada.equipes.supervisor_matricula is 'Matrícula do supervisor';
+comment on column entrada.equipes.posicoes is 'Número de posições (vagas) da equipe: define a meta da equipe';
+
+-- Profissionais e usuários · origem: RH (folha) + Salesforce User + TOTVS ESCD0114 · Fase 1
+create table if not exists entrada.profissionais (
+  matricula varchar(20) not null,
+  nome varchar(120) not null,
+  cargo varchar(20) not null,
+  modulo varchar(3),
+  titulo varchar(80) not null,
+  base_id varchar(20),
+  regional_id varchar(20),
+  equipe_id varchar(20),
+  usuario_salesforce varchar(40),
+  codigo_representante varchar(20),
+  email varchar(120) not null,
+  ativo boolean not null,
+  data_desligamento date,
+  carregado_em timestamp not null default now(),
+  primary key (matricula)
+);
+comment on column entrada.profissionais.matricula is 'Matrícula na folha (identificador único na plataforma)';
+comment on column entrada.profissionais.nome is 'Nome completo';
+comment on column entrada.profissionais.cargo is 'Perfil: consultor, supervisor, regional, gg (gerente geral), presidente, admin';
+comment on column entrada.profissionais.modulo is 'Área: ''COM'' ou ''PV'' (vazio para diretoria/admin)';
+comment on column entrada.profissionais.titulo is 'Cargo como aparece na tela';
+comment on column entrada.profissionais.base_id is 'Base (bases.id)';
+comment on column entrada.profissionais.regional_id is 'Regional (regionais.id)';
+comment on column entrada.profissionais.equipe_id is 'Equipe (equipes.id)';
+comment on column entrada.profissionais.usuario_salesforce is 'Id ou apelido do usuário no Salesforce (liga as vendas à matrícula)';
+comment on column entrada.profissionais.codigo_representante is 'Código do representante no TOTVS (liga as OS à matrícula)';
+comment on column entrada.profissionais.email is 'E-mail corporativo (login)';
+comment on column entrada.profissionais.ativo is 'Ativo na folha';
+comment on column entrada.profissionais.data_desligamento is 'Data de desligamento, se houver';
+
+-- Clientes (contas) · origem: Salesforce Account · Fase 1
+create table if not exists entrada.contas (
+  id varchar(40) not null,
+  codigo_cliente_totvs varchar(20),
+  nome varchar(160) not null,
+  documento varchar(20) not null,
+  segmento varchar(20) not null,
+  tipo_registro varchar(20),
+  endereco varchar(200) not null,
+  cep varchar(9) not null,
+  cidade varchar(80) not null,
+  base_id varchar(20) not null,
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.contas.id is 'Id da conta no Salesforce';
+comment on column entrada.contas.codigo_cliente_totvs is 'Código do cliente no TOTVS (sem ele não há cruzamento com a OS)';
+comment on column entrada.contas.nome is 'Razão social / nome';
+comment on column entrada.contas.documento is 'CNPJ ou CPF (só números)';
+comment on column entrada.contas.segmento is '''Empresa'', ''Condomínio'' ou ''Pessoa Física'' (define o adicional)';
+comment on column entrada.contas.tipo_registro is 'Tipo de registro: ''Coletivo'' ou ''Conta Sim''';
+comment on column entrada.contas.endereco is 'Logradouro e número (usado na trava de duplicidade)';
+comment on column entrada.contas.cep is 'CEP';
+comment on column entrada.contas.cidade is 'Cidade';
+comment on column entrada.contas.base_id is 'Base que atende o cliente (bases.id)';
+
+-- Captações (vendas novas) · origem: Salesforce Opportunity / objeto de captação + NF do TOTVS · Fase 1
+create table if not exists entrada.captacoes (
+  id varchar(40) not null,
+  conta_id varchar(40) not null,
+  vendedor_salesforce varchar(40) not null,
+  recipiente varchar(20) not null,
+  quantidade integer not null,
+  consumo_kg_mes numeric(14,4) not null,
+  contrato_meses integer not null,
+  nova_captacao boolean not null,
+  nf_numero varchar(20),
+  nf_data date,
+  assinado boolean not null,
+  data_assinatura date,
+  criado_em date not null,
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.captacoes.id is 'Id da captação no Salesforce';
+comment on column entrada.captacoes.conta_id is 'Conta (contas.id)';
+comment on column entrada.captacoes.vendedor_salesforce is 'Usuário vendedor (profissionais.usuario_salesforce)';
+comment on column entrada.captacoes.recipiente is 'Equipamento: P13, P20, P45, P190 ou tanque (recipientes.codigo)';
+comment on column entrada.captacoes.quantidade is 'Quantidade de recipientes';
+comment on column entrada.captacoes.consumo_kg_mes is 'Consumo previsto em kg/mês (calcula o giro)';
+comment on column entrada.captacoes.contrato_meses is 'Prazo do contrato em meses';
+comment on column entrada.captacoes.nova_captacao is '1 = cliente novo; 0 = captação em outra linha';
+comment on column entrada.captacoes.nf_numero is 'Número da nota fiscal (sem NF a comissão fica bloqueada)';
+comment on column entrada.captacoes.nf_data is 'Data de emissão da NF';
+comment on column entrada.captacoes.assinado is 'Contrato assinado (sem assinatura paga 50% e a diferença depois)';
+comment on column entrada.captacoes.data_assinatura is 'Data da assinatura';
+comment on column entrada.captacoes.criado_em is 'Data de criação da captação';
+
+-- Ordens de serviço · origem: TOTVS ESOS0301 / ESOS0306 · Fase 1
+create table if not exists entrada.ordens_servico (
+  numero varchar(20) not null,
+  codigo_cliente varchar(20) not null,
+  motivo integer not null,
+  situacao varchar(20) not null,
+  data_conclusao date,
+  item varchar(80) not null,
+  recipiente varchar(20),
+  quantidade integer not null,
+  codigo_representante varchar(20) not null,
+  carregado_em timestamp not null default now(),
+  primary key (numero)
+);
+comment on column entrada.ordens_servico.numero is 'Número da OS';
+comment on column entrada.ordens_servico.codigo_cliente is 'Código do cliente TOTVS (contas.codigo_cliente_totvs)';
+comment on column entrada.ordens_servico.motivo is 'Código do motivo da OS';
+comment on column entrada.ordens_servico.situacao is '''Aberta'', ''Atendida'' ou ''Executada''';
+comment on column entrada.ordens_servico.data_conclusao is 'Data de conclusão (a comissão é paga no mês da conclusão)';
+comment on column entrada.ordens_servico.item is 'Item da OS. Instalação de captação começa com ''Tanque'' (ou mapear motivos)';
+comment on column entrada.ordens_servico.recipiente is 'Equipamento instalado (recipientes.codigo)';
+comment on column entrada.ordens_servico.quantidade is 'Quantidade';
+comment on column entrada.ordens_servico.codigo_representante is 'Representante da OS (profissionais.codigo_representante)';
+
+-- Representantes · origem: TOTVS ESCD0114 · Fase 1
+create table if not exists entrada.representantes (
+  codigo varchar(20) not null,
+  nome varchar(120) not null,
+  ativo boolean not null,
+  departamento varchar(20) not null,
+  codigo_supervisor varchar(20),
+  carregado_em timestamp not null default now(),
+  primary key (codigo)
+);
+comment on column entrada.representantes.codigo is 'Código do representante';
+comment on column entrada.representantes.nome is 'Nome';
+comment on column entrada.representantes.ativo is 'Ativo no TOTVS';
+comment on column entrada.representantes.departamento is '''Comercial'' ou ''Pós-Vendas''';
+comment on column entrada.representantes.codigo_supervisor is 'Representante do supervisor';
+
+-- Peças e serviços · origem: Salesforce Opportunity (peças/serviços) · Fase 1
+create table if not exists entrada.oportunidades_pecas (
+  id varchar(40) not null,
+  conta_id varchar(40) not null,
+  vendedor_salesforce varchar(40) not null,
+  descricao varchar(200) not null,
+  valor numeric(14,4) not null,
+  desconto_pct numeric(14,4) not null,
+  parcelas integer not null,
+  proposta varchar(40) not null,
+  data_fechamento date not null,
+  os_numero varchar(20),
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.oportunidades_pecas.id is 'Id da oportunidade';
+comment on column entrada.oportunidades_pecas.conta_id is 'Conta (contas.id)';
+comment on column entrada.oportunidades_pecas.vendedor_salesforce is 'Usuário vendedor';
+comment on column entrada.oportunidades_pecas.descricao is 'Descrição';
+comment on column entrada.oportunidades_pecas.valor is 'Valor da venda (R$)';
+comment on column entrada.oportunidades_pecas.desconto_pct is 'Desconto concedido, em fração (0,15 = 15%)';
+comment on column entrada.oportunidades_pecas.parcelas is 'Número de parcelas';
+comment on column entrada.oportunidades_pecas.proposta is 'Número da proposta';
+comment on column entrada.oportunidades_pecas.data_fechamento is 'Data de fechamento (ganha)';
+comment on column entrada.oportunidades_pecas.os_numero is 'OS relacionada (ordens_servico.numero)';
+
+-- Ocorrências (Cases) · origem: Salesforce Case · Fase 1
+create table if not exists entrada.ocorrencias (
+  id varchar(40) not null,
+  numero varchar(20) not null,
+  conta_id varchar(40) not null,
+  proprietario_salesforce varchar(40) not null,
+  tipo varchar(20) not null,
+  abertura date not null,
+  conclusao date,
+  no_prazo boolean not null,
+  recipiente varchar(20),
+  quantidade integer,
+  base_kg numeric(14,4),
+  preco_kg numeric(14,4),
+  valor numeric(14,4),
+  carregado_em timestamp not null default now(),
+  primary key (id)
+);
+comment on column entrada.ocorrencias.id is 'Id do Case';
+comment on column entrada.ocorrencias.numero is 'Número da ocorrência';
+comment on column entrada.ocorrencias.conta_id is 'Conta (contas.id)';
+comment on column entrada.ocorrencias.proprietario_salesforce is 'Usuário proprietário';
+comment on column entrada.ocorrencias.tipo is 'transferencia (Fase 1); reativacao, consumo_extra, indicacao, fid_contasim, fid_pitstop, fid_granel, comodato, atendimento (Fase 2)';
+comment on column entrada.ocorrencias.abertura is 'Data de abertura';
+comment on column entrada.ocorrencias.conclusao is 'Data de conclusão';
+comment on column entrada.ocorrencias.no_prazo is 'Concluída dentro do prazo (SLA)';
+comment on column entrada.ocorrencias.recipiente is 'Equipamento (transferências)';
+comment on column entrada.ocorrencias.quantidade is 'Quantidade (transferências)';
+comment on column entrada.ocorrencias.base_kg is 'Kg base (Pós-Vendas)';
+comment on column entrada.ocorrencias.preco_kg is 'Preço por kg (Pós-Vendas)';
+comment on column entrada.ocorrencias.valor is 'Valor (Pós-Vendas)';
+
+-- Ocorrências no prazo por equipe · origem: Salesforce Case (consolidado) · Fase 1
+create table if not exists entrada.ocorrencias_equipe (
+  equipe_id varchar(20) not null,
+  competencia varchar(7) not null,
+  pct_no_prazo numeric(14,4) not null,
+  carregado_em timestamp not null default now(),
+  primary key (equipe_id, competencia)
+);
+comment on column entrada.ocorrencias_equipe.equipe_id is 'Equipe (equipes.id)';
+comment on column entrada.ocorrencias_equipe.competencia is 'Mês AAAA-MM';
+comment on column entrada.ocorrencias_equipe.pct_no_prazo is 'Percentual no prazo, em fração (0,95 = 95%)';
+
+-- Capacidade dos recipientes · origem: TOTVS (cadastro de itens) · Fase 1
+create table if not exists entrada.recipientes (
+  codigo varchar(20) not null,
+  capacidade_kg numeric(14,4) not null,
+  carregado_em timestamp not null default now(),
+  primary key (codigo)
+);
+comment on column entrada.recipientes.codigo is 'Código do recipiente';
+comment on column entrada.recipientes.capacidade_kg is 'Capacidade em kg';
+
+-- Faturamento por representante · origem: TOTVS · Fase 2
+create table if not exists entrada.faturamento (
+  codigo_representante varchar(20) not null,
+  competencia varchar(7) not null,
+  kg numeric(14,4) not null,
+  valor numeric(14,4) not null,
+  custo numeric(14,4) not null,
+  carregado_em timestamp not null default now(),
+  primary key (codigo_representante, competencia)
+);
+comment on column entrada.faturamento.codigo_representante is 'Representante';
+comment on column entrada.faturamento.competencia is 'Mês AAAA-MM';
+comment on column entrada.faturamento.kg is 'Kg faturados';
+comment on column entrada.faturamento.valor is 'Valor faturado (R$)';
+comment on column entrada.faturamento.custo is 'Custo (R$)';
+
+-- Metas de lucro bruto (Pós-Vendas) · origem: Controladoria · Fase 2
+create table if not exists entrada.metas_pv (
+  matricula varchar(20) not null,
+  competencia varchar(7) not null,
+  meta_lucro_bruto numeric(14,4) not null,
+  carregado_em timestamp not null default now(),
+  primary key (matricula, competencia)
+);
+comment on column entrada.metas_pv.matricula is 'Matrícula';
+comment on column entrada.metas_pv.competencia is 'Mês AAAA-MM';
+comment on column entrada.metas_pv.meta_lucro_bruto is 'Meta de lucro bruto (R$)';

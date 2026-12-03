@@ -1,0 +1,217 @@
+-- Consigaz Performance · contrato de dados (tabelas de entrada)
+-- Gerado em 03/12/2026 a partir de integracao/contrato.py. Não edite à mão.
+-- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).
+-- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.
+IF SCHEMA_ID('entrada') IS NULL EXEC('CREATE SCHEMA entrada');
+GO
+
+-- Regionais de venda · origem: RH / Comercial · Fase 1
+IF OBJECT_ID('entrada.regionais') IS NULL
+CREATE TABLE entrada.regionais (
+  id nvarchar(20) NOT NULL,
+  nome nvarchar(80) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Bases / filiais · origem: TOTVS (estabelecimentos) · Fase 1
+IF OBJECT_ID('entrada.bases') IS NULL
+CREATE TABLE entrada.bases (
+  id nvarchar(20) NOT NULL,
+  nome nvarchar(80) NOT NULL,
+  uf nvarchar(2) NOT NULL,
+  regional_id nvarchar(20) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Equipes comerciais · origem: RH / Comercial · Fase 1
+IF OBJECT_ID('entrada.equipes') IS NULL
+CREATE TABLE entrada.equipes (
+  id nvarchar(20) NOT NULL,
+  nome nvarchar(80) NOT NULL,
+  modulo nvarchar(3) NOT NULL,
+  base_id nvarchar(20) NULL,
+  regional_id nvarchar(20) NOT NULL,
+  supervisor_matricula nvarchar(20) NOT NULL,
+  posicoes int NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Profissionais e usuários · origem: RH (folha) + Salesforce User + TOTVS ESCD0114 · Fase 1
+IF OBJECT_ID('entrada.profissionais') IS NULL
+CREATE TABLE entrada.profissionais (
+  matricula nvarchar(20) NOT NULL,
+  nome nvarchar(120) NOT NULL,
+  cargo nvarchar(20) NOT NULL,
+  modulo nvarchar(3) NULL,
+  titulo nvarchar(80) NOT NULL,
+  base_id nvarchar(20) NULL,
+  regional_id nvarchar(20) NULL,
+  equipe_id nvarchar(20) NULL,
+  usuario_salesforce nvarchar(40) NULL,
+  codigo_representante nvarchar(20) NULL,
+  email nvarchar(120) NOT NULL,
+  ativo bit NOT NULL,
+  data_desligamento date NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (matricula)
+);
+GO
+
+-- Clientes (contas) · origem: Salesforce Account · Fase 1
+IF OBJECT_ID('entrada.contas') IS NULL
+CREATE TABLE entrada.contas (
+  id nvarchar(40) NOT NULL,
+  codigo_cliente_totvs nvarchar(20) NULL,
+  nome nvarchar(160) NOT NULL,
+  documento nvarchar(20) NOT NULL,
+  segmento nvarchar(20) NOT NULL,
+  tipo_registro nvarchar(20) NULL,
+  endereco nvarchar(200) NOT NULL,
+  cep nvarchar(9) NOT NULL,
+  cidade nvarchar(80) NOT NULL,
+  base_id nvarchar(20) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Captações (vendas novas) · origem: Salesforce Opportunity / objeto de captação + NF do TOTVS · Fase 1
+IF OBJECT_ID('entrada.captacoes') IS NULL
+CREATE TABLE entrada.captacoes (
+  id nvarchar(40) NOT NULL,
+  conta_id nvarchar(40) NOT NULL,
+  vendedor_salesforce nvarchar(40) NOT NULL,
+  recipiente nvarchar(20) NOT NULL,
+  quantidade int NOT NULL,
+  consumo_kg_mes decimal(14,4) NOT NULL,
+  contrato_meses int NOT NULL,
+  nova_captacao bit NOT NULL,
+  nf_numero nvarchar(20) NULL,
+  nf_data date NULL,
+  assinado bit NOT NULL,
+  data_assinatura date NULL,
+  criado_em date NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Ordens de serviço · origem: TOTVS ESOS0301 / ESOS0306 · Fase 1
+IF OBJECT_ID('entrada.ordens_servico') IS NULL
+CREATE TABLE entrada.ordens_servico (
+  numero nvarchar(20) NOT NULL,
+  codigo_cliente nvarchar(20) NOT NULL,
+  motivo int NOT NULL,
+  situacao nvarchar(20) NOT NULL,
+  data_conclusao date NULL,
+  item nvarchar(80) NOT NULL,
+  recipiente nvarchar(20) NULL,
+  quantidade int NOT NULL,
+  codigo_representante nvarchar(20) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (numero)
+);
+GO
+
+-- Representantes · origem: TOTVS ESCD0114 · Fase 1
+IF OBJECT_ID('entrada.representantes') IS NULL
+CREATE TABLE entrada.representantes (
+  codigo nvarchar(20) NOT NULL,
+  nome nvarchar(120) NOT NULL,
+  ativo bit NOT NULL,
+  departamento nvarchar(20) NOT NULL,
+  codigo_supervisor nvarchar(20) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (codigo)
+);
+GO
+
+-- Peças e serviços · origem: Salesforce Opportunity (peças/serviços) · Fase 1
+IF OBJECT_ID('entrada.oportunidades_pecas') IS NULL
+CREATE TABLE entrada.oportunidades_pecas (
+  id nvarchar(40) NOT NULL,
+  conta_id nvarchar(40) NOT NULL,
+  vendedor_salesforce nvarchar(40) NOT NULL,
+  descricao nvarchar(200) NOT NULL,
+  valor decimal(14,4) NOT NULL,
+  desconto_pct decimal(14,4) NOT NULL,
+  parcelas int NOT NULL,
+  proposta nvarchar(40) NOT NULL,
+  data_fechamento date NOT NULL,
+  os_numero nvarchar(20) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Ocorrências (Cases) · origem: Salesforce Case · Fase 1
+IF OBJECT_ID('entrada.ocorrencias') IS NULL
+CREATE TABLE entrada.ocorrencias (
+  id nvarchar(40) NOT NULL,
+  numero nvarchar(20) NOT NULL,
+  conta_id nvarchar(40) NOT NULL,
+  proprietario_salesforce nvarchar(40) NOT NULL,
+  tipo nvarchar(20) NOT NULL,
+  abertura date NOT NULL,
+  conclusao date NULL,
+  no_prazo bit NOT NULL,
+  recipiente nvarchar(20) NULL,
+  quantidade int NULL,
+  base_kg decimal(14,4) NULL,
+  preco_kg decimal(14,4) NULL,
+  valor decimal(14,4) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (id)
+);
+GO
+
+-- Ocorrências no prazo por equipe · origem: Salesforce Case (consolidado) · Fase 1
+IF OBJECT_ID('entrada.ocorrencias_equipe') IS NULL
+CREATE TABLE entrada.ocorrencias_equipe (
+  equipe_id nvarchar(20) NOT NULL,
+  competencia nvarchar(7) NOT NULL,
+  pct_no_prazo decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (equipe_id, competencia)
+);
+GO
+
+-- Capacidade dos recipientes · origem: TOTVS (cadastro de itens) · Fase 1
+IF OBJECT_ID('entrada.recipientes') IS NULL
+CREATE TABLE entrada.recipientes (
+  codigo nvarchar(20) NOT NULL,
+  capacidade_kg decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (codigo)
+);
+GO
+
+-- Faturamento por representante · origem: TOTVS · Fase 2
+IF OBJECT_ID('entrada.faturamento') IS NULL
+CREATE TABLE entrada.faturamento (
+  codigo_representante nvarchar(20) NOT NULL,
+  competencia nvarchar(7) NOT NULL,
+  kg decimal(14,4) NOT NULL,
+  valor decimal(14,4) NOT NULL,
+  custo decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (codigo_representante, competencia)
+);
+GO
+
+-- Metas de lucro bruto (Pós-Vendas) · origem: Controladoria · Fase 2
+IF OBJECT_ID('entrada.metas_pv') IS NULL
+CREATE TABLE entrada.metas_pv (
+  matricula nvarchar(20) NOT NULL,
+  competencia nvarchar(7) NOT NULL,
+  meta_lucro_bruto decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (matricula, competencia)
+);
+GO

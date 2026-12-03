@@ -1,0 +1,269 @@
+# Especificação única do contrato de dados. Gera:
+#   sql/postgres/01_entrada.sql, sql/sqlserver/01_entrada.sql, 02_plataforma.sql (os dois)
+#   docs/Contrato de dados - Consigaz Performance.xlsx
+# Uso: python3 integracao/contrato.py
+import os, datetime
+AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
+
+def T(n=120): return ('txt', n)
+INT=('int',); NUM=('num',); DATA=('data',); DH=('datahora',); BOOL=('bool',)
+PG = {'txt': lambda n: f'varchar({n})', 'int': lambda: 'integer', 'num': lambda: 'numeric(14,4)', 'data': lambda: 'date', 'datahora': lambda: 'timestamp', 'bool': lambda: 'boolean'}
+MS = {'txt': lambda n: f'nvarchar({n})', 'int': lambda: 'int', 'num': lambda: 'decimal(14,4)', 'data': lambda: 'date', 'datahora': lambda: 'datetime2', 'bool': lambda: 'bit'}
+TXT_TIPO = {'txt': lambda n: f'Texto ({n})', 'int': lambda: 'Inteiro', 'num': lambda: 'Decimal', 'data': lambda: 'Data', 'datahora': lambda: 'Data e hora', 'bool': lambda: 'Sim/Não'}
+
+# (coluna, tipo, obrigatório, descrição, origem sugerida, exemplo)
+TABELAS = [
+ ('regionais', 'Regionais de venda', 'RH / Comercial', 'Fase 1', ['id'], [
+   ('id', T(20), True, 'Código da regional', 'Cadastro interno', 'R1'),
+   ('nome', T(80), True, 'Nome da regional', 'Cadastro interno', 'Regional 1 · SP/PR')]),
+ ('bases', 'Bases / filiais', 'TOTVS (estabelecimentos)', 'Fase 1', ['id'], [
+   ('id', T(20), True, 'Código da filial', 'TOTVS', 'ARA'),
+   ('nome', T(80), True, 'Nome da base', 'TOTVS', 'Araucária'),
+   ('uf', T(2), True, 'Estado', 'TOTVS', 'PR'),
+   ('regional_id', T(20), True, 'Regional da base (regionais.id)', 'Cadastro interno', 'R1')]),
+ ('equipes', 'Equipes comerciais', 'RH / Comercial', 'Fase 1', ['id'], [
+   ('id', T(20), True, 'Código da equipe', 'Cadastro interno', 'COM-ARA'),
+   ('nome', T(80), True, 'Nome da equipe', 'Cadastro interno', 'Comercial Araucária'),
+   ('modulo', T(3), True, "Módulo: 'COM' (Comercial) ou 'PV' (Pós-Vendas)", 'Cadastro interno', 'COM'),
+   ('base_id', T(20), False, 'Base da equipe (bases.id)', 'Cadastro interno', 'ARA'),
+   ('regional_id', T(20), True, 'Regional (regionais.id)', 'Cadastro interno', 'R1'),
+   ('supervisor_matricula', T(20), True, 'Matrícula do supervisor', 'RH', '1101'),
+   ('posicoes', INT, True, 'Número de posições (vagas) da equipe: define a meta da equipe', 'Comercial', '3')]),
+ ('profissionais', 'Profissionais e usuários', 'RH (folha) + Salesforce User + TOTVS ESCD0114', 'Fase 1', ['matricula'], [
+   ('matricula', T(20), True, 'Matrícula na folha (identificador único na plataforma)', 'RH', '2321'),
+   ('nome', T(120), True, 'Nome completo', 'RH', 'Gustavo Pereira'),
+   ('cargo', T(20), True, "Perfil: consultor, supervisor, regional, gg (gerente geral), presidente, admin", 'RH + regra de acesso', 'consultor'),
+   ('modulo', T(3), False, "Área: 'COM' ou 'PV' (vazio para diretoria/admin)", 'RH', 'COM'),
+   ('titulo', T(80), True, 'Cargo como aparece na tela', 'RH', 'Consultor(a) Comercial · Araucária'),
+   ('base_id', T(20), False, 'Base (bases.id)', 'RH', 'ARA'),
+   ('regional_id', T(20), False, 'Regional (regionais.id)', 'RH', 'R1'),
+   ('equipe_id', T(20), False, 'Equipe (equipes.id)', 'RH', 'COM-ARA'),
+   ('usuario_salesforce', T(40), False, 'Id ou apelido do usuário no Salesforce (liga as vendas à matrícula)', 'Salesforce User', '005Hs00000AbCdE'),
+   ('codigo_representante', T(20), False, 'Código do representante no TOTVS (liga as OS à matrícula)', 'TOTVS ESCD0114', '4102'),
+   ('email', T(120), True, 'E-mail corporativo (login)', 'RH / AD', 'gustavo.pereira@consigaz.com.br'),
+   ('ativo', BOOL, True, 'Ativo na folha', 'RH', '1'),
+   ('data_desligamento', DATA, False, 'Data de desligamento, se houver', 'RH', '')]),
+ ('contas', 'Clientes (contas)', 'Salesforce Account', 'Fase 1', ['id'], [
+   ('id', T(40), True, 'Id da conta no Salesforce', 'Salesforce Account.Id', '001Hs00000XyZ12'),
+   ('codigo_cliente_totvs', T(20), False, 'Código do cliente no TOTVS (sem ele não há cruzamento com a OS)', 'Salesforce (campo de integração)', '30215'),
+   ('nome', T(160), True, 'Razão social / nome', 'Salesforce', 'Condomínio Residencial Mirante Sul'),
+   ('documento', T(20), True, 'CNPJ ou CPF (só números)', 'Salesforce', '12345678000190'),
+   ('segmento', T(20), True, "'Empresa', 'Condomínio' ou 'Pessoa Física' (define o adicional)", 'Salesforce', 'Condomínio'),
+   ('tipo_registro', T(20), False, "Tipo de registro: 'Coletivo' ou 'Conta Sim'", 'Salesforce RecordType', 'Coletivo'),
+   ('endereco', T(200), True, 'Logradouro e número (usado na trava de duplicidade)', 'Salesforce', 'Rua das Araucárias, 120'),
+   ('cep', T(9), True, 'CEP', 'Salesforce', '83705-000'),
+   ('cidade', T(80), True, 'Cidade', 'Salesforce', 'Araucária'),
+   ('base_id', T(20), True, 'Base que atende o cliente (bases.id)', 'Salesforce / TOTVS', 'ARA')]),
+ ('captacoes', 'Captações (vendas novas)', 'Salesforce Opportunity / objeto de captação + NF do TOTVS', 'Fase 1', ['id'], [
+   ('id', T(40), True, 'Id da captação no Salesforce', 'Salesforce', '006Hs00000Cap01'),
+   ('conta_id', T(40), True, 'Conta (contas.id)', 'Salesforce', '001Hs00000XyZ12'),
+   ('vendedor_salesforce', T(40), True, 'Usuário vendedor (profissionais.usuario_salesforce)', 'Salesforce Owner', '005Hs00000AbCdE'),
+   ('recipiente', T(20), True, 'Equipamento: P13, P20, P45, P190 ou tanque (recipientes.codigo)', 'Salesforce', 'P190'),
+   ('quantidade', INT, True, 'Quantidade de recipientes', 'Salesforce', '2'),
+   ('consumo_kg_mes', NUM, True, 'Consumo previsto em kg/mês (calcula o giro)', 'Salesforce', '450'),
+   ('contrato_meses', INT, True, 'Prazo do contrato em meses', 'Salesforce', '36'),
+   ('nova_captacao', BOOL, True, '1 = cliente novo; 0 = captação em outra linha', 'Salesforce', '1'),
+   ('nf_numero', T(20), False, 'Número da nota fiscal (sem NF a comissão fica bloqueada)', 'TOTVS faturamento', '185522'),
+   ('nf_data', DATA, False, 'Data de emissão da NF', 'TOTVS faturamento', '2026-11-18'),
+   ('assinado', BOOL, True, 'Contrato assinado (sem assinatura paga 50% e a diferença depois)', 'Salesforce / contratos', '1'),
+   ('data_assinatura', DATA, False, 'Data da assinatura', 'Salesforce / contratos', '2026-11-19'),
+   ('criado_em', DATA, True, 'Data de criação da captação', 'Salesforce', '2026-11-12')]),
+ ('ordens_servico', 'Ordens de serviço', 'TOTVS ESOS0301 / ESOS0306', 'Fase 1', ['numero'], [
+   ('numero', T(20), True, 'Número da OS', 'TOTVS', '771204'),
+   ('codigo_cliente', T(20), True, 'Código do cliente TOTVS (contas.codigo_cliente_totvs)', 'TOTVS', '30215'),
+   ('motivo', INT, True, 'Código do motivo da OS', 'TOTVS', '12'),
+   ('situacao', T(20), True, "'Aberta', 'Atendida' ou 'Executada'", 'TOTVS', 'Atendida'),
+   ('data_conclusao', DATA, False, 'Data de conclusão (a comissão é paga no mês da conclusão)', 'TOTVS', '2026-11-21'),
+   ('item', T(80), True, "Item da OS. Instalação de captação começa com 'Tanque' (ou mapear motivos)", 'TOTVS', 'Tanque P190 · instalação'),
+   ('recipiente', T(20), False, 'Equipamento instalado (recipientes.codigo)', 'TOTVS', 'P190'),
+   ('quantidade', INT, True, 'Quantidade', 'TOTVS', '2'),
+   ('codigo_representante', T(20), True, 'Representante da OS (profissionais.codigo_representante)', 'TOTVS', '4102')]),
+ ('representantes', 'Representantes', 'TOTVS ESCD0114', 'Fase 1', ['codigo'], [
+   ('codigo', T(20), True, 'Código do representante', 'TOTVS', '4102'),
+   ('nome', T(120), True, 'Nome', 'TOTVS', 'Gustavo Pereira'),
+   ('ativo', BOOL, True, 'Ativo no TOTVS', 'TOTVS', '1'),
+   ('departamento', T(20), True, "'Comercial' ou 'Pós-Vendas'", 'TOTVS', 'Comercial'),
+   ('codigo_supervisor', T(20), False, 'Representante do supervisor', 'TOTVS', '4100')]),
+ ('oportunidades_pecas', 'Peças e serviços', 'Salesforce Opportunity (peças/serviços)', 'Fase 1', ['id'], [
+   ('id', T(40), True, 'Id da oportunidade', 'Salesforce', '006Hs00000Pec01'),
+   ('conta_id', T(40), True, 'Conta (contas.id)', 'Salesforce', '001Hs00000XyZ12'),
+   ('vendedor_salesforce', T(40), True, 'Usuário vendedor', 'Salesforce Owner', '005Hs00000AbCdE'),
+   ('descricao', T(200), True, 'Descrição', 'Salesforce', 'Troca de regulador e mangueiras'),
+   ('valor', NUM, True, 'Valor da venda (R$)', 'Salesforce', '1664.40'),
+   ('desconto_pct', NUM, True, 'Desconto concedido, em fração (0,15 = 15%)', 'Salesforce', '0'),
+   ('parcelas', INT, True, 'Número de parcelas', 'Salesforce', '3'),
+   ('proposta', T(40), True, 'Número da proposta', 'Salesforce', 'PR-2026-0912'),
+   ('data_fechamento', DATA, True, 'Data de fechamento (ganha)', 'Salesforce', '2026-11-16'),
+   ('os_numero', T(20), False, 'OS relacionada (ordens_servico.numero)', 'Salesforce / TOTVS', '771300')]),
+ ('ocorrencias', 'Ocorrências (Cases)', 'Salesforce Case', 'Fase 1', ['id'], [
+   ('id', T(40), True, 'Id do Case', 'Salesforce', '500Hs00000Oc001'),
+   ('numero', T(20), True, 'Número da ocorrência', 'Salesforce CaseNumber', '00184521'),
+   ('conta_id', T(40), True, 'Conta (contas.id)', 'Salesforce', '001Hs00000XyZ12'),
+   ('proprietario_salesforce', T(40), True, 'Usuário proprietário', 'Salesforce Owner', '005Hs00000AbCdE'),
+   ('tipo', T(20), True, 'transferencia (Fase 1); reativacao, consumo_extra, indicacao, fid_contasim, fid_pitstop, fid_granel, comodato, atendimento (Fase 2)', 'Salesforce', 'transferencia'),
+   ('abertura', DATA, True, 'Data de abertura', 'Salesforce', '2026-11-03'),
+   ('conclusao', DATA, False, 'Data de conclusão', 'Salesforce', '2026-11-17'),
+   ('no_prazo', BOOL, True, 'Concluída dentro do prazo (SLA)', 'Salesforce', '1'),
+   ('recipiente', T(20), False, 'Equipamento (transferências)', 'Salesforce', 'P45'),
+   ('quantidade', INT, False, 'Quantidade (transferências)', 'Salesforce', '4'),
+   ('base_kg', NUM, False, 'Kg base (Pós-Vendas)', 'Salesforce', ''),
+   ('preco_kg', NUM, False, 'Preço por kg (Pós-Vendas)', 'Salesforce', ''),
+   ('valor', NUM, False, 'Valor (Pós-Vendas)', 'Salesforce', '')]),
+ ('ocorrencias_equipe', 'Ocorrências no prazo por equipe', 'Salesforce Case (consolidado)', 'Fase 1', ['equipe_id', 'competencia'], [
+   ('equipe_id', T(20), True, 'Equipe (equipes.id)', 'Consolidado', 'COM-ARA'),
+   ('competencia', T(7), True, 'Mês AAAA-MM', 'Consolidado', '2026-11'),
+   ('pct_no_prazo', NUM, True, 'Percentual no prazo, em fração (0,95 = 95%)', 'Consolidado', '0.95')]),
+ ('recipientes', 'Capacidade dos recipientes', 'TOTVS (cadastro de itens)', 'Fase 1', ['codigo'], [
+   ('codigo', T(20), True, 'Código do recipiente', 'TOTVS', 'P190'),
+   ('capacidade_kg', NUM, True, 'Capacidade em kg', 'TOTVS', '190')]),
+ ('faturamento', 'Faturamento por representante', 'TOTVS', 'Fase 2', ['codigo_representante', 'competencia'], [
+   ('codigo_representante', T(20), True, 'Representante', 'TOTVS', '5201'),
+   ('competencia', T(7), True, 'Mês AAAA-MM', 'TOTVS', '2026-11'),
+   ('kg', NUM, True, 'Kg faturados', 'TOTVS', '35000'),
+   ('valor', NUM, True, 'Valor faturado (R$)', 'TOTVS', '280000'),
+   ('custo', NUM, True, 'Custo (R$)', 'TOTVS', '210000')]),
+ ('metas_pv', 'Metas de lucro bruto (Pós-Vendas)', 'Controladoria', 'Fase 2', ['matricula', 'competencia'], [
+   ('matricula', T(20), True, 'Matrícula', 'Controladoria', '2401'),
+   ('competencia', T(7), True, 'Mês AAAA-MM', 'Controladoria', '2026-11'),
+   ('meta_lucro_bruto', NUM, True, 'Meta de lucro bruto (R$)', 'Controladoria', '70000')]),
+]
+
+PLATAFORMA_PG = """-- Tabelas da própria plataforma (não vêm do Salesforce nem do TOTVS)
+create schema if not exists plataforma;
+
+-- Registro de eventos: aprovações, devoluções, mudanças de regra e auditoria.
+-- O estado da plataforma é a soma destes eventos, aplicados em ordem.
+create table if not exists plataforma.eventos (
+  id bigint generated always as identity primary key,
+  sala varchar(30) not null default 'producao',
+  uid varchar(60) not null unique,
+  tipo varchar(40) not null,
+  dados jsonb not null default '{}'::jsonb,
+  autor varchar(20),
+  criado_em timestamp not null default now()
+);
+create index if not exists eventos_sala_id on plataforma.eventos (sala, id);
+
+-- Somente para o servidor de referência (login local). Em produção use o AD / Microsoft Entra.
+create table if not exists plataforma.usuarios (
+  matricula varchar(20) primary key,
+  login varchar(120) not null unique,
+  senha_hash varchar(200) not null,
+  atualizado_em timestamp not null default now()
+);
+"""
+PLATAFORMA_MS = """-- Tabelas da própria plataforma (não vêm do Salesforce nem do TOTVS)
+IF SCHEMA_ID('plataforma') IS NULL EXEC('CREATE SCHEMA plataforma');
+GO
+IF OBJECT_ID('plataforma.eventos') IS NULL
+CREATE TABLE plataforma.eventos (
+  id bigint IDENTITY(1,1) PRIMARY KEY,
+  sala nvarchar(30) NOT NULL DEFAULT 'producao',
+  uid nvarchar(60) NOT NULL UNIQUE,
+  tipo nvarchar(40) NOT NULL,
+  dados nvarchar(max) NOT NULL DEFAULT '{}',
+  autor nvarchar(20) NULL,
+  criado_em datetime2 NOT NULL DEFAULT sysdatetime()
+);
+GO
+IF OBJECT_ID('plataforma.usuarios') IS NULL
+CREATE TABLE plataforma.usuarios (
+  matricula nvarchar(20) PRIMARY KEY,
+  login nvarchar(120) NOT NULL UNIQUE,
+  senha_hash nvarchar(200) NOT NULL,
+  atualizado_em datetime2 NOT NULL DEFAULT sysdatetime()
+);
+GO
+"""
+
+def ddl(dial):
+    M = PG if dial == 'pg' else MS
+    out = [f"-- Consigaz Performance · contrato de dados (tabelas de entrada)\n-- Gerado em {datetime.date.today():%d/%m/%Y} a partir de integracao/contrato.py. Não edite à mão.\n-- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).\n-- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.\n"]
+    out.append("create schema if not exists entrada;\n" if dial == 'pg' else "IF SCHEMA_ID('entrada') IS NULL EXEC('CREATE SCHEMA entrada');\nGO\n")
+    for nome, titulo, origem, fase, pk, cols in TABELAS:
+        linhas = []
+        for c, t, obr, desc, *_ in cols:
+            tipo = M[t[0]](*t[1:])
+            linhas.append(f"  {c} {tipo}{' not null' if obr else ''}" if dial == 'pg' else f"  {c} {tipo} {'NOT NULL' if obr else 'NULL'}")
+        linhas.append(f"  {'carregado_em timestamp not null default now()' if dial == 'pg' else 'carregado_em datetime2 NOT NULL DEFAULT sysdatetime()'}")
+        linhas.append(f"  {'primary key' if dial == 'pg' else 'PRIMARY KEY'} ({', '.join(pk)})")
+        cab = f"\n-- {titulo} · origem: {origem} · {fase}\n"
+        if dial == 'pg':
+            out.append(cab + f"create table if not exists entrada.{nome} (\n" + ",\n".join(linhas) + "\n);\n")
+            for c, t, obr, desc, *_ in cols: out.append(f"comment on column entrada.{nome}.{c} is '{desc.replace(chr(39), chr(39)*2)}';\n")
+        else:
+            out.append(cab + f"IF OBJECT_ID('entrada.{nome}') IS NULL\nCREATE TABLE entrada.{nome} (\n" + ",\n".join(linhas) + "\n);\nGO\n")
+    return "".join(out)
+
+def gravar(caminho, txt):
+    os.makedirs(os.path.dirname(caminho), exist_ok=True)
+    with open(caminho, 'w', encoding='utf-8') as f: f.write(txt)
+
+gravar(f'{RAIZ}/sql/postgres/01_entrada.sql', ddl('pg'))
+gravar(f'{RAIZ}/sql/sqlserver/01_entrada.sql', ddl('ms'))
+gravar(f'{RAIZ}/sql/postgres/02_plataforma.sql', PLATAFORMA_PG)
+gravar(f'{RAIZ}/sql/sqlserver/02_plataforma.sql', PLATAFORMA_MS)
+
+# ---------- Dicionário em Excel ----------
+from openpyxl import Workbook
+from openpyxl.styles import Font, PatternFill, Alignment, Border, Side
+from openpyxl.drawing.image import Image as XLImage
+from openpyxl.utils import get_column_letter as L
+from PIL import Image as PImage
+AZUL='003E88'; VERM='EE1B24'; ZEBRA='F8FAFC'; CINZA='64748B'; BORDA='E2E8F0'; F='Arial'
+logo = f'{RAIZ}/src/assets/logo-consigaz.png'; tmp = '/tmp/logo_contrato.png'
+im = PImage.open(logo); im.resize((200, int(im.height * 200 / im.width))).save(tmp)
+wb = Workbook()
+def cab(ws, titulo, sub, n):
+    ws.sheet_view.showGridLines = False
+    for c in range(1, n + 1):
+        ws.cell(1, c).fill = PatternFill('solid', fgColor=AZUL); ws.cell(6, c).border = Border(bottom=Side(style='medium', color=VERM))
+    ws.row_dimensions[1].height = 6; ws.row_dimensions[2].height = 40; ws.add_image(XLImage(tmp), 'A2')
+    col0 = 2 if n <= 3 else max(3, n - 2)
+    ws.merge_cells(start_row=2, start_column=col0, end_row=2, end_column=n)
+    c = ws.cell(2, col0, f'CONTRATO DE DADOS\nversão 1 · {datetime.date.today():%d/%m/%Y}'); c.font = Font(name=F, size=9, bold=True, color=VERM); c.alignment = Alignment(horizontal='right', vertical='center', wrap_text=True)
+    ws.merge_cells(start_row=3, start_column=1, end_row=3, end_column=n); t = ws.cell(3, 1, titulo); t.font = Font(name=F, size=16, bold=True, color=AZUL)
+    ws.merge_cells(start_row=4, start_column=1, end_row=4, end_column=n); s = ws.cell(4, 1, sub); s.font = Font(name=F, size=10, color=CINZA); s.alignment = Alignment(wrap_text=True, vertical='top')
+    ws.row_dimensions[3].height = 26; ws.row_dimensions[4].height = 30
+    ws.page_setup.orientation = 'landscape'; ws.sheet_properties.pageSetUpPr.fitToPage = True; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
+    ws.oddFooter.left.text = 'Consigaz Performance · contrato de dados'; ws.oddFooter.right.text = 'Página &P de &N'
+def tab(ws, lin, cols, linhas, alt=30):
+    for i, (h, w) in enumerate(cols, 1):
+        ws.column_dimensions[L(i)].width = w
+        c = ws.cell(lin, i, h); c.font = Font(name=F, size=9, bold=True, color='FFFFFF'); c.fill = PatternFill('solid', fgColor=AZUL); c.alignment = Alignment(vertical='center', wrap_text=True)
+    ws.row_dimensions[lin].height = 28
+    for k, l in enumerate(linhas):
+        r = lin + 1 + k; ws.row_dimensions[r].height = alt
+        for i, v in enumerate(l, 1):
+            c = ws.cell(r, i, v); c.font = Font(name=F, size=9, bold=(i == 1)); c.alignment = Alignment(vertical='top', wrap_text=True); c.border = Border(bottom=Side(style='hair', color=BORDA))
+            if k % 2: c.fill = PatternFill('solid', fgColor=ZEBRA)
+    ws.freeze_panes = ws.cell(lin + 1, 2); ws.auto_filter.ref = f'A{lin}:{L(len(cols))}{lin + len(linhas)}'; ws.print_title_rows = f'{lin}:{lin}'
+
+ws = wb.active; ws.title = 'Tabelas'
+linhas = [[f'entrada.{n}', ti, o, fa, ', '.join(pk), len(cs), sum(1 for c in cs if c[2])] for n, ti, o, fa, pk, cs in TABELAS]
+linhas.append(['plataforma.eventos', 'Eventos da plataforma (aprovações, regras, auditoria)', 'Gerada pela própria plataforma', 'Fase 1', 'id', 7, 5])
+linhas.append(['plataforma.usuarios', 'Login local (só no servidor de referência)', 'Opcional: em produção usar AD / Microsoft Entra', 'Opcional', 'matricula', 4, 4])
+tab(ws, 8, [('Tabela', 26), ('Conteúdo', 34), ('Origem', 40), ('Fase', 9), ('Chave primária', 26), ('Campos', 9), ('Obrigatórios', 11)], linhas, 24)
+cab(ws, 'Tabelas de entrada da plataforma', 'A TI cria estas tabelas no banco dela (scripts prontos para PostgreSQL e SQL Server em sql/) e as alimenta a partir do Salesforce, do TOTVS e do RH. A plataforma só lê. O detalhe de cada campo está na aba "Campos".', 7)
+ws = wb.create_sheet('Campos')
+linhas = []
+for n, ti, o, fa, pk, cs in TABELAS:
+    for c, t, obr, desc, orig, ex in cs:
+        linhas.append([f'entrada.{n}', c, TXT_TIPO[t[0]](*t[1:]), 'Sim' if obr else 'Não', 'Sim' if c in pk else '', desc, orig, ex])
+tab(ws, 8, [('Tabela', 24), ('Campo', 22), ('Tipo', 13), ('Obrigatório', 11), ('Chave', 7), ('Descrição', 58), ('Origem sugerida', 28), ('Exemplo', 26)], linhas, 26)
+cab(ws, 'Dicionário de campos', 'Valores Sim/Não: 1 ou 0 (true/false no PostgreSQL). Datas no formato AAAA-MM-DD. Percentuais em fração (0,15 = 15%). Valores em reais com ponto decimal no banco.', 8)
+ws = wb.create_sheet('Regras de carga')
+REG = [
+ ('Frequência', 'Captações, ordens de serviço, peças e ocorrências: a cada 15 minutos se possível (o consultor vê a comissão no celular logo após a conclusão da OS). Cadastros: diário. Faturamento e metas: mensal.'),
+ ('Carga', 'Pode ser completa (apaga e recarrega) ou incremental (upsert pela chave primária). A plataforma recalcula tudo a cada leitura, então não há efeito colateral em recarregar.'),
+ ('Histórico', 'Manter pelo menos 13 meses: o painel mostra 12 meses e a trava de duplicidade precisa ver o que já foi pago.'),
+ ('Exclusões', 'Registro cancelado na origem deve ser removido (ou não enviado). A plataforma não usa registros apagados.'),
+ ('Chaves de ligação', 'contas.codigo_cliente_totvs = ordens_servico.codigo_cliente; profissionais.usuario_salesforce = captacoes.vendedor_salesforce; profissionais.codigo_representante = ordens_servico.codigo_representante; captacoes.recipiente = recipientes.codigo.'),
+ ('Qualidade', 'Campos obrigatórios vazios não travam a carga: a plataforma marca o lançamento como "bloqueado" ou "atenção" e mostra o motivo na tela de Exceções.'),
+ ('Somente leitura', 'O usuário de banco da plataforma precisa apenas de SELECT nas tabelas do schema entrada e de SELECT/INSERT em plataforma.eventos.'),
+]
+tab(ws, 8, [('Tema', 22), ('Regra', 120)], REG, 42)
+cab(ws, 'Regras de carga', 'Como alimentar as tabelas de entrada.', 2)
+os.makedirs(f'{RAIZ}/docs', exist_ok=True)
+wb.save(f'{RAIZ}/docs/Contrato de dados - Consigaz Performance.xlsx')
+print('ok', len(TABELAS), 'tabelas,', sum(len(t[5]) for t in TABELAS), 'campos')

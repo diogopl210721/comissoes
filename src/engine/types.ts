@@ -1,0 +1,106 @@
+// Tipos centrais da plataforma. Os dois blocos "SF" e "Totvs" imitam a estrutura
+// dos sistemas de origem; trocar o simulador pela integração real muda só esses blocos.
+
+export type Modulo = 'COM' | 'PV';
+export type Cargo = 'presidente' | 'gg' | 'regional' | 'supervisor' | 'consultor' | 'admin';
+export type Segmento = 'Empresa' | 'Condomínio' | 'Pessoa Física';
+export type Classificacao = 'liberado' | 'atencao' | 'bloqueado';
+
+export interface Regional { id: string; nome: string }
+export interface Base { id: string; nome: string; uf: string; regionalId: string }
+export interface Equipe {
+  id: string; nome: string; modulo: Modulo; baseId?: string; regionalId: string;
+  supervisorId: string; posicoes: number;
+}
+export interface Profissional {
+  id: string; nome: string; matricula: string | null; cargo: Cargo; modulo?: Modulo;
+  baseId?: string; regionalId?: string; equipeId?: string;
+  codSF?: string; codTotvs?: string; ativo: boolean; email: string; desligado?: boolean;
+  titulo: string;
+}
+
+// ---------- Salesforce (simulado) ----------
+export interface SFConta {
+  id: string; codTotvs: string | null; nome: string; documento: string; segmento: Segmento;
+  tipoRegistro?: 'Coletivo' | 'Conta Sim'; cidade: string; baseId: string; endereco: string; cep: string;
+}
+export interface SFCaptacao {
+  id: string; contaId: string; vendedorSF: string; recipiente: string; qtd: number; consumo: number;
+  contratoMeses: number; nf: string | null; dataNf: string | null; assinado: boolean;
+  dataAssinatura: string | null; novaCaptacao: boolean; criadoEm: string; sync: boolean;
+}
+export interface SFOportunidade {
+  id: string; contaId: string; ownerSF: string; tipo: 'pecas'; descricao: string; valor: number;
+  desconto: number; parcelas: number; proposta: string; fechamento: string; osRef: string | null; sync: boolean;
+}
+export type TipoOcorrencia =
+  | 'transferencia' | 'reativacao' | 'consumo_extra' | 'indicacao'
+  | 'fid_contasim' | 'fid_pitstop' | 'fid_granel' | 'comodato' | 'atendimento';
+export interface SFOcorrencia {
+  id: string; numero: string; contaId: string; ownerSF: string; tipo: TipoOcorrencia;
+  abertura: string; conclusao: string | null; noPrazo: boolean;
+  recipiente?: string | null; qtd?: number; baseKg?: number; precoKg?: number; valor?: number; sync: boolean;
+}
+
+// ---------- TOTVS Datasul (simulado) ----------
+export interface TotvsOS { // ESOS0301
+  nr: string; codCliente: string; motivo: number; situacao: 'Aberta' | 'Atendida' | 'Executada';
+  dtConclusao: string | null; item: string; recipiente: string | null; qt: number; codRepres: string; sync: boolean;
+}
+export interface TotvsRepresentante { // ESCD0114
+  cod: string; nome: string; ativo: boolean; departamento: 'Comercial' | 'Pós-Vendas'; supervisorCod: string | null;
+}
+export interface TotvsFaturamento { codRepres: string; mes: string; kg: number; valor: number; custo: number }
+
+export interface Dataset {
+  regionais: Regional[]; bases: Base[]; equipes: Equipe[]; profissionais: Profissional[];
+  contas: SFConta[]; captacoes: SFCaptacao[]; oportunidades: SFOportunidade[]; ocorrencias: SFOcorrencia[];
+  os: TotvsOS[]; representantes: TotvsRepresentante[]; faturamento: TotvsFaturamento[];
+  metasPV: Record<string, Record<string, number>>; // profId -> comp -> meta lucro bruto
+  ocorrenciasSup: Record<string, Record<string, number>>; // equipeId -> comp -> % no prazo
+  recipientes?: Record<string, number>; // código -> capacidade em kg (quando vem da fonte real)
+}
+
+// ---------- Regras ----------
+export interface FaixaLB { min: number; valor: number }
+export interface Params {
+  com: {
+    fatorBase: number; kgLimiteGiro: number; giroMinimo: number; reducaoGiroBaixo: number;
+    adCompletaCond: number; adCompletaDemais: number; adReduzidoCond: number; adReduzidoDemais: number;
+    adOutraLinhaGiroBaixo: number; transferidoPorKg: number; metaKg: number; premioMetaValor: number;
+    granelMinimo: number; granelValor: number; pecasPctCheio: number; pecasPctReduzido: number;
+    pecasMaxParcelas: number; pecasDescontoMax: number; supPctEquipe: number; supPctPecas: number; supBonusValor: number; supBonusMinimo: number;
+  };
+  pv: {
+    faixas: FaixaLB[]; ocorrenciaMinimo: number; pctConsumoExtra: number; pctReativacao: number;
+    pctIndicacao: number; pctFidelizacao: number; pctComodato: number; supPct: number;
+  };
+  dsr: { modo: 'auto' | 'manual'; manual: Record<string, number> };
+  recipientes: Record<string, number>;
+}
+export interface RegraVersao {
+  id: string; vigenciaInicio: string; params: Params; autor: string; motivo: string; criadoEm: string;
+}
+
+// ---------- Saída do motor ----------
+export interface Origem { sistema: 'Salesforce' | 'TOTVS' | 'Plataforma'; tipo: string; id: string; desc: string }
+export interface Memoria { formula: string; passos: string[]; origem: Origem[] }
+export type TipoLancamento =
+  | 'captacao' | 'transferido' | 'premio_meta' | 'premio_granel' | 'pecas' | 'comissao_equipe' | 'bonus_ocorrencias'
+  | 'lucro_bruto' | 'consumo_extra' | 'reativacao' | 'indicacao' | 'fidelizacao' | 'comodato' | 'dsr';
+export interface Lancamento {
+  id: string; comp: string; profId: string; equipeId: string; modulo: Modulo; tipo: TipoLancamento;
+  categoria: string; chave: string; parcela: string; valor: number; kgRanking?: number; granel?: boolean;
+  situacao?: string; classificacao: Classificacao; motivos: string[]; memoria: Memoria; regraVersao: string;
+  clienteNome?: string; data: string; origemIds?: string[];
+}
+export interface ResultadoProf {
+  profId: string; equipeId: string; modulo: Modulo; comp: string;
+  categorias: Record<string, number>; totalSemDSR: number; dsrPct: number; dsr: number; total: number;
+  kgRanking?: number; metaKg?: number; pctMeta?: number; captacoes?: number; granel?: number;
+  supervisor?: boolean;
+  lucroBruto?: number; metaLB?: number; pctLB?: number; atendimento?: number; bloqueados: number; atencao: number;
+}
+export interface ResultadoCompetencia {
+  comp: string; lancamentos: Lancamento[]; resultados: ResultadoProf[]; pagosNovos: Record<string, string>;
+}

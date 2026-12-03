@@ -1,0 +1,103 @@
+openapi: 3.0.3
+info:
+  title: Consigaz Performance · API consumida pelo site
+  version: 1.0.0
+  description: |
+    O site (pasta dist) só conversa com estas rotas. O servidor de referência (pasta server, Node.js)
+    já implementa tudo. Se a TI preferir outra tecnologia (.NET, Java etc.), basta implementar estas
+    mesmas rotas, com os mesmos formatos, e o site funciona sem mudanças.
+    O endereço base vem de config.json (campo apiUrl).
+paths:
+  /saude:
+    get:
+      summary: Situação do servidor e do banco
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example: { ok: true, banco: postgres, msBanco: 2, versao: 1.0.0 }
+  /dataset:
+    get:
+      summary: Todos os dados de entrada, no formato da plataforma
+      description: |
+        Monta o objeto a partir das tabelas do schema "entrada" (ver docs/Contrato de dados).
+        O mapeamento campo a campo está em server/dataset.js. Pode ter cache de alguns segundos.
+      responses:
+        '200':
+          description: Dataset
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Dataset' }
+  /eventos:
+    get:
+      summary: Eventos da plataforma a partir de um id (aprovações, devoluções, regras, auditoria)
+      parameters:
+        - { name: sala, in: query, schema: { type: string, default: producao } }
+        - { name: desde, in: query, schema: { type: integer, default: 0 }, description: Devolve eventos com id maior que este }
+      responses:
+        '200':
+          description: Lista em ordem crescente de id
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: '#/components/schemas/Evento' } }
+    post:
+      summary: Grava um evento (exige sessão; o autor é o usuário da sessão, nunca o enviado pelo navegador)
+      requestBody:
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/Evento' }
+      responses:
+        '201': { description: Gravado (ou ignorado se o uid já existir) }
+        '401': { description: Sem sessão }
+  /login:
+    post:
+      summary: Valida o usuário e abre a sessão (cookie HttpOnly)
+      description: |
+        Servidor de referência: senha em plataforma.usuarios, ou e-mail recebido num cabeçalho do SSO
+        (variável CABECALHO_SSO, ex.: IIS com autenticação Windows ou Azure App Service).
+        Em produção a TI pode trocar por AD / Microsoft Entra: basta devolver a matrícula.
+      requestBody:
+        content:
+          application/json:
+            example: { usuario: nome.sobrenome@consigaz.com.br, senha: '...' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              example: { profId: '2321' }
+        '401':
+          description: Inválido
+          content:
+            application/json:
+              example: { erro: Usuário ou senha inválidos }
+components:
+  schemas:
+    Evento:
+      type: object
+      properties:
+        id: { type: integer }
+        uid: { type: string, description: Identificador gerado no navegador (evita gravar duas vezes) }
+        ts: { type: string, format: date-time }
+        tipo: { type: string, example: aprovacao }
+        dados: { type: object }
+        autor: { type: string, description: Matrícula }
+    Dataset:
+      type: object
+      description: Ver src/engine/types.ts (interface Dataset). Resumo dos blocos.
+      properties:
+        regionais: { type: array, items: { type: object, example: { id: R1, nome: Regional 1 } } }
+        bases: { type: array, items: { type: object, example: { id: ARA, nome: Araucária, uf: PR, regionalId: R1 } } }
+        equipes: { type: array, items: { type: object, example: { id: COM-ARA, nome: Comercial Araucária, modulo: COM, baseId: ARA, regionalId: R1, supervisorId: '1101', posicoes: 3 } } }
+        profissionais: { type: array, items: { type: object, example: { id: '2321', matricula: '2321', nome: Fulano, cargo: consultor, modulo: COM, titulo: Consultor Comercial, equipeId: COM-ARA, baseId: ARA, codSF: 005Hs..., codTotvs: '4102', email: fulano@consigaz.com.br, ativo: true } } }
+        contas: { type: array, items: { type: object } }
+        captacoes: { type: array, items: { type: object } }
+        oportunidades: { type: array, items: { type: object } }
+        ocorrencias: { type: array, items: { type: object } }
+        os: { type: array, items: { type: object } }
+        representantes: { type: array, items: { type: object } }
+        faturamento: { type: array, items: { type: object } }
+        recipientes: { type: object, additionalProperties: { type: number }, example: { P13: 13, P190: 190 } }
+        metasPV: { type: object }
+        ocorrenciasSup: { type: object, example: { COM-ARA: { '2026-11': 0.95 } } }

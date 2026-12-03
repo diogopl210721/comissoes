@@ -1,0 +1,345 @@
+// Motor de cálculo: recebe os registros sincronizados das fontes, a versão de regras
+// e o livro de pagamentos anteriores; devolve lançamentos com memória e resultados.
+import type {
+  Dataset, Lancamento, Origem, Profissional, RegraVersao, ResultadoCompetencia, ResultadoProf, SFCaptacao, TotvsOS,
+} from './types';
+import {
+  calcCaptacao, calcLucroBrutoPV, calcNovoNegocio, calcPecas, calcPremioGranel, calcPremioMeta,
+  calcSupervisorCom, calcTransferido, fmt, type SituacaoCaptacao,
+} from './calculos';
+import { compDe, dsrDaCompetencia, nomeComp, r2 } from './calendario';
+
+export interface OpcoesMotor { planilha?: boolean }
+
+const NN_TIPOS = ['consumo_extra', 'reativacao', 'indicacao', 'fid_contasim', 'fid_pitstop', 'fid_granel', 'comodato'];
+const DESIGNACOES = /\b(galpao|galpão|modulo|módulo|aviario|aviário|setor|nucleo|núcleo|barracao|barracão|pavilhao|pavilhão|granja|lote|quadra|bloco|torre|unidade|ponto|sala|sede|anexo|box|deposito|depósito|central)\s*\w{0,3}\b/gi;
+
+export function normalizarEndereco(endereco: string, cep: string) {
+  const rua = endereco.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase()
+    .replace(DESIGNACOES, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+  return `${rua}|${cep.replace(/\D/g, '').slice(0, 5)}`;
+}
+
+export function chaveCaptacao(codCliente: string, endKey: string, recipiente: string) {
+  return `CAP|${codCliente}|${endKey}|${recipiente}`;
+}
+
+export function calcularCompetencia(
+  ds: Dataset, versao: RegraVersao, comp: string, pagos: Record<string, string>, opts: OpcoesMotor = {},
+): ResultadoCompetencia {
+  const p = versao.params;
+  const planilha = !!opts.planilha;
+  const lanc: Lancamento[] = [];
+  const pagosNovos: Record<string, string> = {};
+
+  const profBySF = new Map(ds.profissionais.filter(x => x.codSF).map(x => [x.codSF!, x]));
+  const contaById = new Map(ds.contas.map(c => [c.id, c]));
+  const repByCod = new Map(ds.representantes.map(r => [r.cod, r]));
+  const equipeById = new Map(ds.equipes.map(e => [e.id, e]));
+  const osPorCliente = new Map<string, TotvsOS[]>();
+  for (const o of ds.os) {
+    if (!o.sync) continue;
+    const l = osPorCliente.get(o.codCliente) ?? [];
+    l.push(o); osPorCliente.set(o.codCliente, l);
+  }
+  const osByNr = new Map(ds.os.filter(o => o.sync).map(o => [o.nr, o]));
+  const dsrInfo = planilha
+    ? { pct: 0.3043, memoria: 'Planilha: DSR digitado (30,43%)', referencia: comp }
+    : dsrDaCompetencia(comp, p.dsr.manual, p.dsr.modo);
+
+  const jaPago = (chave: string, parcelas: string[]) => {
+    if (planilha) return null;
+    for (const pa of parcelas) if (pagos[`${chave}#${pa}`]) return nomeComp(pagos[`${chave}#${pa}`]);
+    return null;
+  };
+  const equipeComDaBase = (baseId: string) => ds.equipes.find(e => e.modulo === 'COM' && e.baseId === baseId);
+  const ordemNaEquipe = (prof: Profissional) => {
+    const membros = ds.profissionais.filter(x => x.equipeId === prof.equipeId && x.cargo === 'consultor' && !x.desligado)
+      .sort((a, b) => a.id.localeCompare(b.id));
+    return membros.findIndex(x => x.id === prof.id);
+  };
+  const [ano, mes] = comp.split('-').map(Number);
+  const fimMes = `${comp}-${String(new Date(Date.UTC(ano, mes, 0)).getUTCDate()).padStart(2, '0')}`;
+  const add = (l: Omit<Lancamento, 'id' | 'comp' | 'regraVersao' | 'data'> & { data?: string }) => {
+    const L: Lancamento = { ...l, data: l.data ?? fimMes, origemIds: l.origemIds ?? l.memoria.origem.map(o => o.id), id: `${comp}|${l.tipo}|${l.chave}|${l.profId}|${lanc.length}`, comp, regraVersao: versao.id };
+    lanc.push(L);
+    return L;
+  };
+
+  // ---------------- Captações (Comercial) ----------------
+  const chavesNoMes = new Set<string>();
+  const captsOrdenadas = ds.captacoes.filter(c => c.sync).sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || a.id.localeCompare(b.id));
+  for (const c of captsOrdenadas) {
+    const conta = contaById.get(c.contaId);
+    const prof = profBySF.get(c.vendedorSF);
+    const equipeId = prof?.equipeId ?? (conta ? equipeComDaBase(conta.baseId)?.id : undefined) ?? 'sem-equipe';
+    if (!conta || !conta.codTotvs) {
+      if (compDe(c.criadoEm) === comp) add({
+        profId: prof?.id ?? `sem-id:${c.vendedorSF}`, equipeId, modulo: 'COM', tipo: 'captacao', categoria: 'Captações',
+        chave: `CAP|sem-cliente|${c.id}`, parcela: '1/1', valor: 0, data: c.criadoEm, origemIds: [c.id], classificacao: 'bloqueado',
+        motivos: ['Cliente sem código TOTVS: não é possível cruzar com a OS'], situacao: 'Cliente sem identificação',
+        clienteNome: conta?.nome, memoria: { formula: 'Sem cálculo', passos: ['Cliente sem identificação no TOTVS'], origem: [{ sistema: 'Salesforce', tipo: 'Captação', id: c.id, desc: conta?.nome ?? c.contaId }] },
+      });
+      continue;
+    }
+    const osTanques = (osPorCliente.get(conta.codTotvs) ?? [])
+      .filter(o => o.item.startsWith('Tanque') && o.recipiente === c.recipiente && o.dtConclusao)
+      .sort((a, b) => a.dtConclusao!.localeCompare(b.dtConclusao!));
+    const osDoMes = osTanques.find(o => compDe(o.dtConclusao) === comp);
+    const endKey = normalizarEndereco(conta.endereco, conta.cep);
+    const chave = chaveCaptacao(conta.codTotvs, endKey, c.recipiente);
+    const primeiraOS = osTanques[0];
+
+    let situacao: SituacaoCaptacao | null = null;
+    let parcela = '1/1';
+    let osRef: TotvsOS | undefined;
+    const assinadoAte = (cmp: string) => c.assinado && (!c.dataAssinatura || compDe(c.dataAssinatura)! <= cmp);
+
+    if (osDoMes && (primeiraOS === osDoMes || !c.novaCaptacao || compDe(c.criadoEm) === comp)) {
+      osRef = osDoMes;
+      if (!c.novaCaptacao) situacao = 'Captação em outra linha';
+      else if (assinadoAte(comp)) situacao = 'Captação Completa';
+      else { situacao = 'Captação c/ Pendência'; parcela = '1/2'; }
+    } else if (c.novaCaptacao && c.assinado && compDe(c.dataAssinatura) === comp && pagos[`${chave}#1/2`] && pagos[`${chave}#1/2`] < comp) {
+      situacao = 'Receber Diferença Ass.'; parcela = '2/2'; osRef = primeiraOS;
+    }
+
+    if (!situacao) {
+      if (compDe(c.criadoEm) === comp && osTanques.length === 0) add({
+        profId: prof?.id ?? `sem-id:${c.vendedorSF}`, equipeId, modulo: 'COM', tipo: 'captacao', categoria: 'Captações',
+        chave: `${chave}|aguardando`, parcela: '-', valor: 0, data: c.criadoEm, origemIds: [c.id], classificacao: 'atencao', situacao: 'Aguardando OS',
+        motivos: ['Captação registrada sem OS de instalação concluída no TOTVS (só é paga após a conclusão)'], clienteNome: conta.nome,
+        memoria: { formula: 'Sem cálculo até a OS ser concluída', passos: ['Elegibilidade exige OS de tanque com data de conclusão do serviço no mês'], origem: [{ sistema: 'Salesforce', tipo: 'Captação', id: c.id, desc: conta.nome }] },
+      });
+      continue;
+    }
+
+    const calc = calcCaptacao({ recipiente: c.recipiente, qtd: c.qtd, consumo: c.consumo, contratoMeses: c.contratoMeses, segmento: conta.segmento, situacao }, p, { planilha });
+    const motivos: string[] = [];
+    let classificacao = 'liberado' as Lancamento['classificacao'];
+    let valor = calc.valor;
+    let kgRanking = calc.kgRanking;
+    const bloquear = (m: string) => { motivos.push(m); classificacao = 'bloqueado'; };
+    const atencao = (m: string) => { motivos.push(m); if (classificacao !== 'bloqueado') classificacao = 'atencao'; };
+
+    if (!prof) bloquear(`Matrícula não localizada para o vendedor ${c.vendedorSF} do Salesforce`);
+    if (!c.nf || !c.dataNf) bloquear('Campo obrigatório faltando: nota fiscal');
+    const pago = parcela === '2/2' ? jaPago(chave, ['2/2', '1/1']) : jaPago(chave, ['1/1', '1/2']);
+    if (pago) bloquear(`Já pago em ${pago}: pagamento em duplicidade bloqueado pelo livro de comissões`);
+    if (!planilha && chavesNoMes.has(`${chave}#${parcela}`)) bloquear('Registro duplicado na mesma carga do Salesforce');
+    chavesNoMes.add(`${chave}#${parcela}`);
+    if (calc.foraTabela) atencao(`Recipiente ${c.recipiente} fora da tabela de recipientes`);
+    if (osRef && osRef.qt !== c.qtd) atencao(`Divergência Salesforce × TOTVS: ${c.qtd} equipamento(s) no Salesforce, ${osRef.qt} na OS ${osRef.nr}`);
+    if (prof && osRef && prof.codTotvs && osRef.codRepres !== prof.codTotvs) atencao(`Vendedor do Salesforce diferente do representante da OS (${osRef.codRepres})`);
+    if (prof?.codTotvs && repByCod.get(prof.codTotvs) && !repByCod.get(prof.codTotvs)!.ativo && !prof.desligado) atencao('Representante inativo no TOTVS (ESCD0114) com venda no mês');
+    if (calc.giroBaixo) motivos.push('Giro baixo: capacidade considerada pela metade no ranking');
+    if (planilha && situacao === 'Receber Diferença Ass.' && prof && ordemNaEquipe(prof) > 0) {
+      valor = 0; motivos.push('Planilha: abas CONSULTOR 2–4 usam a coluna P e zeram a 2ª parcela');
+    }
+    if (classificacao === 'bloqueado') { valor = 0; kgRanking = 0; }
+
+    const origem: Origem[] = [{ sistema: 'Salesforce', tipo: 'Captação', id: c.id, desc: `${conta.nome} · ${c.qtd}× ${c.recipiente} · ${c.contratoMeses} meses · NF ${c.nf ?? '—'}` }];
+    if (osRef) origem.push({ sistema: 'TOTVS', tipo: 'OS ESOS0301', id: osRef.nr, desc: `${osRef.item} · motivo ${osRef.motivo} · concluída em ${osRef.dtConclusao?.split('-').reverse().join('/')}` });
+    const granel = c.recipiente.startsWith('B') && c.novaCaptacao && (situacao === 'Captação Completa' || situacao === 'Captação c/ Pendência');
+    add({
+      profId: prof?.id ?? `sem-id:${c.vendedorSF}`, equipeId, modulo: 'COM', tipo: 'captacao', categoria: 'Captações',
+      data: (situacao === 'Receber Diferença Ass.' ? c.dataAssinatura : osRef?.dtConclusao) ?? undefined, origemIds: [c.id, ...(osRef ? [osRef.nr] : [])],
+      chave, parcela, valor, kgRanking, granel: granel && classificacao !== 'bloqueado', situacao, classificacao, motivos, clienteNome: conta.nome,
+      memoria: { formula: situacao === 'Captação c/ Pendência' || situacao === 'Receber Diferença Ass.' ? 'meses ÷ 12 × 0,35 × kg ÷ 2 + adicional' : 'meses ÷ 12 × 0,35 × kg + adicional', passos: calc.passos, origem },
+    });
+    if (classificacao !== 'bloqueado') pagosNovos[`${chave}#${parcela}`] = comp;
+  }
+
+  // ---------------- Transferidos ao Pós-Vendas ----------------
+  for (const oc of ds.ocorrencias) {
+    if (!oc.sync || oc.tipo !== 'transferencia' || compDe(oc.conclusao) !== comp) continue;
+    const prof = profBySF.get(oc.ownerSF);
+    const conta = contaById.get(oc.contaId);
+    const chave = `TRF|${oc.numero}`;
+    const t = calcTransferido(oc.recipiente, oc.qtd ?? 1, p, { planilha });
+    const motivos: string[] = [];
+    let classificacao = 'liberado' as Lancamento['classificacao'];
+    let valor = t.valor;
+    if (t.semEquip) { classificacao = 'atencao'; motivos.push('Transferência sem equipamento identificado'); }
+    const pago = jaPago(chave, ['1/1']);
+    if (pago) { classificacao = 'bloqueado'; motivos.push(`Transferido já pago em ${pago}`); valor = 0; }
+    if (!prof) { classificacao = 'bloqueado'; motivos.push(`Proprietário ${oc.ownerSF} sem matrícula`); valor = 0; }
+    add({
+      profId: prof?.id ?? `sem-id:${oc.ownerSF}`, equipeId: prof?.equipeId ?? 'sem-equipe', modulo: 'COM', tipo: 'transferido',
+      categoria: 'Transferidos', chave, parcela: '1/1', valor, classificacao, motivos, clienteNome: conta?.nome, data: oc.conclusao!, origemIds: [oc.id, oc.numero],
+      memoria: { formula: 'R$ 0,25 × capacidade × quantidade', passos: t.passos, origem: [{ sistema: 'Salesforce', tipo: 'Ocorrência (transferência ao Pós-Vendas)', id: oc.numero, desc: `${conta?.nome ?? ''} · concluída em ${oc.conclusao?.split('-').reverse().join('/')}` }] },
+    });
+    if (classificacao !== 'bloqueado') pagosNovos[`${chave}#1/1`] = comp;
+  }
+
+  // ---------------- Peças e serviços (Comercial e Pós-Vendas) ----------------
+  for (const op of ds.oportunidades) {
+    if (!op.sync || compDe(op.fechamento) !== comp) continue;
+    const prof = profBySF.get(op.ownerSF);
+    const conta = contaById.get(op.contaId);
+    const chave = `PEC|${op.proposta}|${op.osRef ?? '-'}`;
+    const calc = calcPecas(op.valor, op.desconto, op.parcelas, p, { planilha });
+    const motivos: string[] = [];
+    let classificacao = 'liberado' as Lancamento['classificacao'];
+    let valor = calc.valor;
+    const os = op.osRef ? osByNr.get(op.osRef) : undefined;
+    if (!os || !os.dtConclusao) { classificacao = 'bloqueado'; motivos.push(`OS ${op.osRef ?? '(não informada)'} sem conclusão no TOTVS`); valor = 0; }
+    const pago = jaPago(chave, ['1/1']);
+    if (pago) { classificacao = 'bloqueado'; motivos.push(`Peça já paga em ${pago}`); valor = 0; }
+    if (!prof) { classificacao = 'bloqueado'; motivos.push(`Responsável ${op.ownerSF} sem matrícula`); valor = 0; }
+    const origem: Origem[] = [{ sistema: 'Salesforce', tipo: 'Oportunidade ganha', id: op.proposta, desc: `${op.descricao} · ${fmt.brl(op.valor)} · desconto ${fmt.pct(op.desconto)} · ${op.parcelas}x` }];
+    if (os) origem.push({ sistema: 'TOTVS', tipo: 'OS ESOS0301', id: os.nr, desc: `${os.item} · ${os.dtConclusao ? 'concluída em ' + os.dtConclusao.split('-').reverse().join('/') : 'aberta'}` });
+    add({
+      profId: prof?.id ?? `sem-id:${op.ownerSF}`, equipeId: prof?.equipeId ?? 'sem-equipe', modulo: prof?.modulo ?? 'COM', tipo: 'pecas',
+      categoria: 'Peças e serviços', chave, parcela: '1/1', valor, classificacao, motivos, clienteNome: conta?.nome, data: op.fechamento, origemIds: [op.id, op.proposta, ...(op.osRef ? [op.osRef] : [])],
+      memoria: { formula: '20% sem desconto e até 5x; 10% com desconto de até 20% ou a partir de 6x; acima de 20% de desconto, sem comissão', passos: calc.passos, origem },
+    });
+    if (classificacao !== 'bloqueado') pagosNovos[`${chave}#1/1`] = comp;
+  }
+
+  // ---------------- Novos negócios (Pós-Vendas) ----------------
+  for (const oc of ds.ocorrencias) {
+    if (!oc.sync || !NN_TIPOS.includes(oc.tipo) || compDe(oc.conclusao) !== comp) continue;
+    const prof = profBySF.get(oc.ownerSF);
+    const conta = contaById.get(oc.contaId);
+    const chave = `NN|${oc.tipo}|${oc.contaId}`;
+    const nn = calcNovoNegocio(oc.tipo, oc.baseKg ?? 0, oc.precoKg ?? 0, oc.valor ?? 0, p);
+    const motivos: string[] = [];
+    let classificacao = 'liberado' as Lancamento['classificacao'];
+    let valor = nn.valor;
+    const pago = jaPago(chave, ['1/1']);
+    if (pago) { classificacao = 'bloqueado'; motivos.push(`${nn.nome}: este cliente já gerou comissão em ${pago}`); valor = 0; }
+    if (!prof) { classificacao = 'bloqueado'; motivos.push(`Responsável ${oc.ownerSF} sem matrícula`); valor = 0; }
+    const tipoL = oc.tipo.startsWith('fid_') ? 'fidelizacao' : (oc.tipo as Lancamento['tipo']);
+    add({
+      profId: prof?.id ?? `sem-id:${oc.ownerSF}`, equipeId: prof?.equipeId ?? 'sem-equipe', modulo: 'PV', tipo: tipoL,
+      categoria: nn.nome, chave, parcela: '1/1', valor, classificacao, motivos, clienteNome: conta?.nome, data: oc.conclusao!, origemIds: [oc.id, oc.numero],
+      memoria: { formula: nn.nome, passos: nn.passos, origem: [{ sistema: 'Salesforce', tipo: 'Ocorrência de aprovação', id: oc.numero, desc: `${conta?.nome ?? ''} · aprovada em ${oc.conclusao?.split('-').reverse().join('/')}` }] },
+    });
+    if (classificacao !== 'bloqueado') pagosNovos[`${chave}#1/1`] = comp;
+  }
+
+  // ---------------- Consolidação por profissional ----------------
+  const resultados: ResultadoProf[] = [];
+  const soma = (ls: Lancamento[], f?: (l: Lancamento) => boolean) => r2(ls.filter(l => l.classificacao !== 'bloqueado' && (!f || f(l))).reduce((s, l) => s + l.valor, 0));
+  const dsrLanc = (prof: Profissional, totalSem: number, equipeId: string, modulo: 'COM' | 'PV') => {
+    const v = r2(totalSem * dsrInfo.pct);
+    add({
+      profId: prof.id, equipeId, modulo, tipo: 'dsr', categoria: 'DSR', chave: `DSR|${prof.id}|${comp}`, parcela: '1/1', valor: v,
+      classificacao: 'liberado', motivos: [],
+      memoria: { formula: 'total sem DSR × % DSR', passos: [dsrInfo.memoria + ` = ${fmt.pct(dsrInfo.pct, 2)}`, `${fmt.brl(totalSem)} × ${fmt.pct(dsrInfo.pct, 2)} = ${fmt.brl(v)}`], origem: [{ sistema: 'Plataforma', tipo: 'Calendário de DSR', id: dsrInfo.referencia, desc: dsrInfo.memoria }] },
+    });
+    return v;
+  };
+
+  // Consultores comerciais (desligados entram em "Outros" na tela de fechamento)
+  const consultoresCom = ds.profissionais.filter(x => x.cargo === 'consultor' && x.modulo === 'COM');
+  const resumoEquipeCom = new Map<string, { abcd: number; e: number; kg: number }>();
+  for (const prof of consultoresCom) {
+    const ls = lanc.filter(l => l.profId === prof.id && l.modulo === 'COM');
+    const A = soma(ls, l => l.tipo === 'captacao');
+    const B = soma(ls, l => l.tipo === 'transferido');
+    const E = soma(ls, l => l.tipo === 'pecas');
+    const kg = ls.filter(l => l.tipo === 'captacao' && l.classificacao !== 'bloqueado').reduce((s, l) => s + (l.kgRanking ?? 0), 0);
+    const nGranel = ls.filter(l => l.tipo === 'captacao' && l.granel).length;
+    const nCapt = ls.filter(l => l.tipo === 'captacao' && l.classificacao !== 'bloqueado' && (l.situacao === 'Captação Completa' || l.situacao === 'Captação c/ Pendência')).length;
+    const metaKg = p.com.metaKg;
+    const pm = calcPremioMeta(kg, metaKg, p);
+    const pg = calcPremioGranel(nGranel, p);
+    if (pm.valor > 0) add({ profId: prof.id, equipeId: prof.equipeId!, modulo: 'COM', tipo: 'premio_meta', categoria: 'Prêmio meta', chave: `PM|${prof.id}|${comp}`, parcela: '1/1', valor: pm.valor, classificacao: 'liberado', motivos: [], memoria: { formula: 'kg ÷ meta × R$ 500, se kg ≥ meta', passos: pm.passos, origem: [{ sistema: 'Plataforma', tipo: 'Soma das captações do mês', id: comp, desc: `${fmt.num(kg)} kg no ranking` }] } });
+    if (pg.valor > 0) add({ profId: prof.id, equipeId: prof.equipeId!, modulo: 'COM', tipo: 'premio_granel', categoria: 'Prêmio granel', chave: `PG|${prof.id}|${comp}`, parcela: '1/1', valor: pg.valor, classificacao: 'liberado', motivos: [], memoria: { formula: 'nº captações granel × R$ 100, a partir de 5', passos: pg.passos, origem: [{ sistema: 'Plataforma', tipo: 'Captações granel do mês', id: comp, desc: `${nGranel} captações` }] } });
+    const C = pm.valor, D = pg.valor;
+    const totalSem = r2(A + B + C + D + E);
+    const dsr = totalSem > 0 ? dsrLanc(prof, totalSem, prof.equipeId!, 'COM') : 0;
+    const eq = resumoEquipeCom.get(prof.equipeId!) ?? { abcd: 0, e: 0, kg: 0 };
+    eq.abcd += A + B + C + D; eq.e += E; eq.kg += kg;
+    resumoEquipeCom.set(prof.equipeId!, eq);
+    resultados.push({
+      profId: prof.id, equipeId: prof.equipeId!, modulo: 'COM', comp,
+      categorias: { 'Captações': A, 'Transferidos': B, 'Prêmio meta': C, 'Prêmio granel': D, 'Peças e serviços': E },
+      totalSemDSR: totalSem, dsrPct: dsrInfo.pct, dsr, total: r2(totalSem + dsr), kgRanking: kg, metaKg, pctMeta: kg / metaKg,
+      captacoes: nCapt, granel: nGranel, bloqueados: ls.filter(l => l.classificacao === 'bloqueado').length, atencao: ls.filter(l => l.classificacao === 'atencao').length,
+    });
+  }
+  // Supervisores comerciais
+  for (const eq of ds.equipes.filter(e => e.modulo === 'COM')) {
+    const sup = ds.profissionais.find(x => x.id === eq.supervisorId);
+    if (!sup) continue;
+    const r = resumoEquipeCom.get(eq.id) ?? { abcd: 0, e: 0, kg: 0 };
+    const pctOc = ds.ocorrenciasSup[eq.id]?.[comp] ?? 0;
+    const s = calcSupervisorCom(r.abcd, r.e, pctOc, p);
+    add({ profId: sup.id, equipeId: eq.id, modulo: 'COM', tipo: 'comissao_equipe', categoria: 'Comissão da equipe', chave: `SUP|${sup.id}|${comp}`, parcela: '1/1', valor: s.equipe, classificacao: 'liberado', motivos: [], memoria: { formula: '40% × (A+B+C+D) + 20% × E da equipe', passos: s.passosEquipe, origem: [{ sistema: 'Plataforma', tipo: 'Equipe', id: eq.id, desc: eq.nome }] } });
+    if (s.bonus > 0) add({ profId: sup.id, equipeId: eq.id, modulo: 'COM', tipo: 'bonus_ocorrencias', categoria: 'Bônus ocorrências', chave: `BOC|${sup.id}|${comp}`, parcela: '1/1', valor: s.bonus, classificacao: 'liberado', motivos: [], memoria: { formula: 'R$ 1.000 × % no prazo, se ≥ 93%', passos: s.passosBonus, origem: [{ sistema: 'Salesforce', tipo: 'Histórico de ocorrências', id: `${eq.id}-${comp}`, desc: `${fmt.pct(pctOc, 1)} no prazo` }] } });
+    const totalSem = r2(s.equipe + s.bonus);
+    const dsr = totalSem > 0 ? dsrLanc(sup, totalSem, eq.id, 'COM') : 0;
+    const metaKg = eq.posicoes * p.com.metaKg;
+    resultados.push({
+      profId: sup.id, equipeId: eq.id, modulo: 'COM', comp,
+      categorias: { 'Comissão da equipe': s.equipe, 'Bônus ocorrências': s.bonus }, totalSemDSR: totalSem, dsrPct: dsrInfo.pct, dsr,
+      total: r2(totalSem + dsr), kgRanking: r.kg, metaKg, pctMeta: metaKg ? r.kg / metaKg : 0, atendimento: pctOc, bloqueados: 0, atencao: 0, supervisor: true,
+    });
+  }
+
+  // Pós-Vendas
+  const consultoresPV = ds.profissionais.filter(x => x.cargo === 'consultor' && x.modulo === 'PV');
+  const somaEquipePV = new Map<string, number>();
+  for (const prof of consultoresPV) {
+    const fat = ds.faturamento.filter(f => f.codRepres === prof.codTotvs && f.mes === comp);
+    const lucro = r2(fat.reduce((s, f) => s + (f.valor - f.custo), 0));
+    const meta = ds.metasPV[prof.id]?.[comp] ?? 0;
+    const atend = ds.ocorrencias.filter(o => o.sync && o.tipo === 'atendimento' && o.ownerSF === prof.codSF && compDe(o.conclusao) === comp);
+    const pctAt = atend.length ? atend.filter(o => o.noPrazo).length / atend.length : 1;
+    const lb = calcLucroBrutoPV(lucro, meta, pctAt, p);
+    if (meta > 0) add({
+      profId: prof.id, equipeId: prof.equipeId!, modulo: 'PV', tipo: 'lucro_bruto', categoria: 'Comissão × ocorrências', chave: `LB|${prof.id}|${comp}`, parcela: '1/1',
+      valor: lb.ajustada, classificacao: 'liberado', motivos: p.pv.faixas.length ? ['Faixas de lucro bruto fictícias, aguardando confirmação'] : [],
+      memoria: { formula: 'faixa do atingimento de lucro bruto, ajustada pelo atendimento de ocorrências', passos: lb.passos, origem: [
+        { sistema: 'TOTVS', tipo: 'Faturamento de GLP', id: `${prof.codTotvs}-${comp}`, desc: `${fmt.num(fat.reduce((s, f) => s + f.kg, 0))} kg · lucro bruto ${fmt.brl(lucro)}` },
+        { sistema: 'Salesforce', tipo: 'Ocorrências atendidas', id: `${prof.codSF}-${comp}`, desc: `${atend.filter(o => o.noPrazo).length} de ${atend.length} no prazo` },
+      ] },
+    });
+    const ls = lanc.filter(l => l.profId === prof.id && l.modulo === 'PV' && l.tipo !== 'dsr');
+    const cat = (t: string) => soma(ls, l => l.tipo === t);
+    const categorias = {
+      'Comissão × ocorrências': cat('lucro_bruto'), 'Reativação': cat('reativacao'), 'Consumo extra': cat('consumo_extra'),
+      'Venda de peças': cat('pecas'), 'Retirada de comodato': cat('comodato'), 'Indicação': cat('indicacao'), 'Fidelizações': cat('fidelizacao'),
+    };
+    const totalSem = r2(Object.values(categorias).reduce((s, v) => s + v, 0));
+    const dsr = totalSem > 0 ? dsrLanc(prof, totalSem, prof.equipeId!, 'PV') : 0;
+    somaEquipePV.set(prof.equipeId!, (somaEquipePV.get(prof.equipeId!) ?? 0) + totalSem - categorias['Indicação']);
+    resultados.push({
+      profId: prof.id, equipeId: prof.equipeId!, modulo: 'PV', comp, categorias, totalSemDSR: totalSem, dsrPct: dsrInfo.pct, dsr,
+      total: r2(totalSem + dsr), lucroBruto: lucro, metaLB: meta, pctLB: lb.pctAtingido, atendimento: pctAt,
+      bloqueados: ls.filter(l => l.classificacao === 'bloqueado').length, atencao: ls.filter(l => l.classificacao === 'atencao').length,
+    });
+  }
+  for (const eq of ds.equipes.filter(e => e.modulo === 'PV')) {
+    const sup = ds.profissionais.find(x => x.id === eq.supervisorId);
+    if (!sup) continue;
+    const base = r2(somaEquipePV.get(eq.id) ?? 0);
+    const v = r2(base * p.pv.supPct);
+    add({ profId: sup.id, equipeId: eq.id, modulo: 'PV', tipo: 'comissao_equipe', categoria: 'Comissão da equipe', chave: `SUPPV|${sup.id}|${comp}`, parcela: '1/1', valor: v, classificacao: 'liberado', motivos: ['Percentual fictício, aguardando confirmação'], memoria: { formula: '% do supervisor × comissões da equipe (exceto indicação)', passos: [`${fmt.pct(p.pv.supPct)} × ${fmt.brl(base)} = ${fmt.brl(v)}`], origem: [{ sistema: 'Plataforma', tipo: 'Equipe', id: eq.id, desc: eq.nome }] } });
+    const dsr = v > 0 ? dsrLanc(sup, v, eq.id, 'PV') : 0;
+    resultados.push({ supervisor: true, profId: sup.id, equipeId: eq.id, modulo: 'PV', comp, categorias: { 'Comissão da equipe': v }, totalSemDSR: v, dsrPct: dsrInfo.pct, dsr, total: r2(v + dsr), bloqueados: 0, atencao: 0 });
+  }
+
+  void equipeById;
+  return { comp, lancamentos: lanc, resultados, pagosNovos };
+}
+
+/** Calcula várias competências em ordem, alimentando o livro de pagamentos mês a mês. */
+export function calcularPeriodo(
+  ds: Dataset, versaoDe: (comp: string) => RegraVersao, comps: string[], opts: OpcoesMotor = {},
+  congelados: Record<string, ResultadoCompetencia> = {},
+) {
+  const pagos: Record<string, string> = {};
+  const out: Record<string, ResultadoCompetencia> = {};
+  for (const comp of comps) {
+    const r = congelados[comp] && !opts.planilha ? congelados[comp] : calcularCompetencia(ds, versaoDe(comp), comp, pagos, opts);
+    Object.assign(pagos, r.pagosNovos);
+    out[comp] = r;
+  }
+  return out;
+}
+
+export type { SFCaptacao };

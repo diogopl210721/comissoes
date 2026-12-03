@@ -1,0 +1,894 @@
+﻿numero;codigo_cliente;motivo;situacao;data_conclusao;item;recipiente;quantidade;codigo_representante
+5200013;400007;46;Executada;2025-12-11;Tanque B2000 – Entrega de Ativos;B2000;1;72311
+5200026;400014;46;Atendida;2025-12-21;Tanque B500 – Entrega de Ativos;B500;1;72311
+5200039;400021;46;Atendida;2025-12-19;Tanque B190 – Entrega de Ativos;B190;3;72311
+5200052;400021;29;Atendida;2025-12-19;Central de GLP – Instalação;;1;72311
+5200065;400021;12;Atendida;2025-12-19;Peças – Regulador e medidor;;1;72311
+5200078;400028;46;Atendida;2025-12-22;Tanque B1000 – Entrega de Ativos;B1000;2;72312
+5200091;400028;3;Atendida;2025-12-22;Central de GLP – Instalação;;1;72312
+5200104;400028;46;Executada;2025-12-22;Tanque B190 – Entrega de Ativos;B190;1;72312
+5200117;400028;12;Atendida;2025-12-14;Serviço – Estanqueidade;;1;72312
+5200130;400028;12;Executada;2025-12-28;Serviço – Laudo e ART;;1;72312
+5200143;400035;46;Atendida;2025-12-13;Tanque B2000 – Entrega de Ativos;B2000;2;72313
+5200156;400035;12;Atendida;2025-12-01;Serviço – Laudo e ART;;1;72313
+5200169;400042;46;Atendida;2025-12-15;Tanque B2000 – Entrega de Ativos;B2000;1;72321
+5200182;400049;46;Atendida;2025-12-20;Tanque B190 – Entrega de Ativos;B190;2;72321
+5200195;400049;29;Atendida;2025-12-20;Central de GLP – Instalação;;1;72321
+5200208;400056;46;Executada;2025-12-25;Tanque B1000 – Entrega de Ativos;B1000;1;72321
+5200221;400056;29;Atendida;2025-12-25;Central de GLP – Instalação;;1;72321
+5200234;400056;12;Atendida;2025-12-16;Serviço – Laudo e ART;;1;72321
+5200247;400049;12;Atendida;2025-12-04;Serviço – Estanqueidade;;1;72321
+5200260;400063;46;Atendida;2025-12-12;Tanque B190 – Entrega de Ativos;B190;2;72322
+5200273;400070;46;Atendida;2025-12-09;Tanque B190 – Entrega de Ativos;B190;1;72322
+5200286;400077;46;Atendida;2025-12-06;Tanque B2000 – Entrega de Ativos;B2000;2;72322
+5200299;400063;12;Executada;2025-12-24;Serviço – Laudo e ART;;1;72322
+5200312;400077;12;Atendida;2025-12-22;Peças – Regulador e medidor;;1;72322
+5200325;400084;46;Executada;2025-12-15;Tanque B1000 – Entrega de Ativos;B1000;1;72331
+5200338;400091;46;Executada;2025-12-18;Tanque B1000 – Entrega de Ativos;B1000;1;72331
+5200351;400098;46;Atendida;2025-12-12;Tanque P45 – Entrega de Ativos;P45;5;72331
+5200364;400105;46;Atendida;2025-12-13;Tanque B190 – Entrega de Ativos;B190;4;72331
+5200377;400112;46;Atendida;2025-12-21;Tanque B190 – Entrega de Ativos;B190;3;72331
+5200390;400112;29;Executada;2025-12-21;Central de GLP – Instalação;;1;72331
+5200403;400112;46;Atendida;2025-12-21;Tanque B500 – Entrega de Ativos;B500;1;72331
+5200416;400119;46;Executada;2025-12-10;Tanque B190 – Entrega de Ativos;B190;4;72332
+5200429;400126;46;Atendida;2025-12-11;Tanque B190 – Entrega de Ativos;B190;2;72332
+5200442;400133;46;Executada;2025-12-19;Tanque B190 – Entrega de Ativos;B190;3;72332
+5200455;400140;46;Atendida;2025-12-20;Tanque B190 – Entrega de Ativos;B190;4;72332
+5200468;400140;1;Atendida;2025-12-20;Central de GLP – Instalação;;1;72332
+5200481;400147;46;Executada;2025-12-19;Tanque P45 – Entrega de Ativos;P45;4;72332
+5200494;400133;12;Atendida;2025-12-17;Serviço – Central e rede;;1;72332
+5200507;400154;46;Executada;2025-12-28;Tanque B190 – Entrega de Ativos;B190;3;72333
+5200520;400154;45;Atendida;2025-12-28;Central de GLP – Instalação;;1;72333
+5200533;400161;46;Atendida;2025-12-22;Tanque B500 – Entrega de Ativos;B500;1;72333
+5200546;400168;46;Atendida;2025-12-13;Tanque B190 – Entrega de Ativos;B190;4;72333
+5200559;400175;46;Executada;2025-12-06;Tanque B190 – Entrega de Ativos;B190;2;72333
+5200572;400175;29;Executada;2025-12-06;Central de GLP – Instalação;;1;72333
+5200585;400182;46;Atendida;2025-12-10;Tanque B1000 – Entrega de Ativos;B1000;2;72333
+5200598;400182;12;Atendida;2025-12-05;Serviço – Central e rede;;1;72333
+5200611;400168;12;Executada;2025-12-18;Serviço – Laudo e ART;;1;72333
+5200624;400189;46;Atendida;2025-12-28;Tanque B2000 – Entrega de Ativos;B2000;2;72341
+5200637;400189;3;Atendida;2025-12-28;Central de GLP – Instalação;;1;72341
+5200650;400189;12;Atendida;2025-12-14;Serviço – Estanqueidade;;1;72341
+5200663;400196;46;Executada;2025-12-27;Tanque B1000 – Entrega de Ativos;B1000;2;72342
+5200676;400196;45;Atendida;2025-12-27;Central de GLP – Instalação;;1;72342
+5200689;400203;46;Executada;2025-12-14;Tanque B500 – Entrega de Ativos;B500;1;72342
+5200702;400210;46;Atendida;2025-12-21;Tanque P45 – Entrega de Ativos;P45;6;72342
+5200715;400210;3;Atendida;2025-12-21;Central de GLP – Instalação;;1;72342
+5200728;400217;46;Atendida;2025-12-06;Tanque B1000 – Entrega de Ativos;B1000;2;72343
+5200741;400224;46;Atendida;2025-12-14;Tanque P45 – Entrega de Ativos;P45;7;72343
+5200754;400217;12;Atendida;2025-12-21;Serviço – Rede de gás;;1;72343
+5200767;400231;46;Atendida;2026-01-28;Tanque B1000 – Entrega de Ativos;B1000;2;72311
+5200780;400238;46;Atendida;2026-01-25;Tanque B190 – Entrega de Ativos;B190;3;72311
+5200793;400238;3;Atendida;2026-01-25;Central de GLP – Instalação;;1;72311
+5200806;400238;46;Atendida;2026-01-25;Tanque B500 – Entrega de Ativos;B500;1;72311
+5200819;400245;46;Atendida;2026-01-22;Tanque B500 – Entrega de Ativos;B500;1;72312
+5200832;400252;46;Atendida;2026-01-17;Tanque B190 – Entrega de Ativos;B190;1;72312
+5200845;400252;29;Executada;2026-01-17;Central de GLP – Instalação;;1;72312
+5200858;400259;46;Atendida;2026-01-16;Tanque P45 – Entrega de Ativos;P45;10;72312
+5200871;400266;46;Atendida;2026-01-16;Tanque B190 – Entrega de Ativos;B190;3;72312
+5200884;400273;46;Atendida;2026-01-10;Tanque B190 – Entrega de Ativos;B190;1;72312
+5200897;400280;46;Executada;2026-01-27;Tanque P45 – Entrega de Ativos;P45;10;72312
+5200910;400280;1;Atendida;2026-01-27;Central de GLP – Instalação;;1;72312
+5200923;400287;46;Atendida;2026-01-13;Tanque B190 – Entrega de Ativos;B190;4;72313
+5200936;400294;46;Executada;2026-01-24;Tanque B1000 – Entrega de Ativos;B1000;2;72313
+5200949;400294;45;Atendida;2026-01-24;Central de GLP – Instalação;;1;72313
+5200962;400301;46;Atendida;2026-01-20;Tanque B190 – Entrega de Ativos;B190;3;72313
+5200975;400308;46;Atendida;2026-01-18;Tanque B190 – Entrega de Ativos;B190;4;72321
+5200988;400315;46;Atendida;2026-01-24;Tanque B190 – Entrega de Ativos;B190;1;72321
+5201001;400322;46;Executada;2026-01-09;Tanque B500 – Entrega de Ativos;B500;2;72321
+5201014;400329;46;Atendida;2026-01-03;Tanque P45 – Entrega de Ativos;P45;10;72321
+5201027;400329;45;Executada;2026-01-03;Central de GLP – Instalação;;1;72321
+5201040;400336;46;Atendida;2026-01-17;Tanque B190 – Entrega de Ativos;B190;3;72321
+5201053;400343;46;Atendida;2026-01-21;Tanque B500 – Entrega de Ativos;B500;2;72321
+5201066;400343;45;Atendida;2026-01-21;Central de GLP – Instalação;;1;72321
+5201079;400350;46;Atendida;2026-02-02;Tanque B190 – Entrega de Ativos;B190;2;72322
+5201092;400357;46;Executada;2026-01-22;Tanque B500 – Entrega de Ativos;B500;2;72322
+5201105;400357;29;Atendida;2026-01-22;Central de GLP – Instalação;;1;72322
+5201118;400364;46;Atendida;2026-01-18;Tanque B190 – Entrega de Ativos;B190;4;72322
+5201131;400364;46;Atendida;2026-01-18;Tanque B500 – Entrega de Ativos;B500;2;72322
+5201144;400364;12;Atendida;2026-01-20;Serviço – Laudo e ART;;1;72322
+5201157;400063;12;Atendida;2026-01-14;Peças – Regulador e medidor;;1;72322
+5201170;400371;46;Atendida;2026-01-11;Tanque P45 – Entrega de Ativos;P45;9;72331
+5201183;400378;46;Atendida;2026-01-27;Tanque B500 – Entrega de Ativos;B500;2;72331
+5201196;400385;46;Atendida;2026-01-18;Tanque B500 – Entrega de Ativos;B500;2;72331
+5201209;400392;46;Atendida;2026-01-07;Tanque P45 – Entrega de Ativos;P45;12;72331
+5201222;400399;46;Atendida;2026-02-06;Tanque B500 – Entrega de Ativos;B500;1;72331
+5201235;400406;46;Atendida;2026-01-12;Tanque P45 – Entrega de Ativos;P45;5;72331
+5201248;400392;12;Executada;2026-01-26;Peças – Regulador e medidor;;1;72331
+5201261;400112;12;Atendida;2026-01-26;Serviço – Estanqueidade;;1;72331
+5201274;400413;46;Atendida;2026-01-22;Tanque P45 – Entrega de Ativos;P45;6;72332
+5201287;400420;46;Atendida;2026-01-20;Tanque B190 – Entrega de Ativos;B190;3;72332
+5201300;400420;45;Executada;2026-01-20;Central de GLP – Instalação;;1;72332
+5201313;400427;46;Atendida;2026-01-25;Tanque P45 – Entrega de Ativos;P45;12;72332
+5201326;400434;46;Atendida;2026-01-20;Tanque B190 – Entrega de Ativos;B190;1;72332
+5201339;400441;46;Executada;2026-01-19;Tanque B190 – Entrega de Ativos;B190;1;72332
+5201352;400441;45;Executada;2026-01-19;Central de GLP – Instalação;;1;72332
+5201365;400448;46;Atendida;2026-01-25;Tanque B190 – Entrega de Ativos;B190;4;72332
+5201378;400448;46;Atendida;2026-01-25;Tanque B500 – Entrega de Ativos;B500;1;72332
+5201391;400455;46;Atendida;2026-01-07;Tanque P45 – Entrega de Ativos;P45;8;72332
+5201404;400455;1;Executada;2026-01-07;Central de GLP – Instalação;;1;72332
+5201417;400462;46;Atendida;2026-01-21;Tanque B190 – Entrega de Ativos;B190;2;72332
+5201430;400462;45;Atendida;2026-01-21;Central de GLP – Instalação;;1;72332
+5201443;400448;12;Executada;2026-01-15;Serviço – Rede de gás;;1;72332
+5201456;400469;46;Atendida;2026-01-21;Tanque B2000 – Entrega de Ativos;B2000;2;72333
+5201469;400469;46;Executada;2026-01-21;Tanque B190 – Entrega de Ativos;B190;2;72333
+5201482;400469;12;Executada;2026-01-26;Serviço – Rede de gás;;1;72333
+5201495;400168;12;Atendida;2026-01-11;Serviço – Rede de gás;;1;72333
+5201508;400476;46;Executada;2026-01-24;Tanque B1000 – Entrega de Ativos;B1000;1;72341
+5201521;400476;3;Atendida;2026-01-24;Central de GLP – Instalação;;1;72341
+5201534;400483;46;Atendida;2026-01-15;Tanque B190 – Entrega de Ativos;B190;2;72341
+5201547;400483;2;Executada;2026-01-15;Central de GLP – Instalação;;1;72341
+5201560;400490;46;Executada;2026-01-28;Tanque B500 – Entrega de Ativos;B500;2;72341
+5201573;400497;46;Executada;2026-01-27;Tanque B500 – Entrega de Ativos;B500;1;72341
+5201586;400504;46;Executada;2026-01-12;Tanque P45 – Entrega de Ativos;P45;12;72341
+5201599;400490;12;Atendida;2026-01-15;Serviço – Central e rede;;1;72341
+5201612;400483;12;Atendida;2026-01-07;Serviço – Estanqueidade;;1;72341
+5201625;400511;46;Atendida;2026-01-11;Tanque B500 – Entrega de Ativos;B500;2;72342
+5201638;400511;3;Atendida;2026-01-11;Central de GLP – Instalação;;1;72342
+5201651;400511;46;Atendida;2026-01-11;Tanque B190 – Entrega de Ativos;B190;2;72342
+5201664;400518;46;Atendida;2026-01-11;Tanque P45 – Entrega de Ativos;P45;5;72342
+5201677;400518;29;Atendida;2026-01-11;Central de GLP – Instalação;;1;72342
+5201690;400525;46;Atendida;2026-01-20;Tanque B1000 – Entrega de Ativos;B1000;1;72342
+5201703;400511;12;Executada;2026-01-12;Serviço – Laudo e ART;;1;72342
+5201716;400210;12;Atendida;2026-01-27;Serviço – Estanqueidade;;1;72342
+5201729;400532;46;Executada;2026-01-11;Tanque B500 – Entrega de Ativos;B500;1;72343
+5201742;400539;46;Atendida;2026-01-17;Tanque B500 – Entrega de Ativos;B500;2;72343
+5201755;400539;45;Atendida;2026-01-17;Central de GLP – Instalação;;1;72343
+5201768;400546;46;Atendida;2026-01-16;Tanque B190 – Entrega de Ativos;B190;2;72343
+5201781;400553;46;Atendida;2026-01-25;Tanque P45 – Entrega de Ativos;P45;7;72343
+5201794;400560;46;Atendida;2026-01-17;Tanque B190 – Entrega de Ativos;B190;3;72343
+5201807;400546;12;Executada;2026-01-05;Serviço – Central e rede;;1;72343
+5201820;400546;12;Atendida;2026-01-13;Serviço – Central e rede;;1;72343
+5201833;400567;46;Executada;2026-02-15;Tanque B190 – Entrega de Ativos;B190;1;72311
+5201846;400574;46;Executada;2026-02-15;Tanque P45 – Entrega de Ativos;P45;8;72311
+5201859;400581;46;Executada;2026-03-10;Tanque B2000 – Entrega de Ativos;B2000;1;72311
+5201872;400581;45;Atendida;2026-03-10;Central de GLP – Instalação;;1;72311
+5201885;400588;46;Atendida;2026-02-05;Tanque P45 – Entrega de Ativos;P45;9;72311
+5201898;400581;12;Atendida;2026-02-13;Serviço – Rede de gás;;1;72311
+5201911;400231;12;Atendida;2026-02-14;Peças – Regulador e medidor;;1;72311
+5201924;400595;46;Atendida;2026-02-28;Tanque P45 – Entrega de Ativos;P45;6;72312
+5201937;400602;46;Atendida;2026-02-23;Tanque B1000 – Entrega de Ativos;B1000;1;72312
+5201950;400609;46;Atendida;2026-02-17;Tanque B190 – Entrega de Ativos;B190;2;72312
+5201963;400609;3;Atendida;2026-02-17;Central de GLP – Instalação;;1;72312
+5201976;400616;46;Atendida;2026-02-16;Tanque P45 – Entrega de Ativos;P45;7;72312
+5201989;400623;46;Atendida;2026-02-23;Tanque P45 – Entrega de Ativos;P45;6;72312
+5202002;400266;12;Atendida;2026-02-09;Peças – Regulador e medidor;;1;72312
+5202015;400630;46;Atendida;2026-02-09;Tanque B500 – Entrega de Ativos;B500;2;72313
+5202028;400637;46;Atendida;2026-02-24;Tanque B500 – Entrega de Ativos;B500;2;72313
+5202041;400637;3;Executada;2026-02-24;Central de GLP – Instalação;;1;72313
+5202054;400644;46;Atendida;2026-02-25;Tanque B190 – Entrega de Ativos;B190;1;72313
+5202067;400651;46;Atendida;2026-02-20;Tanque B500 – Entrega de Ativos;B500;1;72313
+5202080;400651;2;Executada;2026-02-20;Central de GLP – Instalação;;1;72313
+5202093;400658;46;Executada;2026-02-06;Tanque B500 – Entrega de Ativos;B500;1;72313
+5202106;400665;46;Atendida;2026-02-16;Tanque B190 – Entrega de Ativos;B190;3;72321
+5202119;400665;2;Atendida;2026-02-16;Central de GLP – Instalação;;1;72321
+5202132;400672;46;Atendida;2026-02-19;Tanque B190 – Entrega de Ativos;B190;2;72321
+5202145;400672;1;Atendida;2026-02-19;Central de GLP – Instalação;;1;72321
+5202158;400679;46;Atendida;2026-02-23;Tanque B1000 – Entrega de Ativos;B1000;2;72321
+5202171;400686;46;Executada;2026-02-21;Tanque B500 – Entrega de Ativos;B500;2;72322
+5202184;400693;46;Atendida;2026-02-28;Tanque B190 – Entrega de Ativos;B190;2;72322
+5202197;400700;46;Executada;2026-02-12;Tanque B190 – Entrega de Ativos;B190;4;72322
+5202210;400700;3;Atendida;2026-02-12;Central de GLP – Instalação;;1;72322
+5202223;400707;46;Atendida;2026-02-26;Tanque B190 – Entrega de Ativos;B190;2;72322
+5202236;400707;45;Atendida;2026-02-26;Central de GLP – Instalação;;1;72322
+5202249;400714;46;Atendida;2026-02-28;Tanque B190 – Entrega de Ativos;B190;2;72322
+5202262;400714;2;Atendida;2026-02-28;Central de GLP – Instalação;;1;72322
+5202275;400714;46;Atendida;2026-02-28;Tanque B500 – Entrega de Ativos;B500;1;72322
+5202288;400721;46;Atendida;2026-02-20;Tanque B4000 – Entrega de Ativos;B4000;1;72331
+5202301;400399;12;Atendida;2026-02-18;Serviço – Estanqueidade;;1;72331
+5202314;400728;46;Atendida;2026-02-26;Tanque P45 – Entrega de Ativos;P45;9;72332
+5202327;400735;46;Atendida;2026-02-11;Tanque B1000 – Entrega de Ativos;B1000;2;72332
+5202340;400735;2;Atendida;2026-02-11;Central de GLP – Instalação;;1;72332
+5202353;400742;46;Atendida;2026-02-22;Tanque P45 – Entrega de Ativos;P45;5;72332
+5202366;400749;46;Atendida;2026-02-13;Tanque B190 – Entrega de Ativos;B190;4;72332
+5202379;400749;3;Atendida;2026-02-13;Central de GLP – Instalação;;1;72332
+5202392;400756;46;Atendida;2026-02-28;Tanque B190 – Entrega de Ativos;B190;1;72332
+5202405;400763;46;Atendida;2026-02-21;Tanque B190 – Entrega de Ativos;B190;1;72333
+5202418;400763;2;Atendida;2026-02-21;Central de GLP – Instalação;;1;72333
+5202431;400770;46;Executada;2026-03-09;Tanque B1000 – Entrega de Ativos;B1000;2;72333
+5202444;400777;46;Atendida;2026-02-21;Tanque P45 – Entrega de Ativos;P45;12;72333
+5202457;400784;46;Executada;2026-02-23;Tanque P45 – Entrega de Ativos;P45;6;72333
+5202470;400791;46;Atendida;2026-02-14;Tanque B500 – Entrega de Ativos;B500;1;72333
+5202483;400791;12;Atendida;2026-02-13;Serviço – Estanqueidade;;1;72333
+5202496;400798;46;Atendida;2026-02-16;Tanque B2000 – Entrega de Ativos;B2000;2;72341
+5202509;400798;1;Atendida;2026-02-16;Central de GLP – Instalação;;1;72341
+5202522;400490;12;Executada;2026-02-11;Serviço – Laudo e ART;;1;72341
+5202535;400504;12;Atendida;2026-02-15;Serviço – Estanqueidade;;1;72341
+5202548;400805;46;Atendida;2026-02-05;Tanque B190 – Entrega de Ativos;B190;2;72342
+5202561;400812;46;Atendida;2026-02-17;Tanque B500 – Entrega de Ativos;B500;2;72342
+5202574;400819;46;Atendida;2026-03-03;Tanque B500 – Entrega de Ativos;B500;1;72342
+5202587;400826;46;Atendida;2026-02-21;Tanque B500 – Entrega de Ativos;B500;2;72342
+5202600;400518;12;Atendida;2026-02-22;Serviço – Central e rede;;1;72342
+5202613;400833;46;Atendida;2026-02-20;Tanque B190 – Entrega de Ativos;B190;3;72343
+5202626;400833;2;Executada;2026-02-20;Central de GLP – Instalação;;1;72343
+5202639;400840;46;Executada;2026-02-15;Tanque B2000 – Entrega de Ativos;B2000;1;72343
+5202652;400553;12;Atendida;2026-02-18;Serviço – Estanqueidade;;1;72343
+5202665;400840;12;Atendida;2026-02-13;Serviço – Laudo e ART;;1;72343
+5202678;400847;46;Atendida;2026-03-17;Tanque B190 – Entrega de Ativos;B190;3;72311
+5202691;400847;46;Atendida;2026-03-17;Tanque B500 – Entrega de Ativos;B500;1;72311
+5202704;400854;46;Atendida;2026-03-23;Tanque B500 – Entrega de Ativos;B500;1;72311
+5202717;400861;46;Atendida;2026-03-09;Tanque B500 – Entrega de Ativos;B500;2;72311
+5202730;400861;3;Atendida;2026-03-09;Central de GLP – Instalação;;1;72311
+5202743;400868;46;Atendida;2026-03-10;Tanque B500 – Entrega de Ativos;B500;1;72311
+5202756;400868;46;Atendida;2026-03-10;Tanque B190 – Entrega de Ativos;B190;1;72311
+5202769;400875;46;Atendida;2026-03-17;Tanque B190 – Entrega de Ativos;B190;3;72311
+5202782;400567;12;Atendida;2026-03-21;Peças – Regulador e medidor;;1;72311
+5202795;400882;46;Atendida;2026-03-21;Tanque B1000 – Entrega de Ativos;B1000;1;72312
+5202808;400889;46;Atendida;2026-03-20;Tanque B500 – Entrega de Ativos;B500;2;72312
+5202821;400896;46;Atendida;2026-03-06;Tanque B190 – Entrega de Ativos;B190;1;72312
+5202834;400896;3;Atendida;2026-03-06;Central de GLP – Instalação;;1;72312
+5202847;400273;12;Atendida;2026-03-02;Serviço – Estanqueidade;;1;72312
+5202860;400623;12;Atendida;2026-03-25;Serviço – Estanqueidade;;1;72312
+5202873;400903;46;Atendida;2026-03-01;Tanque P45 – Entrega de Ativos;P45;10;72313
+5202886;400903;1;Executada;2026-03-01;Central de GLP – Instalação;;1;72313
+5202899;400910;46;Executada;2026-03-28;Tanque B500 – Entrega de Ativos;B500;1;72313
+5202912;400910;46;Atendida;2026-03-28;Tanque B190 – Entrega de Ativos;B190;2;72313
+5202925;400917;46;Executada;2026-03-27;Tanque P45 – Entrega de Ativos;P45;4;72313
+5202938;400924;46;Atendida;2026-03-20;Tanque B190 – Entrega de Ativos;B190;2;72313
+5202951;400924;29;Atendida;2026-03-20;Central de GLP – Instalação;;1;72313
+5202964;400931;46;Atendida;2026-03-09;Tanque B500 – Entrega de Ativos;B500;1;72313
+5202977;400938;46;Atendida;2026-03-21;Tanque B190 – Entrega de Ativos;B190;3;72313
+5202990;400938;2;Atendida;2026-03-21;Central de GLP – Instalação;;1;72313
+5203003;400287;12;Atendida;2026-03-11;Serviço – Laudo e ART;;1;72313
+5203016;400945;46;Atendida;2026-03-14;Tanque B190 – Entrega de Ativos;B190;1;72321
+5203029;400945;1;Atendida;2026-03-14;Central de GLP – Instalação;;1;72321
+5203042;400945;46;Atendida;2026-03-14;Tanque B500 – Entrega de Ativos;B500;2;72321
+5203055;400952;46;Executada;2026-04-01;Tanque B190 – Entrega de Ativos;B190;2;72321
+5203068;400959;46;Atendida;2026-03-19;Tanque B500 – Entrega de Ativos;B500;1;72321
+5203081;400966;46;Atendida;2026-03-24;Tanque B1000 – Entrega de Ativos;B1000;1;72321
+5203094;400973;46;Atendida;2026-03-16;Tanque B190 – Entrega de Ativos;B190;1;72321
+5203107;400973;3;Atendida;2026-03-16;Central de GLP – Instalação;;1;72321
+5203120;400049;12;Atendida;2026-03-20;Peças – Regulador e medidor;;1;72321
+5203133;400336;12;Executada;2026-03-24;Serviço – Central e rede;;1;72321
+5203146;400980;46;Atendida;2026-03-26;Tanque B500 – Entrega de Ativos;B500;1;72322
+5203159;400980;46;Atendida;2026-03-26;Tanque B190 – Entrega de Ativos;B190;2;72322
+5203172;400987;46;Atendida;2026-03-23;Tanque B500 – Entrega de Ativos;B500;2;72322
+5203185;400987;2;Atendida;2026-03-23;Central de GLP – Instalação;;1;72322
+5203198;400994;46;Atendida;2026-03-07;Tanque B500 – Entrega de Ativos;B500;2;72322
+5203211;401001;46;Executada;2026-03-15;Tanque B1000 – Entrega de Ativos;B1000;1;72322
+5203224;401001;12;Atendida;2026-03-16;Serviço – Rede de gás;;1;72322
+5203237;401008;46;Atendida;2026-03-13;Tanque B190 – Entrega de Ativos;B190;2;72331
+5203250;401015;46;Atendida;2026-03-27;Tanque B190 – Entrega de Ativos;B190;2;72331
+5203263;401022;46;Executada;2026-03-24;Tanque B1000 – Entrega de Ativos;B1000;2;72331
+5203276;401029;46;Atendida;2026-03-28;Tanque B1000 – Entrega de Ativos;B1000;1;72331
+5203289;400091;12;Atendida;2026-03-07;Peças – Regulador e medidor;;1;72331
+5203302;401036;46;Atendida;2026-04-07;Tanque P45 – Entrega de Ativos;P45;10;72332
+5203315;401043;46;Atendida;2026-03-24;Tanque B500 – Entrega de Ativos;B500;2;72332
+5203328;401050;46;Executada;2026-03-25;Tanque B190 – Entrega de Ativos;B190;3;72332
+5203341;401057;46;Executada;2026-03-16;Tanque B190 – Entrega de Ativos;B190;1;72332
+5203354;401064;46;Executada;2026-03-03;Tanque B190 – Entrega de Ativos;B190;2;72332
+5203367;401064;3;Atendida;2026-03-03;Central de GLP – Instalação;;1;72332
+5203380;401071;46;Atendida;2026-03-20;Tanque B500 – Entrega de Ativos;B500;1;72332
+5203393;401078;46;Atendida;2026-03-24;Tanque B190 – Entrega de Ativos;B190;4;72332
+5203406;401078;46;Executada;2026-03-24;Tanque B500 – Entrega de Ativos;B500;2;72332
+5203419;400756;12;Atendida;2026-03-10;Serviço – Laudo e ART;;1;72332
+5203432;400126;12;Executada;2026-03-07;Serviço – Estanqueidade;;1;72332
+5203445;401085;46;Executada;2026-03-04;Tanque B500 – Entrega de Ativos;B500;2;72333
+5203458;401085;46;Atendida;2026-03-04;Tanque B190 – Entrega de Ativos;B190;1;72333
+5203471;401092;46;Atendida;2026-03-10;Tanque B500 – Entrega de Ativos;B500;1;72333
+5203484;401099;46;Atendida;2026-03-22;Tanque B500 – Entrega de Ativos;B500;2;72333
+5203497;401106;46;Atendida;2026-03-27;Tanque B190 – Entrega de Ativos;B190;2;72333
+5203510;401113;46;Atendida;2026-03-21;Tanque B500 – Entrega de Ativos;B500;1;72333
+5203523;400168;12;Atendida;2026-03-01;Peças – Regulador e medidor;;1;72333
+5203536;401120;46;Atendida;2026-03-26;Tanque B500 – Entrega de Ativos;B500;1;72341
+5203549;401120;29;Executada;2026-03-26;Central de GLP – Instalação;;1;72341
+5203562;401127;46;Atendida;2026-03-06;Tanque B500 – Entrega de Ativos;B500;2;72341
+5203575;401134;46;Executada;2026-03-20;Tanque B500 – Entrega de Ativos;B500;1;72341
+5203588;401141;46;Atendida;2026-03-18;Tanque B1000 – Entrega de Ativos;B1000;1;72341
+5203601;401141;3;Atendida;2026-03-18;Central de GLP – Instalação;;1;72341
+5203614;401148;46;Atendida;2026-03-20;Tanque P45 – Entrega de Ativos;P45;7;72342
+5203627;401155;46;Atendida;2026-03-23;Tanque B190 – Entrega de Ativos;B190;1;72342
+5203640;401162;46;Atendida;2026-04-01;Tanque P45 – Entrega de Ativos;P45;4;72342
+5203653;401169;46;Executada;2026-03-27;Tanque B190 – Entrega de Ativos;B190;1;72342
+5203666;401176;46;Atendida;2026-03-20;Tanque B1000 – Entrega de Ativos;B1000;2;72342
+5203679;401169;12;Atendida;2026-03-20;Serviço – Central e rede;;1;72342
+5203692;401176;12;Atendida;2026-03-01;Serviço – Estanqueidade;;1;72342
+5203705;401183;46;Atendida;2026-03-15;Tanque B190 – Entrega de Ativos;B190;3;72343
+5203718;401190;46;Atendida;2026-03-20;Tanque B500 – Entrega de Ativos;B500;1;72343
+5203731;401197;46;Atendida;2026-03-26;Tanque B2000 – Entrega de Ativos;B2000;1;72343
+5203744;401204;46;Atendida;2026-04-26;Tanque B1000 – Entrega de Ativos;B1000;1;72311
+5203757;401211;46;Atendida;2026-04-24;Tanque B190 – Entrega de Ativos;B190;3;72311
+5203770;401211;3;Atendida;2026-04-24;Central de GLP – Instalação;;1;72311
+5203783;401218;46;Atendida;2026-04-27;Tanque B190 – Entrega de Ativos;B190;1;72311
+5203796;401218;3;Atendida;2026-04-27;Central de GLP – Instalação;;1;72311
+5203809;401218;46;Atendida;2026-04-27;Tanque B500 – Entrega de Ativos;B500;1;72311
+5203822;401225;46;Atendida;2026-04-09;Tanque B190 – Entrega de Ativos;B190;2;72311
+5203835;401232;46;Atendida;2026-04-13;Tanque P45 – Entrega de Ativos;P45;11;72311
+5203848;401239;46;Executada;2026-04-27;Tanque P45 – Entrega de Ativos;P45;5;72311
+5203861;401239;2;Atendida;2026-04-27;Central de GLP – Instalação;;1;72311
+5203874;401246;46;Executada;2026-04-25;Tanque B190 – Entrega de Ativos;B190;2;72311
+5203887;401211;12;Atendida;2026-04-12;Serviço – Central e rede;;1;72311
+5203900;401253;46;Atendida;2026-04-26;Tanque B500 – Entrega de Ativos;B500;2;72312
+5203913;401260;46;Executada;2026-05-06;Tanque B500 – Entrega de Ativos;B500;1;72312
+5203926;401267;46;Executada;2026-04-22;Tanque P45 – Entrega de Ativos;P45;7;72312
+5203939;401274;46;Atendida;2026-04-22;Tanque B190 – Entrega de Ativos;B190;1;72312
+5203952;401274;46;Atendida;2026-04-22;Tanque B500 – Entrega de Ativos;B500;1;72312
+5203965;400273;12;Executada;2026-04-07;Serviço – Laudo e ART;;1;72312
+5203978;401281;46;Atendida;2026-04-22;Tanque B190 – Entrega de Ativos;B190;1;72313
+5203991;401281;46;Atendida;2026-04-22;Tanque B500 – Entrega de Ativos;B500;2;72313
+5204004;401288;46;Atendida;2026-04-22;Tanque B1000 – Entrega de Ativos;B1000;1;72313
+5204017;401295;46;Atendida;2026-04-28;Tanque B190 – Entrega de Ativos;B190;1;72313
+5204030;401302;46;Atendida;2026-04-09;Tanque B190 – Entrega de Ativos;B190;2;72313
+5204043;400658;12;Atendida;2026-04-09;Serviço – Rede de gás;;1;72313
+5204056;400917;12;Executada;2026-04-20;Serviço – Central e rede;;1;72313
+5204069;401309;46;Atendida;2026-04-26;Tanque B190 – Entrega de Ativos;B190;2;72321
+5204082;401316;46;Atendida;2026-04-23;Tanque B190 – Entrega de Ativos;B190;3;72321
+5204095;401323;46;Executada;2026-04-27;Tanque B190 – Entrega de Ativos;B190;4;72321
+5204108;401330;46;Atendida;2026-04-07;Tanque B190 – Entrega de Ativos;B190;2;72321
+5204121;401337;46;Atendida;2026-04-22;Tanque B190 – Entrega de Ativos;B190;3;72321
+5204134;400315;12;Executada;2026-04-01;Serviço – Estanqueidade;;1;72321
+5204147;400966;12;Atendida;2026-04-09;Serviço – Estanqueidade;;1;72321
+5204160;401344;46;Atendida;2026-04-25;Tanque B500 – Entrega de Ativos;B500;2;72322
+5204173;401351;46;Atendida;2026-05-02;Tanque B190 – Entrega de Ativos;B190;2;72322
+5204186;401358;46;Atendida;2026-05-04;Tanque P45 – Entrega de Ativos;P45;8;72322
+5204199;401365;46;Executada;2026-04-24;Tanque P45 – Entrega de Ativos;P45;9;72322
+5204212;401365;3;Atendida;2026-04-24;Central de GLP – Instalação;;1;72322
+5204225;401372;46;Atendida;2026-05-08;Tanque B190 – Entrega de Ativos;B190;2;72322
+5204238;401379;46;Atendida;2026-04-21;Tanque B1000 – Entrega de Ativos;B1000;2;72322
+5204251;401386;46;Atendida;2026-04-10;Tanque B4000 – Entrega de Ativos;B4000;1;72331
+5204264;400378;12;Executada;2026-04-24;Peças – Regulador e medidor;;1;72331
+5204277;400091;12;Atendida;2026-04-20;Serviço – Central e rede;;1;72331
+5204290;401393;46;Executada;2026-04-28;Tanque P45 – Entrega de Ativos;P45;9;72332
+5204303;401400;46;Atendida;2026-04-14;Tanque B500 – Entrega de Ativos;B500;2;72332
+5204316;401400;29;Atendida;2026-04-14;Central de GLP – Instalação;;1;72332
+5204329;401407;46;Atendida;2026-05-04;Tanque P45 – Entrega de Ativos;P45;11;72332
+5204342;401414;46;Atendida;2026-04-18;Tanque B500 – Entrega de Ativos;B500;1;72332
+5204355;401421;46;Atendida;2026-04-24;Tanque P45 – Entrega de Ativos;P45;6;72332
+5204368;401421;45;Atendida;2026-04-24;Central de GLP – Instalação;;1;72332
+5204381;401428;46;Atendida;2026-04-28;Tanque B1000 – Entrega de Ativos;B1000;1;72333
+5204394;401435;46;Atendida;2026-04-22;Tanque B190 – Entrega de Ativos;B190;3;72333
+5204407;401435;46;Atendida;2026-04-22;Tanque B500 – Entrega de Ativos;B500;1;72333
+5204420;401442;46;Atendida;2026-04-12;Tanque P45 – Entrega de Ativos;P45;8;72333
+5204433;401449;46;Executada;2026-04-18;Tanque P45 – Entrega de Ativos;P45;12;72333
+5204446;401456;46;Atendida;2026-05-04;Tanque B500 – Entrega de Ativos;B500;1;72333
+5204459;401456;45;Atendida;2026-05-04;Central de GLP – Instalação;;1;72333
+5204472;401463;46;Executada;2026-04-26;Tanque B190 – Entrega de Ativos;B190;1;72341
+5204485;401470;46;Atendida;2026-04-18;Tanque P45 – Entrega de Ativos;P45;5;72341
+5204498;401470;29;Atendida;2026-04-18;Central de GLP – Instalação;;1;72341
+5204511;401477;46;Atendida;2026-04-28;Tanque B190 – Entrega de Ativos;B190;2;72341
+5204524;401484;46;Atendida;2026-04-12;Tanque B2000 – Entrega de Ativos;B2000;1;72341
+5204537;401491;46;Atendida;2026-04-27;Tanque P45 – Entrega de Ativos;P45;12;72341
+5204550;401498;46;Atendida;2026-04-02;Tanque B190 – Entrega de Ativos;B190;4;72341
+5204563;401498;45;Atendida;2026-04-02;Central de GLP – Instalação;;1;72341
+5204576;401134;12;Atendida;2026-04-08;Peças – Regulador e medidor;;1;72341
+5204589;401505;46;Atendida;2026-04-14;Tanque B500 – Entrega de Ativos;B500;2;72342
+5204602;401505;46;Executada;2026-04-14;Tanque B190 – Entrega de Ativos;B190;2;72342
+5204615;401512;46;Atendida;2026-04-25;Tanque B500 – Entrega de Ativos;B500;1;72342
+5204628;401519;46;Atendida;2026-05-07;Tanque P45 – Entrega de Ativos;P45;10;72342
+5204641;401526;46;Atendida;2026-04-07;Tanque B500 – Entrega de Ativos;B500;2;72343
+5204654;401526;46;Atendida;2026-04-07;Tanque B190 – Entrega de Ativos;B190;1;72343
+5204667;401533;46;Atendida;2026-04-20;Tanque P45 – Entrega de Ativos;P45;6;72343
+5204680;401540;46;Atendida;2026-04-18;Tanque P45 – Entrega de Ativos;P45;7;72343
+5204693;401547;46;Executada;2026-04-19;Tanque B190 – Entrega de Ativos;B190;2;72343
+5204706;401554;46;Atendida;2026-04-04;Tanque P45 – Entrega de Ativos;P45;6;72343
+5204719;401554;12;Atendida;2026-04-26;Serviço – Central e rede;;1;72343
+5204732;401561;46;Atendida;2026-05-18;Tanque B1000 – Entrega de Ativos;B1000;2;72311
+5204745;401561;29;Atendida;2026-05-18;Central de GLP – Instalação;;1;72311
+5204758;401568;46;Atendida;2026-05-06;Tanque B190 – Entrega de Ativos;B190;1;72311
+5204771;401575;46;Atendida;2026-06-05;Tanque P45 – Entrega de Ativos;P45;7;72311
+5204784;401575;2;Atendida;2026-06-05;Central de GLP – Instalação;;1;72311
+5204797;401582;46;Executada;2026-05-24;Tanque B1000 – Entrega de Ativos;B1000;1;72311
+5204810;401589;46;Atendida;2026-05-26;Tanque B190 – Entrega de Ativos;B190;1;72311
+5204823;401246;12;Atendida;2026-05-11;Serviço – Central e rede;;1;72311
+5204836;401596;46;Atendida;2026-05-26;Tanque B500 – Entrega de Ativos;B500;2;72312
+5204849;401603;46;Atendida;2026-05-20;Tanque B190 – Entrega de Ativos;B190;1;72312
+5204862;401610;46;Atendida;2026-05-10;Tanque B190 – Entrega de Ativos;B190;2;72312
+5204875;401617;46;Atendida;2026-05-13;Tanque P45 – Entrega de Ativos;P45;5;72312
+5204888;401624;46;Executada;2026-05-26;Tanque B190 – Entrega de Ativos;B190;1;72312
+5204901;401631;46;Atendida;2026-05-21;Tanque P45 – Entrega de Ativos;P45;4;72312
+5204914;401610;12;Atendida;2026-05-07;Serviço – Rede de gás;;1;72312
+5204927;401610;12;Executada;2026-05-01;Serviço – Rede de gás;;1;72312
+5204940;401638;46;Atendida;2026-05-24;Tanque B500 – Entrega de Ativos;B500;1;72313
+5204953;401638;29;Atendida;2026-05-24;Central de GLP – Instalação;;1;72313
+5204966;401645;46;Atendida;2026-05-13;Tanque B1000 – Entrega de Ativos;B1000;2;72313
+5204979;401652;46;Atendida;2026-05-26;Tanque B190 – Entrega de Ativos;B190;2;72313
+5204992;401652;1;Atendida;2026-05-26;Central de GLP – Instalação;;1;72313
+5205005;401659;46;Atendida;2026-05-26;Tanque B500 – Entrega de Ativos;B500;2;72313
+5205018;401659;2;Atendida;2026-05-26;Central de GLP – Instalação;;1;72313
+5205031;400931;12;Executada;2026-05-08;Serviço – Laudo e ART;;1;72313
+5205044;401666;46;Atendida;2026-05-14;Tanque B1000 – Entrega de Ativos;B1000;1;72321
+5205057;401666;1;Atendida;2026-05-14;Central de GLP – Instalação;;1;72321
+5205070;401673;46;Executada;2026-05-18;Tanque B500 – Entrega de Ativos;B500;2;72321
+5205083;401673;45;Atendida;2026-05-18;Central de GLP – Instalação;;1;72321
+5205096;401680;46;Atendida;2026-05-19;Tanque B1000 – Entrega de Ativos;B1000;1;72321
+5205109;401680;2;Atendida;2026-05-19;Central de GLP – Instalação;;1;72321
+5205122;401687;46;Atendida;2026-05-25;Tanque B190 – Entrega de Ativos;B190;1;72321
+5205135;401694;46;Atendida;2026-05-23;Tanque P45 – Entrega de Ativos;P45;4;72321
+5205148;401694;1;Atendida;2026-05-23;Central de GLP – Instalação;;1;72321
+5205161;401701;46;Atendida;2026-05-16;Tanque B2000 – Entrega de Ativos;B2000;1;72322
+5205174;401708;46;Atendida;2026-05-22;Tanque B500 – Entrega de Ativos;B500;2;72322
+5205187;401715;46;Executada;2026-05-28;Tanque B190 – Entrega de Ativos;B190;2;72322
+5205200;401722;46;Executada;2026-05-22;Tanque B190 – Entrega de Ativos;B190;1;72322
+5205213;401722;3;Executada;2026-05-22;Central de GLP – Instalação;;1;72322
+5205226;401729;46;Atendida;2026-05-22;Tanque P45 – Entrega de Ativos;P45;9;72331
+5205239;401736;46;Executada;2026-05-19;Tanque B1000 – Entrega de Ativos;B1000;2;72331
+5205252;401743;46;Atendida;2026-05-09;Tanque B190 – Entrega de Ativos;B190;2;72331
+5205265;401743;46;Atendida;2026-05-09;Tanque B500 – Entrega de Ativos;B500;1;72331
+5205278;401750;46;Atendida;2026-05-22;Tanque B500 – Entrega de Ativos;B500;2;72332
+5205291;401757;46;Executada;2026-05-12;Tanque P45 – Entrega de Ativos;P45;10;72332
+5205304;401757;1;Executada;2026-05-12;Central de GLP – Instalação;;1;72332
+5205317;401764;46;Executada;2026-05-10;Tanque B190 – Entrega de Ativos;B190;4;72332
+5205330;401771;46;Atendida;2026-05-22;Tanque B190 – Entrega de Ativos;B190;2;72332
+5205343;401771;45;Atendida;2026-05-22;Central de GLP – Instalação;;1;72332
+5205356;401421;12;Executada;2026-05-24;Serviço – Estanqueidade;;1;72332
+5205369;401778;46;Executada;2026-05-25;Tanque B1000 – Entrega de Ativos;B1000;1;72333
+5205382;401785;46;Atendida;2026-05-22;Tanque B4000 – Entrega de Ativos;B4000;1;72333
+5205395;401785;3;Executada;2026-05-22;Central de GLP – Instalação;;1;72333
+5205408;401792;46;Atendida;2026-05-21;Tanque B190 – Entrega de Ativos;B190;3;72333
+5205421;401449;12;Atendida;2026-05-07;Peças – Regulador e medidor;;1;72333
+5205434;401099;12;Atendida;2026-05-17;Peças – Regulador e medidor;;1;72333
+5205447;401799;46;Executada;2026-05-16;Tanque B500 – Entrega de Ativos;B500;2;72341
+5205460;401799;29;Atendida;2026-05-16;Central de GLP – Instalação;;1;72341
+5205473;401806;46;Atendida;2026-05-26;Tanque B190 – Entrega de Ativos;B190;1;72341
+5205486;401806;2;Atendida;2026-05-26;Central de GLP – Instalação;;1;72341
+5205499;401813;46;Atendida;2026-05-09;Tanque B190 – Entrega de Ativos;B190;2;72341
+5205512;401820;46;Atendida;2026-05-13;Tanque B190 – Entrega de Ativos;B190;1;72341
+5205525;401827;46;Atendida;2026-05-14;Tanque P45 – Entrega de Ativos;P45;8;72341
+5205538;401827;1;Atendida;2026-05-14;Central de GLP – Instalação;;1;72341
+5205551;401834;46;Atendida;2026-05-28;Tanque B500 – Entrega de Ativos;B500;1;72341
+5205564;400483;12;Atendida;2026-05-13;Peças – Regulador e medidor;;1;72341
+5205577;401841;46;Atendida;2026-05-15;Tanque B500 – Entrega de Ativos;B500;2;72342
+5205590;401841;46;Atendida;2026-05-15;Tanque B190 – Entrega de Ativos;B190;2;72342
+5205603;401848;46;Atendida;2026-05-21;Tanque B500 – Entrega de Ativos;B500;2;72342
+5205616;401855;46;Executada;2026-05-18;Tanque P45 – Entrega de Ativos;P45;7;72342
+5205629;401176;12;Atendida;2026-05-26;Serviço – Rede de gás;;1;72342
+5205642;401862;46;Atendida;2026-05-17;Tanque P45 – Entrega de Ativos;P45;7;72343
+5205655;401869;46;Atendida;2026-05-24;Tanque B2000 – Entrega de Ativos;B2000;1;72343
+5205668;401869;3;Atendida;2026-05-24;Central de GLP – Instalação;;1;72343
+5205681;400840;12;Atendida;2026-05-02;Serviço – Rede de gás;;1;72343
+5205694;401876;46;Atendida;2026-06-23;Tanque B2000 – Entrega de Ativos;B2000;2;72311
+5205707;401876;29;Atendida;2026-06-23;Central de GLP – Instalação;;1;72311
+5205720;401876;46;Atendida;2026-06-23;Tanque B190 – Entrega de Ativos;B190;2;72311
+5205733;401883;46;Atendida;2026-06-28;Tanque B1000 – Entrega de Ativos;B1000;1;72312
+5205746;401890;46;Atendida;2026-07-02;Tanque B2000 – Entrega de Ativos;B2000;1;72312
+5205759;401890;29;Atendida;2026-07-02;Central de GLP – Instalação;;1;72312
+5205772;400245;12;Executada;2026-06-18;Serviço – Laudo e ART;;1;72312
+5205785;401897;46;Atendida;2026-06-18;Tanque B190 – Entrega de Ativos;B190;1;72313
+5205798;401897;2;Executada;2026-06-18;Central de GLP – Instalação;;1;72313
+5205811;401904;46;Atendida;2026-06-28;Tanque P45 – Entrega de Ativos;P45;6;72313
+5205824;401911;46;Atendida;2026-07-10;Tanque B500 – Entrega de Ativos;B500;1;72313
+5205837;401911;2;Atendida;2026-07-10;Central de GLP – Instalação;;1;72313
+5205850;401918;46;Atendida;2026-07-01;Tanque B190 – Entrega de Ativos;B190;3;72313
+5205863;401925;46;Atendida;2026-06-06;Tanque B1000 – Entrega de Ativos;B1000;1;72313
+5205876;401932;46;Executada;2026-06-12;Tanque P45 – Entrega de Ativos;P45;11;72313
+5205889;401939;46;Executada;2026-06-18;Tanque B190 – Entrega de Ativos;B190;1;72313
+5205902;401939;29;Atendida;2026-06-18;Central de GLP – Instalação;;1;72313
+5205915;401946;46;Atendida;2026-06-26;Tanque B1000 – Entrega de Ativos;B1000;2;72313
+5205928;401911;12;Executada;2026-06-23;Serviço – Laudo e ART;;1;72313
+5205941;401281;12;Atendida;2026-06-07;Serviço – Central e rede;;1;72313
+5205954;401953;46;Atendida;2026-06-06;Tanque B500 – Entrega de Ativos;B500;1;72321
+5205967;401953;45;Atendida;2026-06-06;Central de GLP – Instalação;;1;72321
+5205980;401953;46;Atendida;2026-06-06;Tanque B190 – Entrega de Ativos;B190;1;72321
+5205993;401960;46;Executada;2026-06-18;Tanque B500 – Entrega de Ativos;B500;1;72321
+5206006;401960;46;Atendida;2026-06-18;Tanque B190 – Entrega de Ativos;B190;2;72321
+5206019;401967;46;Atendida;2026-06-19;Tanque P45 – Entrega de Ativos;P45;7;72321
+5206032;401974;46;Atendida;2026-06-26;Tanque B190 – Entrega de Ativos;B190;2;72321
+5206045;401974;2;Atendida;2026-06-26;Central de GLP – Instalação;;1;72321
+5206058;401974;46;Atendida;2026-06-26;Tanque B500 – Entrega de Ativos;B500;2;72321
+5206071;400056;12;Atendida;2026-06-07;Serviço – Estanqueidade;;1;72321
+5206084;401316;12;Atendida;2026-06-06;Serviço – Rede de gás;;1;72321
+5206097;401981;46;Atendida;2026-06-27;Tanque P45 – Entrega de Ativos;P45;8;72322
+5206110;401988;46;Executada;2026-06-17;Tanque P45 – Entrega de Ativos;P45;10;72322
+5206123;401988;1;Atendida;2026-06-17;Central de GLP – Instalação;;1;72322
+5206136;401995;46;Atendida;2026-06-14;Tanque B190 – Entrega de Ativos;B190;3;72322
+5206149;401995;29;Atendida;2026-06-14;Central de GLP – Instalação;;1;72322
+5206162;402002;46;Atendida;2026-06-28;Tanque B190 – Entrega de Ativos;B190;2;72322
+5206175;402009;46;Atendida;2026-06-22;Tanque B190 – Entrega de Ativos;B190;1;72322
+5206188;402009;2;Atendida;2026-06-22;Central de GLP – Instalação;;1;72322
+5206201;402016;46;Atendida;2026-06-17;Tanque B1000 – Entrega de Ativos;B1000;1;72322
+5206214;402023;46;Atendida;2026-06-07;Tanque B500 – Entrega de Ativos;B500;1;72322
+5206227;402002;12;Atendida;2026-06-26;Peças – Regulador e medidor;;1;72322
+5206240;400070;12;Atendida;2026-06-02;Peças – Regulador e medidor;;1;72322
+5206253;402030;46;Atendida;2026-06-22;Tanque B190 – Entrega de Ativos;B190;1;72331
+5206266;402037;46;Atendida;2026-06-19;Tanque B500 – Entrega de Ativos;B500;1;72331
+5206279;402044;46;Atendida;2026-06-24;Tanque B4000 – Entrega de Ativos;B4000;1;72331
+5206292;402051;46;Executada;2026-06-27;Tanque B190 – Entrega de Ativos;B190;2;72331
+5206305;402058;46;Atendida;2026-06-22;Tanque B190 – Entrega de Ativos;B190;2;72331
+5206318;402030;12;Atendida;2026-06-25;Serviço – Estanqueidade;;1;72331
+5206331;400105;12;Atendida;2026-06-23;Serviço – Central e rede;;1;72331
+5206344;402065;46;Atendida;2026-07-02;Tanque B1000 – Entrega de Ativos;B1000;2;72332
+5206357;402065;29;Atendida;2026-07-02;Central de GLP – Instalação;;1;72332
+5206370;402072;46;Atendida;2026-06-24;Tanque B500 – Entrega de Ativos;B500;1;72332
+5206383;402079;46;Atendida;2026-06-20;Tanque B190 – Entrega de Ativos;B190;4;72332
+5206396;401421;12;Atendida;2026-06-23;Serviço – Rede de gás;;1;72332
+5206409;400133;12;Atendida;2026-06-23;Serviço – Estanqueidade;;1;72332
+5206422;402086;46;Atendida;2026-06-22;Tanque P45 – Entrega de Ativos;P45;10;72333
+5206435;402093;46;Atendida;2026-06-22;Tanque B190 – Entrega de Ativos;B190;3;72333
+5206448;402093;1;Atendida;2026-06-22;Central de GLP – Instalação;;1;72333
+5206461;402100;46;Atendida;2026-06-25;Tanque B1000 – Entrega de Ativos;B1000;2;72333
+5206474;402100;46;Atendida;2026-06-25;Tanque B190 – Entrega de Ativos;B190;1;72333
+5206487;402107;46;Executada;2026-06-23;Tanque B190 – Entrega de Ativos;B190;1;72333
+5206500;402107;2;Atendida;2026-06-23;Central de GLP – Instalação;;1;72333
+5206513;401449;12;Atendida;2026-06-07;Serviço – Estanqueidade;;1;72333
+5206526;402107;12;Atendida;2026-06-17;Serviço – Laudo e ART;;1;72333
+5206539;402114;46;Atendida;2026-06-23;Tanque B500 – Entrega de Ativos;B500;1;72341
+5206552;402121;46;Executada;2026-06-19;Tanque B4000 – Entrega de Ativos;B4000;1;72341
+5206565;402114;12;Atendida;2026-06-08;Serviço – Central e rede;;1;72341
+5206578;401127;12;Atendida;2026-06-15;Serviço – Rede de gás;;1;72341
+5206591;402128;46;Executada;2026-06-22;Tanque B1000 – Entrega de Ativos;B1000;2;72342
+5206604;402128;46;Executada;2026-06-22;Tanque B190 – Entrega de Ativos;B190;1;72342
+5206617;402135;46;Atendida;2026-06-20;Tanque P45 – Entrega de Ativos;P45;6;72342
+5206630;402142;46;Atendida;2026-06-22;Tanque B190 – Entrega de Ativos;B190;2;72342
+5206643;400518;12;Atendida;2026-06-20;Peças – Regulador e medidor;;1;72342
+5206656;402149;46;Atendida;2026-06-28;Tanque B190 – Entrega de Ativos;B190;2;72343
+5206669;402156;46;Atendida;2026-07-09;Tanque B500 – Entrega de Ativos;B500;1;72343
+5206682;402156;46;Atendida;2026-07-09;Tanque B190 – Entrega de Ativos;B190;1;72343
+5206695;402163;46;Atendida;2026-06-19;Tanque P45 – Entrega de Ativos;P45;12;72343
+5206708;402170;46;Atendida;2026-06-22;Tanque B500 – Entrega de Ativos;B500;1;72343
+5206721;402177;46;Atendida;2026-06-14;Tanque B190 – Entrega de Ativos;B190;1;72343
+5206734;402184;46;Atendida;2026-08-05;Tanque B4000 – Entrega de Ativos;B4000;1;72311
+5206747;402191;46;Executada;2026-07-27;Tanque B190 – Entrega de Ativos;B190;4;72311
+5206760;402198;46;Atendida;2026-07-22;Tanque B190 – Entrega de Ativos;B190;1;72311
+5206773;402198;12;Atendida;2026-07-08;Serviço – Rede de gás;;1;72311
+5206786;402205;46;Atendida;2026-07-20;Tanque B500 – Entrega de Ativos;B500;2;72312
+5206799;402205;46;Executada;2026-07-20;Tanque B190 – Entrega de Ativos;B190;2;72312
+5206812;402212;46;Atendida;2026-07-21;Tanque B2000 – Entrega de Ativos;B2000;1;72312
+5206825;401603;12;Atendida;2026-07-10;Serviço – Laudo e ART;;1;72312
+5206838;402219;46;Atendida;2026-08-03;Tanque B500 – Entrega de Ativos;B500;2;72313
+5206851;402219;2;Atendida;2026-08-03;Central de GLP – Instalação;;1;72313
+5206864;402226;46;Atendida;2026-07-19;Tanque B500 – Entrega de Ativos;B500;1;72313
+5206877;402233;46;Atendida;2026-07-07;Tanque B1000 – Entrega de Ativos;B1000;2;72313
+5206890;401939;12;Atendida;2026-07-22;Serviço – Estanqueidade;;1;72313
+5206903;400294;12;Atendida;2026-07-11;Serviço – Estanqueidade;;1;72313
+5206916;402240;46;Atendida;2026-07-20;Tanque B2000 – Entrega de Ativos;B2000;1;72321
+5206929;402247;46;Atendida;2026-07-17;Tanque B190 – Entrega de Ativos;B190;1;72321
+5206942;402247;3;Atendida;2026-07-17;Central de GLP – Instalação;;1;72321
+5206955;402254;46;Atendida;2026-07-19;Tanque B2000 – Entrega de Ativos;B2000;1;72321
+5206968;402254;45;Atendida;2026-07-19;Central de GLP – Instalação;;1;72321
+5206981;401337;12;Atendida;2026-07-26;Peças – Regulador e medidor;;1;72321
+5206994;402261;46;Atendida;2026-07-09;Tanque B4000 – Entrega de Ativos;B4000;1;72322
+5207007;402261;29;Atendida;2026-07-09;Central de GLP – Instalação;;1;72322
+5207020;402268;46;Atendida;2026-07-24;Tanque B190 – Entrega de Ativos;B190;4;72331
+5207033;402275;46;Atendida;2026-07-18;Tanque B2000 – Entrega de Ativos;B2000;1;72331
+5207046;402275;45;Atendida;2026-07-18;Central de GLP – Instalação;;1;72331
+5207059;402282;46;Atendida;2026-07-18;Tanque P45 – Entrega de Ativos;P45;8;72331
+5207072;402289;46;Atendida;2026-07-07;Tanque B190 – Entrega de Ativos;B190;3;72331
+5207085;401386;12;Executada;2026-07-21;Serviço – Rede de gás;;1;72331
+5207098;401008;12;Executada;2026-07-03;Serviço – Central e rede;;1;72331
+5207111;402296;46;Executada;2026-07-14;Tanque B190 – Entrega de Ativos;B190;1;72332
+5207124;402303;46;Atendida;2026-07-21;Tanque P45 – Entrega de Ativos;P45;6;72332
+5207137;402310;46;Atendida;2026-07-15;Tanque P45 – Entrega de Ativos;P45;7;72332
+5207150;402310;29;Atendida;2026-07-15;Central de GLP – Instalação;;1;72332
+5207163;402317;46;Atendida;2026-07-11;Tanque B2000 – Entrega de Ativos;B2000;1;72332
+5207176;402317;3;Atendida;2026-07-11;Central de GLP – Instalação;;1;72332
+5207189;402324;46;Atendida;2026-07-25;Tanque B190 – Entrega de Ativos;B190;4;72332
+5207202;400749;12;Atendida;2026-07-05;Peças – Regulador e medidor;;1;72332
+5207215;402331;46;Atendida;2026-07-11;Tanque P45 – Entrega de Ativos;P45;12;72333
+5207228;402338;46;Atendida;2026-07-08;Tanque B500 – Entrega de Ativos;B500;1;72333
+5207241;402338;29;Atendida;2026-07-08;Central de GLP – Instalação;;1;72333
+5207254;402345;46;Executada;2026-07-13;Tanque B500 – Entrega de Ativos;B500;1;72333
+5207267;402352;46;Atendida;2026-07-13;Tanque P45 – Entrega de Ativos;P45;11;72333
+5207280;402352;29;Atendida;2026-07-13;Central de GLP – Instalação;;1;72333
+5207293;402359;46;Atendida;2026-08-06;Tanque B2000 – Entrega de Ativos;B2000;1;72333
+5207306;401092;12;Atendida;2026-07-04;Peças – Regulador e medidor;;1;72333
+5207319;402366;46;Atendida;2026-07-18;Tanque B190 – Entrega de Ativos;B190;3;72341
+5207332;402373;46;Atendida;2026-08-05;Tanque B2000 – Entrega de Ativos;B2000;1;72341
+5207345;402373;29;Atendida;2026-08-05;Central de GLP – Instalação;;1;72341
+5207358;402380;46;Atendida;2026-07-13;Tanque B190 – Entrega de Ativos;B190;2;72341
+5207371;402387;46;Atendida;2026-07-16;Tanque B500 – Entrega de Ativos;B500;1;72341
+5207384;402394;46;Atendida;2026-07-21;Tanque P45 – Entrega de Ativos;P45;5;72341
+5207397;401813;12;Atendida;2026-07-04;Serviço – Estanqueidade;;1;72341
+5207410;400798;12;Atendida;2026-07-27;Serviço – Central e rede;;1;72341
+5207423;402401;46;Atendida;2026-07-19;Tanque B500 – Entrega de Ativos;B500;2;72342
+5207436;402408;46;Atendida;2026-07-10;Tanque B1000 – Entrega de Ativos;B1000;1;72342
+5207449;402415;46;Atendida;2026-07-25;Tanque B190 – Entrega de Ativos;B190;2;72342
+5207462;402422;46;Atendida;2026-07-05;Tanque B190 – Entrega de Ativos;B190;3;72342
+5207475;400210;12;Executada;2026-07-26;Serviço – Estanqueidade;;1;72342
+5207488;402401;12;Atendida;2026-07-06;Serviço – Central e rede;;1;72342
+5207501;402429;46;Executada;2026-07-07;Tanque B2000 – Entrega de Ativos;B2000;1;72343
+5207514;402436;46;Executada;2026-07-18;Tanque P45 – Entrega de Ativos;P45;11;72343
+5207527;401533;12;Atendida;2026-07-03;Serviço – Rede de gás;;1;72343
+5207540;402443;46;Atendida;2026-08-26;Tanque P45 – Entrega de Ativos;P45;4;72311
+5207553;402450;46;Atendida;2026-08-15;Tanque B500 – Entrega de Ativos;B500;1;72311
+5207566;402457;46;Atendida;2026-08-27;Tanque B190 – Entrega de Ativos;B190;2;72311
+5207579;402464;46;Executada;2026-08-19;Tanque B190 – Entrega de Ativos;B190;3;72311
+5207592;402471;46;Atendida;2026-08-27;Tanque B1000 – Entrega de Ativos;B1000;2;72311
+5207605;402478;46;Executada;2026-08-28;Tanque B190 – Entrega de Ativos;B190;1;72311
+5207618;402485;46;Atendida;2026-08-16;Tanque B1000 – Entrega de Ativos;B1000;1;72311
+5207631;402492;46;Atendida;2026-08-13;Tanque B500 – Entrega de Ativos;B500;2;72312
+5207644;402492;29;Executada;2026-08-13;Central de GLP – Instalação;;1;72312
+5207657;402499;46;Executada;2026-08-10;Tanque B1000 – Entrega de Ativos;B1000;2;72312
+5207670;400266;12;Atendida;2026-08-25;Peças – Regulador e medidor;;1;72312
+5207683;401274;12;Atendida;2026-08-10;Serviço – Central e rede;;1;72312
+5207696;402506;46;Atendida;2026-08-26;Tanque B2000 – Entrega de Ativos;B2000;1;72313
+5207709;402513;46;Atendida;2026-08-27;Tanque B500 – Entrega de Ativos;B500;2;72313
+5207722;402513;29;Atendida;2026-08-27;Central de GLP – Instalação;;1;72313
+5207735;402520;46;Atendida;2026-08-28;Tanque P45 – Entrega de Ativos;P45;4;72313
+5207748;402527;46;Atendida;2026-08-23;Tanque P45 – Entrega de Ativos;P45;5;72313
+5207761;402534;46;Atendida;2026-08-25;Tanque P45 – Entrega de Ativos;P45;8;72313
+5207774;400910;12;Atendida;2026-08-24;Serviço – Central e rede;;1;72313
+5207787;400301;12;Executada;2026-08-04;Serviço – Laudo e ART;;1;72313
+5207800;402541;46;Executada;2026-08-06;Tanque B500 – Entrega de Ativos;B500;1;72321
+5207813;402548;46;Atendida;2026-08-16;Tanque B1000 – Entrega de Ativos;B1000;2;72321
+5207826;402548;3;Atendida;2026-08-16;Central de GLP – Instalação;;1;72321
+5207839;402555;46;Atendida;2026-08-17;Tanque P45 – Entrega de Ativos;P45;10;72321
+5207852;402562;46;Atendida;2026-08-26;Tanque B500 – Entrega de Ativos;B500;1;72322
+5207865;402569;46;Atendida;2026-08-15;Tanque B1000 – Entrega de Ativos;B1000;1;72322
+5207878;402576;46;Executada;2026-08-25;Tanque P45 – Entrega de Ativos;P45;10;72322
+5207891;402576;1;Atendida;2026-08-25;Central de GLP – Instalação;;1;72322
+5207904;402583;46;Atendida;2026-08-06;Tanque B500 – Entrega de Ativos;B500;1;72322
+5207917;402590;46;Atendida;2026-08-08;Tanque B190 – Entrega de Ativos;B190;3;72322
+5207930;402590;46;Atendida;2026-08-08;Tanque B500 – Entrega de Ativos;B500;2;72322
+5207943;402562;12;Atendida;2026-08-01;Serviço – Laudo e ART;;1;72322
+5207956;402597;46;Atendida;2026-08-12;Tanque B1000 – Entrega de Ativos;B1000;1;72331
+5207969;402604;46;Executada;2026-08-12;Tanque P45 – Entrega de Ativos;P45;11;72331
+5207982;402604;1;Atendida;2026-08-12;Central de GLP – Instalação;;1;72331
+5207995;402611;46;Atendida;2026-08-26;Tanque B500 – Entrega de Ativos;B500;1;72331
+5208008;402618;46;Atendida;2026-08-09;Tanque B2000 – Entrega de Ativos;B2000;1;72331
+5208021;402044;12;Atendida;2026-08-13;Serviço – Estanqueidade;;1;72331
+5208034;402044;12;Atendida;2026-08-05;Peças – Regulador e medidor;;1;72331
+5208047;402625;46;Executada;2026-08-21;Tanque B190 – Entrega de Ativos;B190;3;72332
+5208060;402632;46;Atendida;2026-08-26;Tanque B1000 – Entrega de Ativos;B1000;2;72332
+5208073;402639;46;Executada;2026-08-15;Tanque B190 – Entrega de Ativos;B190;4;72332
+5208086;401414;12;Atendida;2026-08-28;Serviço – Rede de gás;;1;72332
+5208099;402310;12;Executada;2026-08-26;Serviço – Central e rede;;1;72332
+5208112;402646;46;Atendida;2026-08-19;Tanque P45 – Entrega de Ativos;P45;8;72333
+5208125;402653;46;Atendida;2026-08-24;Tanque B190 – Entrega de Ativos;B190;1;72333
+5208138;402653;45;Atendida;2026-08-24;Central de GLP – Instalação;;1;72333
+5208151;402660;46;Atendida;2026-08-17;Tanque P45 – Entrega de Ativos;P45;4;72333
+5208164;402660;2;Atendida;2026-08-17;Central de GLP – Instalação;;1;72333
+5208177;402667;46;Atendida;2026-09-03;Tanque B500 – Entrega de Ativos;B500;2;72333
+5208190;402674;46;Executada;2026-08-21;Tanque P45 – Entrega de Ativos;P45;7;72333
+5208203;402674;1;Atendida;2026-08-21;Central de GLP – Instalação;;1;72333
+5208216;402681;46;Executada;2026-08-21;Tanque B190 – Entrega de Ativos;B190;2;72333
+5208229;402688;46;Atendida;2026-08-28;Tanque P45 – Entrega de Ativos;P45;11;72333
+5208242;402688;2;Executada;2026-08-28;Central de GLP – Instalação;;1;72333
+5208255;402695;46;Atendida;2026-08-22;Tanque P45 – Entrega de Ativos;P45;10;72333
+5208268;402653;12;Atendida;2026-08-11;Serviço – Central e rede;;1;72333
+5208281;401792;12;Atendida;2026-08-14;Serviço – Estanqueidade;;1;72333
+5208294;402702;46;Atendida;2026-09-09;Tanque B2000 – Entrega de Ativos;B2000;1;72341
+5208307;402709;46;Atendida;2026-08-16;Tanque B500 – Entrega de Ativos;B500;2;72341
+5208320;402716;46;Atendida;2026-08-18;Tanque B190 – Entrega de Ativos;B190;1;72342
+5208333;402723;46;Atendida;2026-08-17;Tanque B190 – Entrega de Ativos;B190;4;72342
+5208346;402730;46;Atendida;2026-08-10;Tanque B190 – Entrega de Ativos;B190;4;72342
+5208359;402737;46;Executada;2026-08-26;Tanque B190 – Entrega de Ativos;B190;3;72342
+5208372;402737;2;Atendida;2026-08-26;Central de GLP – Instalação;;1;72342
+5208385;402744;46;Atendida;2026-08-26;Tanque B190 – Entrega de Ativos;B190;2;72342
+5208398;400812;12;Atendida;2026-08-03;Serviço – Rede de gás;;1;72342
+5208411;402751;46;Atendida;2026-08-25;Tanque B190 – Entrega de Ativos;B190;1;72343
+5208424;402758;46;Atendida;2026-08-14;Tanque B500 – Entrega de Ativos;B500;2;72343
+5208437;402765;46;Atendida;2026-08-22;Tanque P45 – Entrega de Ativos;P45;6;72343
+5208450;402772;46;Atendida;2026-08-12;Tanque B500 – Entrega de Ativos;B500;2;72343
+5208463;402772;46;Atendida;2026-08-12;Tanque B190 – Entrega de Ativos;B190;2;72343
+5208476;402751;12;Atendida;2026-08-09;Serviço – Laudo e ART;;1;72343
+5208489;401533;12;Atendida;2026-08-12;Serviço – Laudo e ART;;1;72343
+5208502;402779;46;Atendida;2026-09-25;Tanque B2000 – Entrega de Ativos;B2000;1;72311
+5208515;402786;46;Executada;2026-09-20;Tanque B500 – Entrega de Ativos;B500;2;72311
+5208528;402793;46;Atendida;2026-09-18;Tanque B4000 – Entrega de Ativos;B4000;1;72312
+5208541;402800;46;Atendida;2026-09-22;Tanque B190 – Entrega de Ativos;B190;2;72313
+5208554;402807;46;Atendida;2026-09-19;Tanque B1000 – Entrega de Ativos;B1000;1;72313
+5208567;402807;29;Atendida;2026-09-19;Central de GLP – Instalação;;1;72313
+5208580;402814;46;Executada;2026-09-12;Tanque B500 – Entrega de Ativos;B500;1;72313
+5208593;402821;46;Atendida;2026-09-18;Tanque B500 – Entrega de Ativos;B500;2;72313
+5208606;402828;46;Atendida;2026-09-28;Tanque B190 – Entrega de Ativos;B190;1;72313
+5208619;402828;45;Executada;2026-09-28;Central de GLP – Instalação;;1;72313
+5208632;402835;46;Atendida;2026-09-04;Tanque B500 – Entrega de Ativos;B500;1;72313
+5208645;402219;12;Atendida;2026-09-05;Serviço – Estanqueidade;;1;72313
+5208658;401281;12;Atendida;2026-09-20;Serviço – Laudo e ART;;1;72313
+5208671;402842;46;Atendida;2026-09-22;Tanque P45 – Entrega de Ativos;P45;7;72321
+5208684;402842;2;Atendida;2026-09-22;Central de GLP – Instalação;;1;72321
+5208697;402849;46;Executada;2026-09-28;Tanque B2000 – Entrega de Ativos;B2000;1;72321
+5208710;402856;46;Atendida;2026-09-07;Tanque B190 – Entrega de Ativos;B190;2;72321
+5208723;402863;46;Atendida;2026-09-24;Tanque B190 – Entrega de Ativos;B190;4;72321
+5208736;400049;12;Atendida;2026-09-12;Serviço – Estanqueidade;;1;72321
+5208749;402870;46;Atendida;2026-09-07;Tanque B190 – Entrega de Ativos;B190;2;72322
+5208762;402877;46;Atendida;2026-09-19;Tanque B500 – Entrega de Ativos;B500;2;72322
+5208775;402884;46;Executada;2026-09-17;Tanque P45 – Entrega de Ativos;P45;7;72322
+5208788;402891;46;Executada;2026-09-22;Tanque B190 – Entrega de Ativos;B190;4;72322
+5208801;402891;45;Atendida;2026-09-22;Central de GLP – Instalação;;1;72322
+5208814;402898;46;Atendida;2026-09-20;Tanque B500 – Entrega de Ativos;B500;2;72322
+5208827;402905;46;Atendida;2026-09-16;Tanque B1000 – Entrega de Ativos;B1000;2;72331
+5208840;402912;46;Atendida;2026-09-21;Tanque B500 – Entrega de Ativos;B500;1;72331
+5208853;402919;46;Executada;2026-10-07;Tanque B190 – Entrega de Ativos;B190;2;72331
+5208866;402926;46;Executada;2026-09-27;Tanque B190 – Entrega de Ativos;B190;3;72331
+5208879;402611;12;Atendida;2026-09-17;Serviço – Estanqueidade;;1;72331
+5208892;401015;12;Atendida;2026-09-17;Serviço – Rede de gás;;1;72331
+5208905;402933;46;Executada;2026-09-20;Tanque B500 – Entrega de Ativos;B500;1;72332
+5208918;402933;45;Atendida;2026-09-20;Central de GLP – Instalação;;1;72332
+5208931;402940;46;Atendida;2026-09-20;Tanque B190 – Entrega de Ativos;B190;1;72332
+5208944;402947;46;Atendida;2026-09-21;Tanque B500 – Entrega de Ativos;B500;1;72332
+5208957;402954;46;Atendida;2026-09-19;Tanque B190 – Entrega de Ativos;B190;2;72332
+5208970;402961;46;Atendida;2026-10-07;Tanque B1000 – Entrega de Ativos;B1000;1;72332
+5208983;402961;1;Atendida;2026-10-07;Central de GLP – Instalação;;1;72332
+5208996;402968;46;Atendida;2026-09-13;Tanque B190 – Entrega de Ativos;B190;4;72332
+5209009;402975;46;Executada;2026-09-15;Tanque B500 – Entrega de Ativos;B500;1;72332
+5209022;400119;12;Executada;2026-09-06;Serviço – Central e rede;;1;72332
+5209035;402982;46;Atendida;2026-09-18;Tanque B190 – Entrega de Ativos;B190;3;72333
+5209048;402989;46;Atendida;2026-09-08;Tanque B190 – Entrega de Ativos;B190;3;72333
+5209061;402996;46;Atendida;2026-09-22;Tanque B500 – Entrega de Ativos;B500;1;72333
+5209074;403003;46;Atendida;2026-09-17;Tanque B500 – Entrega de Ativos;B500;1;72333
+5209087;403003;29;Atendida;2026-09-17;Central de GLP – Instalação;;1;72333
+5209100;403010;46;Atendida;2026-09-20;Tanque P45 – Entrega de Ativos;P45;4;72333
+5209113;403017;46;Atendida;2026-09-26;Tanque B500 – Entrega de Ativos;B500;1;72333
+5209126;403017;45;Atendida;2026-09-26;Central de GLP – Instalação;;1;72333
+5209139;403017;46;Executada;2026-09-26;Tanque B190 – Entrega de Ativos;B190;2;72333
+5209152;401442;12;Atendida;2026-09-27;Serviço – Laudo e ART;;1;72333
+5209165;403024;46;Atendida;2026-09-25;Tanque B2000 – Entrega de Ativos;B2000;2;72341
+5209178;402380;12;Atendida;2026-09-20;Serviço – Rede de gás;;1;72341
+5209191;401484;12;Executada;2026-09-12;Serviço – Central e rede;;1;72341
+5209204;403031;46;Executada;2026-09-12;Tanque B1000 – Entrega de Ativos;B1000;1;72342
+5209217;403031;46;Atendida;2026-09-12;Tanque B190 – Entrega de Ativos;B190;2;72342
+5209230;403038;46;Atendida;2026-09-25;Tanque B190 – Entrega de Ativos;B190;1;72342
+5209243;403045;46;Atendida;2026-09-20;Tanque B500 – Entrega de Ativos;B500;2;72342
+5209256;402415;12;Atendida;2026-09-28;Serviço – Central e rede;;1;72342
+5209269;403052;46;Atendida;2026-09-11;Tanque B2000 – Entrega de Ativos;B2000;1;72343
+5209282;403059;46;Atendida;2026-10-03;Tanque B190 – Entrega de Ativos;B190;1;72343
+5209295;403066;46;Atendida;2026-09-13;Tanque P45 – Entrega de Ativos;P45;7;72343
+5209308;403052;12;Atendida;2026-09-19;Serviço – Laudo e ART;;1;72343
+5209321;403073;46;Atendida;2026-11-05;Tanque B2000 – Entrega de Ativos;B2000;1;72311
+5209334;403073;29;Atendida;2026-11-05;Central de GLP – Instalação;;1;72311
+5209347;403080;46;Atendida;2026-11-01;Tanque B500 – Entrega de Ativos;B500;1;72311
+5209360;403087;46;Executada;2026-10-24;Tanque B1000 – Entrega de Ativos;B1000;1;72311
+5209373;403094;46;Executada;2026-10-20;Tanque P45 – Entrega de Ativos;P45;11;72311
+5209386;400847;12;Executada;2026-10-20;Peças – Regulador e medidor;;1;72311
+5209399;403101;46;Executada;2026-10-23;Tanque B1000 – Entrega de Ativos;B1000;1;72312
+5209412;403101;45;Atendida;2026-10-23;Central de GLP – Instalação;;1;72312
+5209425;403108;46;Executada;2026-10-23;Tanque B2000 – Entrega de Ativos;B2000;1;72312
+5209438;403115;46;Executada;2026-10-20;Tanque B190 – Entrega de Ativos;B190;1;72312
+5209451;403115;45;Executada;2026-10-20;Central de GLP – Instalação;;1;72312
+5209464;403122;46;Atendida;2026-10-26;Tanque P45 – Entrega de Ativos;P45;7;72312
+5209477;403129;46;Atendida;2026-10-19;Tanque B500 – Entrega de Ativos;B500;1;72312
+5209490;403129;3;Atendida;2026-10-19;Central de GLP – Instalação;;1;72312
+5209503;403136;46;Atendida;2026-11-10;Tanque B190 – Entrega de Ativos;B190;4;72313
+5209516;403143;46;Atendida;2026-10-28;Tanque B500 – Entrega de Ativos;B500;1;72313
+5209529;403150;46;Executada;2026-10-26;Tanque P45 – Entrega de Ativos;P45;6;72313
+5209542;403157;46;Atendida;2026-10-22;Tanque B190 – Entrega de Ativos;B190;4;72313
+5209555;403157;46;Atendida;2026-10-22;Tanque B500 – Entrega de Ativos;B500;1;72313
+5209568;403164;46;Executada;2026-10-16;Tanque P45 – Entrega de Ativos;P45;6;72313
+5209581;402513;12;Atendida;2026-10-12;Serviço – Rede de gás;;1;72313
+5209594;403164;12;Executada;2026-10-09;Peças – Regulador e medidor;;1;72313
+5209607;403171;46;Atendida;2026-10-24;Tanque P45 – Entrega de Ativos;P45;6;72321
+5209620;403178;46;Executada;2026-10-10;Tanque B1000 – Entrega de Ativos;B1000;2;72321
+5209633;403185;46;Atendida;2026-11-10;Tanque B190 – Entrega de Ativos;B190;1;72321
+5209646;403185;29;Atendida;2026-11-10;Central de GLP – Instalação;;1;72321
+5209659;403192;46;Atendida;2026-10-21;Tanque B190 – Entrega de Ativos;B190;2;72321
+5209672;401974;12;Atendida;2026-10-01;Serviço – Estanqueidade;;1;72321
+5209685;403199;46;Atendida;2026-11-09;Tanque B190 – Entrega de Ativos;B190;3;72322
+5209698;403206;46;Atendida;2026-10-24;Tanque B1000 – Entrega de Ativos;B1000;2;72322
+5209711;403213;46;Executada;2026-10-11;Tanque B190 – Entrega de Ativos;B190;2;72322
+5209724;403220;46;Executada;2026-10-15;Tanque B190 – Entrega de Ativos;B190;1;72322
+5209737;403220;2;Atendida;2026-10-15;Central de GLP – Instalação;;1;72322
+5209750;403220;46;Atendida;2026-10-15;Tanque B500 – Entrega de Ativos;B500;2;72322
+5209763;402562;12;Atendida;2026-10-15;Serviço – Rede de gás;;1;72322
+5209776;403227;46;Atendida;2026-10-17;Tanque B500 – Entrega de Ativos;B500;2;72331
+5209789;403234;46;Atendida;2026-10-11;Tanque B190 – Entrega de Ativos;B190;3;72331
+5209802;403234;1;Atendida;2026-10-11;Central de GLP – Instalação;;1;72331
+5209815;403241;46;Executada;2026-10-15;Tanque B190 – Entrega de Ativos;B190;3;72331
+5209828;403248;46;Atendida;2026-11-07;Tanque P45 – Entrega de Ativos;P45;8;72331
+5209841;403255;46;Atendida;2026-11-01;Tanque B190 – Entrega de Ativos;B190;4;72331
+5209854;402926;12;Atendida;2026-10-24;Serviço – Laudo e ART;;1;72331
+5209867;403234;12;Atendida;2026-10-26;Serviço – Rede de gás;;1;72331
+5209880;403262;46;Atendida;2026-10-21;Tanque B190 – Entrega de Ativos;B190;4;72332
+5209893;403269;46;Executada;2026-10-20;Tanque B190 – Entrega de Ativos;B190;1;72332
+5209906;403269;29;Atendida;2026-10-20;Central de GLP – Instalação;;1;72332
+5209919;403276;46;Atendida;2026-11-01;Tanque B500 – Entrega de Ativos;B500;1;72332
+5209932;403283;46;Executada;2026-10-18;Tanque B190 – Entrega de Ativos;B190;4;72332
+5209945;403290;46;Atendida;2026-10-15;Tanque P45 – Entrega de Ativos;P45;7;72332
+5209958;403297;46;Atendida;2026-10-17;Tanque B190 – Entrega de Ativos;B190;1;72332
+5209971;403304;46;Atendida;2026-11-07;Tanque P45 – Entrega de Ativos;P45;7;72332
+5209984;403311;46;Atendida;2026-10-21;Tanque B190 – Entrega de Ativos;B190;2;72332
+5209997;403311;46;Atendida;2026-10-21;Tanque B500 – Entrega de Ativos;B500;2;72332
+5210010;403318;46;Atendida;2026-10-25;Tanque B190 – Entrega de Ativos;B190;4;72333
+5210023;403325;46;Atendida;2026-10-15;Tanque P45 – Entrega de Ativos;P45;11;72333
+5210036;403332;46;Atendida;2026-10-28;Tanque B500 – Entrega de Ativos;B500;1;72333
+5210049;403339;46;Atendida;2026-10-17;Tanque P45 – Entrega de Ativos;P45;5;72333
+5210062;403346;46;Atendida;2026-10-09;Tanque B190 – Entrega de Ativos;B190;1;72333
+5210075;401449;12;Atendida;2026-10-10;Serviço – Estanqueidade;;1;72333
+5210088;403353;46;Atendida;2026-10-12;Tanque B500 – Entrega de Ativos;B500;1;72341
+5210101;403360;46;Atendida;2026-10-14;Tanque B1000 – Entrega de Ativos;B1000;2;72341
+5210114;403367;46;Executada;2026-11-02;Tanque B190 – Entrega de Ativos;B190;3;72341
+5210127;401127;12;Atendida;2026-10-25;Peças – Regulador e medidor;;1;72341
+5210140;403374;46;Atendida;2026-10-28;Tanque B2000 – Entrega de Ativos;B2000;1;72342
+5210153;403381;46;Atendida;2026-10-18;Tanque B500 – Entrega de Ativos;B500;1;72342
+5210166;402723;12;Atendida;2026-10-09;Serviço – Laudo e ART;;1;72342
+5210179;402730;12;Atendida;2026-10-13;Serviço – Central e rede;;1;72342
+5210192;403388;46;Executada;2026-11-07;Tanque B190 – Entrega de Ativos;B190;3;72311
+5210205;403388;3;Atendida;2026-11-07;Central de GLP – Instalação;;1;72311
+5210218;403395;46;Executada;2026-11-23;Tanque B190 – Entrega de Ativos;B190;4;72311
+5210231;403402;46;Atendida;2026-11-09;Tanque B2000 – Entrega de Ativos;B2000;1;72311
+5210244;400854;12;Atendida;2026-11-03;Serviço – Rede de gás;;1;72311
+5210257;400588;12;Executada;2026-11-03;Serviço – Rede de gás;;1;72311
+5210270;403409;46;Aberta;;Tanque B190 – Entrega de Ativos;B190;3;72312
+5210283;403416;46;Atendida;2026-11-21;Tanque B1000 – Entrega de Ativos;B1000;2;72312
+5210296;403416;46;Executada;2026-11-21;Tanque B190 – Entrega de Ativos;B190;1;72312
+5210309;403423;46;Atendida;2026-11-18;Tanque P45 – Entrega de Ativos;P45;7;72312
+5210322;403430;46;Atendida;2026-11-21;Tanque B1000 – Entrega de Ativos;B1000;1;72312
+5210335;401603;12;Atendida;2026-11-19;Serviço – Estanqueidade;;1;72312
+5210348;403437;46;Atendida;2026-11-28;Tanque B190 – Entrega de Ativos;B190;1;72313
+5210361;403437;1;Atendida;2026-11-28;Central de GLP – Instalação;;1;72313
+5210374;403444;46;Atendida;2026-11-18;Tanque B2000 – Entrega de Ativos;B2000;1;72313
+5210387;403444;3;Atendida;2026-11-18;Central de GLP – Instalação;;1;72313
+5210400;403451;46;Atendida;2026-11-19;Tanque B500 – Entrega de Ativos;B500;1;72313
+5210413;403451;2;Atendida;2026-11-19;Central de GLP – Instalação;;1;72313
+5210426;403458;46;Atendida;2026-11-20;Tanque B190 – Entrega de Ativos;B190;2;72313
+5210439;403465;46;Atendida;2026-11-22;Tanque P45 – Entrega de Ativos;P45;5;72313
+5210452;401904;12;Atendida;2026-11-23;Serviço – Rede de gás;;1;72313
+5210465;403472;46;Atendida;2026-11-25;Tanque B500 – Entrega de Ativos;B500;1;72321
+5210478;403479;46;Atendida;2026-11-13;Tanque B1000 – Entrega de Ativos;B1000;1;72321
+5210491;403486;46;Atendida;2026-11-17;Tanque B1000 – Entrega de Ativos;B1000;2;72321
+5210504;403486;1;Atendida;2026-11-17;Central de GLP – Instalação;;1;72321
+5210517;403493;46;Atendida;2026-11-26;Tanque P45 – Entrega de Ativos;P45;9;72321
+5210530;402555;12;Atendida;2026-11-07;Serviço – Estanqueidade;;1;72321
+5210543;403500;46;Atendida;2026-11-27;Tanque B190 – Entrega de Ativos;B190;1;72322
+5210556;403507;46;Atendida;2026-11-23;Tanque B190 – Entrega de Ativos;B190;4;72322
+5210569;403514;46;Atendida;2026-11-20;Tanque B500 – Entrega de Ativos;B500;1;72322
+5210582;403521;46;Atendida;2026-11-28;Tanque B190 – Entrega de Ativos;B190;3;72322
+5210595;403528;46;Executada;2026-11-19;Tanque B500 – Entrega de Ativos;B500;2;72322
+5210608;403528;29;Executada;2026-11-19;Central de GLP – Instalação;;1;72322
+5210621;403535;46;Executada;2026-11-21;Tanque P45 – Entrega de Ativos;P45;11;72322
+5210634;403535;29;Executada;2026-11-21;Central de GLP – Instalação;;1;72322
+5210647;403542;46;Atendida;2026-11-03;Tanque B2000 – Entrega de Ativos;B2000;1;72331
+5210660;403549;46;Atendida;2026-11-22;Tanque B190 – Entrega de Ativos;B190;3;72331
+5210673;403556;46;Atendida;2026-11-27;Tanque B500 – Entrega de Ativos;B500;1;72331
+5210686;403556;46;Executada;2026-11-27;Tanque B190 – Entrega de Ativos;B190;1;72331
+5210699;403563;46;Atendida;2026-11-25;Tanque B500 – Entrega de Ativos;B500;1;72331
+5210712;403570;46;Atendida;2026-11-16;Tanque P45 – Entrega de Ativos;P45;6;72331
+5210725;403577;46;Atendida;2026-11-14;Tanque B500 – Entrega de Ativos;B500;1;72331
+5210738;403577;45;Atendida;2026-11-14;Central de GLP – Instalação;;1;72331
+5210751;403584;46;Atendida;2026-11-28;Tanque P45 – Entrega de Ativos;P45;7;72331
+5210764;403591;46;Aberta;;Tanque P45 – Entrega de Ativos;P45;4;72332
+5210777;403598;46;Atendida;2026-11-24;Tanque B190 – Entrega de Ativos;B190;1;72332
+5210790;403598;45;Atendida;2026-11-24;Central de GLP – Instalação;;1;72332
+5210803;403605;46;Atendida;2026-11-22;Tanque P45 – Entrega de Ativos;P45;5;72332
+5210816;403612;46;Atendida;2026-11-21;Tanque B4000 – Entrega de Ativos;B4000;1;72332
+5210829;400147;12;Atendida;2026-11-16;Serviço – Rede de gás;;1;72332
+5210842;403619;46;Executada;2026-11-18;Tanque B190 – Entrega de Ativos;B190;4;72333
+5210855;403619;2;Atendida;2026-11-18;Central de GLP – Instalação;;1;72333
+5210868;403626;46;Aberta;;Tanque B500 – Entrega de Ativos;B500;2;72333
+5210881;403626;1;Aberta;;Central de GLP – Instalação;;1;72333
+5210894;400154;12;Atendida;2026-11-07;Peças – Regulador e medidor;;1;72333
+5210907;403633;46;Executada;2026-11-25;Tanque B500 – Entrega de Ativos;B500;2;72341
+5210920;403633;3;Executada;2026-11-25;Central de GLP – Instalação;;1;72341
+5210933;403633;46;Atendida;2026-11-25;Tanque B190 – Entrega de Ativos;B190;2;72341
+5210946;403640;46;Executada;2026-11-23;Tanque B500 – Entrega de Ativos;B500;2;72341
+5210959;403640;1;Atendida;2026-11-23;Central de GLP – Instalação;;1;72341
+5210972;403647;46;Atendida;2026-11-20;Tanque P45 – Entrega de Ativos;P45;10;72341
+5210985;403647;1;Executada;2026-11-20;Central de GLP – Instalação;;1;72341
+5210998;403654;46;Executada;2026-11-24;Tanque B1000 – Entrega de Ativos;B1000;1;72342
+5211011;403654;45;Atendida;2026-11-24;Central de GLP – Instalação;;1;72342
+5211024;403661;46;Atendida;2026-11-22;Tanque B1000 – Entrega de Ativos;B1000;1;72342
+5211037;403661;45;Atendida;2026-11-22;Central de GLP – Instalação;;1;72342
+5211050;402422;12;Atendida;2026-11-20;Serviço – Estanqueidade;;1;72342
+5211063;400210;12;Executada;2026-11-07;Serviço – Central e rede;;1;72342
+5211076;403150;12;Atendida;2025-12-10;Peças – Regulador e medidor;;1;73312
+5211089;401673;12;Atendida;2025-12-17;Peças – Regulador e medidor;;1;73322
+5211102;402282;12;Executada;2025-12-05;Peças – Regulador e medidor;;1;73331
+5211115;402555;12;Atendida;2026-01-18;Peças – Regulador e medidor;;1;73322
+5211128;402296;12;Executada;2026-01-22;Peças – Regulador e medidor;;1;73331
+5211141;402296;12;Atendida;2026-01-25;Peças – Regulador e medidor;;1;73332
+5211154;401855;12;Atendida;2026-01-03;Peças – Regulador e medidor;;1;73341
+5211167;401855;12;Executada;2026-01-11;Peças – Regulador e medidor;;1;73342
+5211180;401253;12;Atendida;2026-02-26;Peças – Regulador e medidor;;1;73311
+5211193;400938;12;Atendida;2026-02-05;Peças – Regulador e medidor;;1;73312
+5211206;400392;12;Executada;2026-02-20;Peças – Regulador e medidor;;1;73331
+5211219;402758;12;Atendida;2026-02-22;Peças – Regulador e medidor;;1;73341
+5211232;401470;12;Atendida;2026-02-06;Peças – Regulador e medidor;;1;73342
+5211245;402751;12;Executada;2026-03-13;Peças – Regulador e medidor;;1;73341
+5211258;400854;12;Atendida;2026-04-21;Peças – Regulador e medidor;;1;73312
+5211271;401106;12;Atendida;2026-04-17;Peças – Regulador e medidor;;1;73331
+5211284;403171;12;Atendida;2026-05-11;Peças – Regulador e medidor;;1;73322
+5211297;402800;12;Atendida;2026-06-06;Peças – Regulador e medidor;;1;73311
+5211310;402786;12;Atendida;2026-06-08;Peças – Regulador e medidor;;1;73312
+5211323;403234;12;Atendida;2026-06-01;Peças – Regulador e medidor;;1;73332
+5211336;403136;12;Atendida;2026-07-21;Peças – Regulador e medidor;;1;73311
+5211349;400098;12;Atendida;2026-07-22;Peças – Regulador e medidor;;1;73331
+5211362;401757;12;Atendida;2026-07-09;Peças – Regulador e medidor;;1;73332
+5211375;402401;12;Atendida;2026-07-09;Peças – Regulador e medidor;;1;73342
+5211388;402877;12;Atendida;2026-08-14;Peças – Regulador e medidor;;1;73321
+5211401;401281;12;Atendida;2026-09-25;Peças – Regulador e medidor;;1;73311
+5211414;401309;12;Atendida;2026-09-08;Peças – Regulador e medidor;;1;73321
+5211427;402604;12;Atendida;2026-09-15;Peças – Regulador e medidor;;1;73331
+5211440;401533;12;Executada;2026-09-08;Peças – Regulador e medidor;;1;73341
+5211453;401666;12;Atendida;2026-10-08;Peças – Regulador e medidor;;1;73321
+5211466;400959;12;Atendida;2026-10-13;Peças – Regulador e medidor;;1;73322
+5211479;400483;12;Atendida;2026-10-26;Peças – Regulador e medidor;;1;73342
+5211492;402352;12;Atendida;2026-11-11;Peças – Regulador e medidor;;1;73331
+5211505;400826;12;Atendida;2026-11-16;Peças – Regulador e medidor;;1;73341
+5211518;403668;46;Atendida;2026-11-12;Tanque B4000 – Entrega de Ativos;B4000;1;72311
+5211531;402842;46;Atendida;2026-11-14;Tanque P45 – Entrega de Ativos;P45;7;72321
+5211544;403675;46;Atendida;2026-11-18;Tanque B1000 – Entrega de Ativos;B1000;1;72332
+5211557;403682;46;Atendida;2026-11-11;Tanque B500 – Entrega de Ativos;B500;1;72341
+5211570;403689;46;Executada;2026-11-13;Tanque B190 – Entrega de Ativos;B190;3;72333
+5211583;403696;46;Executada;2026-11-16;Tanque P45 – Entrega de Ativos;P45;6;72322
+5211596;403703;46;Atendida;2026-11-19;Tanque B500 – Entrega de Ativos;B500;1;79917
+5211609;403724;12;Aberta;;Serviço – Central e rede;;1;72321

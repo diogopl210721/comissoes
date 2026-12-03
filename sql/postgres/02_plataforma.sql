@@ -1,0 +1,23 @@
+-- Tabelas da própria plataforma (não vêm do Salesforce nem do TOTVS)
+create schema if not exists plataforma;
+
+-- Registro de eventos: aprovações, devoluções, mudanças de regra e auditoria.
+-- O estado da plataforma é a soma destes eventos, aplicados em ordem.
+create table if not exists plataforma.eventos (
+  id bigint generated always as identity primary key,
+  sala varchar(30) not null default 'producao',
+  uid varchar(60) not null unique,
+  tipo varchar(40) not null,
+  dados jsonb not null default '{}'::jsonb,
+  autor varchar(20),
+  criado_em timestamp not null default now()
+);
+create index if not exists eventos_sala_id on plataforma.eventos (sala, id);
+
+-- Somente para o servidor de referência (login local). Em produção use o AD / Microsoft Entra.
+create table if not exists plataforma.usuarios (
+  matricula varchar(20) primary key,
+  login varchar(120) not null unique,
+  senha_hash varchar(200) not null,
+  atualizado_em timestamp not null default now()
+);

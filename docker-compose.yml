@@ -1,0 +1,35 @@
+# Ambiente completo de homologação: banco PostgreSQL + plataforma.
+# docker compose up -d  →  http://localhost:8080
+# Na primeira subida o banco é criado com os scripts de sql/postgres e a carga de exemplo (dados fictícios).
+services:
+  banco:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: comissoes
+      POSTGRES_USER: comissoes
+      POSTGRES_PASSWORD: troque-esta-senha
+    volumes:
+      - dados:/var/lib/postgresql/data
+      - ./sql/postgres/01_entrada.sql:/docker-entrypoint-initdb.d/01_entrada.sql:ro
+      - ./sql/postgres/02_plataforma.sql:/docker-entrypoint-initdb.d/02_plataforma.sql:ro
+      - ./sql/exemplo/03_carga_exemplo.sql:/docker-entrypoint-initdb.d/03_carga_exemplo.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U comissoes"]
+      interval: 5s
+      retries: 20
+  plataforma:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      DB_TIPO: postgres
+      DB_URL: postgres://comissoes:troque-esta-senha@banco:5432/comissoes
+      SEGREDO_SESSAO: troque-por-um-texto-longo-e-aleatorio
+      MODULOS: COM
+      DATA_REFERENCIA: "2026-11-30"
+      FAIXA: "HOMOLOGAÇÃO · dados de exemplo"
+    depends_on:
+      banco:
+        condition: service_healthy
+volumes:
+  dados:
