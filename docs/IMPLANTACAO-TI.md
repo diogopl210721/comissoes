@@ -38,6 +38,37 @@ O servidor lê cada informação do lugar indicado em **`server/ligacao.json`**.
 
 Os nomes esperados de cada coluna estão no contrato de dados. A opção de criar as tabelas do schema `entrada` (item 2) continua valendo para quem preferir copiar os dados.
 
+## 1c. A "foto" de cada leitura (staging imutável, especificação §3.2)
+
+Os dados de origem mudam depois do fechamento: uma OS é corrigida, a data de uma nota muda, um cadastro é alterado. Para que cada comissão paga continue explicável, o servidor guarda uma cópia de cada leitura.
+
+**Como funciona**
+
+1. O servidor lê as tabelas e views de entrada (Salesforce, TOTVS e RH) e monta o conjunto de dados.
+2. Calcula o hash SHA-256 do conteúdo, que funciona como impressão digital.
+3. Se o hash for diferente do da última leitura, grava um registro em `plataforma.cargas`. Leituras sem mudança não geram registro novo.
+4. Ficam as últimas **400** cargas (variável `RETENCAO_CARGAS`). As mais antigas são apagadas automaticamente.
+
+**Tabela** (criada por `02_plataforma.sql`)
+
+| Coluna | Conteúdo |
+|---|---|
+| `id` | Sequencial |
+| `hash` | SHA-256 do conteúdo (64 caracteres) |
+| `linhas` | Total de linhas lidas |
+| `dados` | Conteúdo completo da leitura (JSON) |
+| `lida_em` | Data e hora da leitura |
+
+**Consulta e conferência**
+
+- `GET /api/cargas` lista as últimas 100 cargas: id, hash, linhas e data.
+- `GET /api/cargas/{id}` devolve o conteúdo de uma carga.
+- As duas rotas exigem sessão. Sem login, a resposta é 401.
+- Na tela do ADM (Integrações → Fotos das cargas), o navegador recalcula o SHA-256 e mostra se a carga está íntegra ou foi alterada.
+- Dá para recalcular as comissões com uma carga antiga, comparar com o resultado atual e exportar a comparação em Excel.
+
+**Para a TI:** não exige nada além do banco da plataforma. O espaço ocupado depende do volume de cada carga multiplicado pela retenção; se for preciso, reduza `RETENCAO_CARGAS`. Os dados guardados são os mesmos que a plataforma já usa para calcular, com o mesmo controle de acesso.
+
 ## 2. O que a TI precisa fazer
 
 1. **Banco:** executar `sql/postgres/01_entrada.sql` e `02_plataforma.sql`, ou as versões em `sql/sqlserver/`.
