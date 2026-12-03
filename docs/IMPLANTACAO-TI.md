@@ -22,6 +22,22 @@ Este guia mostra como colocar a plataforma no banco e na hospedagem da Consigaz.
 
 O motor de cálculo não sabe de onde vêm os dados. Para trocar o simulador pelos dados reais, basta alimentar as tabelas de entrada e mudar o `config.json`. As regras, as telas e os relatórios continuam os mesmos.
 
+## 1b. Ligar no banco: só os endereços
+
+O servidor lê cada informação do lugar indicado em **`server/ligacao.json`**. Para ligar na base da Consigaz, basta trocar o lado direito de cada linha pelo nome da tabela ou view de vocês:
+
+```json
+"tabelas": { "ordens_servico": "totvs.vw_esos0301", "captacoes": "sf.vw_clientes_captados" },
+"colunas": { "ordens_servico": { "numero": "nr_ordem", "data_conclusao": "dt_conclusao_servico" } }
+```
+
+- Em `colunas`, informe só as colunas cujo nome for diferente: o nome esperado fica à esquerda e o nome na base de vocês, à direita.
+- Deixe `""` no que ainda não existe; a plataforma segue sem essa informação.
+- A conexão com o banco fica nas variáveis do servidor: `DB_TIPO` e `DB_URL`.
+- Depois de trocar, reinicie o servidor. Não é preciso mudar nenhum código.
+
+Os nomes esperados de cada coluna estão no contrato de dados. A opção de criar as tabelas do schema `entrada` (item 2) continua valendo para quem preferir copiar os dados.
+
 ## 2. O que a TI precisa fazer
 
 1. **Banco:** executar `sql/postgres/01_entrada.sql` e `02_plataforma.sql`, ou as versões em `sql/sqlserver/`.

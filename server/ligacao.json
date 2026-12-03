@@ -1,0 +1,27 @@
+{
+  "_leia": "Arquivo de ligação: diga onde está cada informação na base da Consigaz. Troque só o lado direito. Deixe vazio (\"\") o que ainda não existe. Em 'colunas', informe só as colunas cujo nome for diferente (nome esperado: nome na sua tabela).",
+  "tabelas": {
+    "profissionais": "entrada.profissionais",
+    "equipes": "entrada.equipes",
+    "bases": "entrada.bases",
+    "regionais": "entrada.regionais",
+    "contas": "entrada.contas",
+    "captacoes": "entrada.captacoes",
+    "oportunidades_pecas": "entrada.oportunidades_pecas",
+    "ocorrencias": "entrada.ocorrencias",
+    "ordens_servico": "entrada.ordens_servico",
+    "acordos": "entrada.acordos",
+    "representantes": "entrada.representantes",
+    "faturamento": "entrada.faturamento",
+    "dsr_localidade": "entrada.dsr_localidade",
+    "ocorrencias_equipe": "entrada.ocorrencias_equipe",
+    "recipientes": "entrada.recipientes",
+    "metas_pv": "entrada.metas_pv",
+    "posicoes_equipe": "entrada.posicoes_equipe",
+    "transferencias_equipe": "entrada.transferencias_equipe",
+    "pagamentos_historicos": "entrada.pagamentos_historicos"
+  },
+  "colunas": {
+    "captacoes": {}
+  }
+}

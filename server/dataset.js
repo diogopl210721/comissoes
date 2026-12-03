@@ -1,6 +1,17 @@
-// Monta o "dataset" que a plataforma espera a partir das tabelas do schema entrada.
-// É o único ponto que conhece os nomes das tabelas: se a TI preferir views com outros nomes, ajuste aqui.
+// Monta o "dataset" que a plataforma espera a partir das tabelas de entrada.
+// ONDE está cada informação vem do arquivo ligacao.json (nome da tabela ou view e, se preciso,
+// o nome das colunas). Para ligar no banco da Consigaz, a TI muda só esse arquivo.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { consultar } from './banco.js';
+
+const AQUI = path.dirname(fileURLToPath(import.meta.url));
+const ARQ_LIGACAO = process.env.ARQUIVO_LIGACAO || path.join(AQUI, 'ligacao.json');
+function ligacao() {
+  try { return JSON.parse(fs.readFileSync(ARQ_LIGACAO, 'utf8')); } catch { return { tabelas: {}, colunas: {} }; }
+}
+const nomeSeguro = (t) => /^[A-Za-z0-9_.\[\]"]+$/.test(t);
 
 const b = v => v === true || v === 1 || v === '1' || v === 't' || v === 'true';
 const n = v => (v === null || v === undefined || v === '' ? 0 : Number(v));
@@ -8,7 +19,21 @@ const d = v => (v ? (v instanceof Date ? v.toISOString().slice(0, 10) : String(v
 const s = v => (v === null || v === undefined ? null : String(v));
 
 export async function montarDataset() {
-  const q = t => consultar(`select * from entrada.${t}`);
+  const lig = ligacao();
+  const q = async t => {
+    const origem = lig.tabelas?.[t] ?? `entrada.${t}`;
+    if (!origem) return [];                                   // ainda não existe: segue sem essa informação
+    if (!nomeSeguro(origem)) throw new Error(`Nome inválido em ligacao.json para ${t}: ${origem}`);
+    const linhas = await consultar(`select * from ${origem}`);
+    const ren = lig.colunas?.[t] ?? {};                       // { nome_esperado: nome_na_base }
+    const pares = Object.entries(ren).filter(([, v]) => v);
+    if (!pares.length) return linhas.map(r => Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase(), v])));
+    return linhas.map(r => {
+      const o = Object.fromEntries(Object.entries(r).map(([k, v]) => [k.toLowerCase(), v]));
+      for (const [esperado, naBase] of pares) o[esperado] = r[naBase] ?? o[String(naBase).toLowerCase()];
+      return o;
+    });
+  };
   const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos, posicoes, dsrLoc, transf, pagosH] = await Promise.all([
     q('regionais'), q('bases'), q('equipes'), q('profissionais'), q('contas'), q('captacoes'), q('ordens_servico'),
     q('representantes'), q('oportunidades_pecas'), q('ocorrencias'), q('ocorrencias_equipe'), q('recipientes'), q('faturamento'), q('metas_pv'),
