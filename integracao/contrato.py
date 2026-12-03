@@ -1,6 +1,6 @@
 # Especificação única do contrato de dados. Gera:
 #   sql/postgres/01_entrada.sql, sql/sqlserver/01_entrada.sql, 02_plataforma.sql (os dois)
-#   docs/Contrato de dados - Consigaz Performance.xlsx
+#   docs/Contrato de dados - Consigaz Comissões.xlsx
 # Uso: python3 integracao/contrato.py
 import os, datetime
 AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
@@ -178,7 +178,7 @@ GO
 
 def ddl(dial):
     M = PG if dial == 'pg' else MS
-    out = [f"-- Consigaz Performance · contrato de dados (tabelas de entrada)\n-- Gerado em {datetime.date.today():%d/%m/%Y} a partir de integracao/contrato.py. Não edite à mão.\n-- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).\n-- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.\n"]
+    out = [f"-- Consigaz Comissões · contrato de dados (tabelas de entrada)\n-- Gerado em {datetime.date.today():%d/%m/%Y} a partir de integracao/contrato.py. Não edite à mão.\n-- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).\n-- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.\n"]
     out.append("create schema if not exists entrada;\n" if dial == 'pg' else "IF SCHEMA_ID('entrada') IS NULL EXEC('CREATE SCHEMA entrada');\nGO\n")
     for nome, titulo, origem, fase, pk, cols in TABELAS:
         linhas = []
@@ -226,7 +226,7 @@ def cab(ws, titulo, sub, n):
     ws.merge_cells(start_row=4, start_column=1, end_row=4, end_column=n); s = ws.cell(4, 1, sub); s.font = Font(name=F, size=10, color=CINZA); s.alignment = Alignment(wrap_text=True, vertical='top')
     ws.row_dimensions[3].height = 26; ws.row_dimensions[4].height = 30
     ws.page_setup.orientation = 'landscape'; ws.sheet_properties.pageSetUpPr.fitToPage = True; ws.page_setup.fitToWidth = 1; ws.page_setup.fitToHeight = 0
-    ws.oddFooter.left.text = 'Consigaz Performance · contrato de dados'; ws.oddFooter.right.text = 'Página &P de &N'
+    ws.oddFooter.left.text = 'Consigaz Comissões · contrato de dados'; ws.oddFooter.right.text = 'Página &P de &N'
 def tab(ws, lin, cols, linhas, alt=30):
     for i, (h, w) in enumerate(cols, 1):
         ws.column_dimensions[L(i)].width = w
@@ -265,5 +265,5 @@ REG = [
 tab(ws, 8, [('Tema', 22), ('Regra', 120)], REG, 42)
 cab(ws, 'Regras de carga', 'Como alimentar as tabelas de entrada.', 2)
 os.makedirs(f'{RAIZ}/docs', exist_ok=True)
-wb.save(f'{RAIZ}/docs/Contrato de dados - Consigaz Performance.xlsx')
+wb.save(f'{RAIZ}/docs/Contrato de dados - Consigaz Comissões.xlsx')
 print('ok', len(TABELAS), 'tabelas,', sum(len(t[5]) for t in TABELAS), 'campos')

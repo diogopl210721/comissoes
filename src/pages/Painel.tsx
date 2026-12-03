@@ -430,7 +430,7 @@ export function ModoTV() {
     <div className="fixed inset-0 z-[55] bg-[radial-gradient(ellipse_at_top_left,#0b2a5c_0%,#050b1a_60%)] text-white overflow-y-auto">
       <div className="max-w-[1700px] mx-auto p-6 lg:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4"><span className="text-2xl font-black tracking-tight"><span className="text-flame">◆</span> CONSIGAZ <span className="font-light text-cg-200">Performance</span></span><AoVivo escuro texto="Ao vivo" /><span className="text-sm text-slate-400">{per.rotulo} · simulação</span></div>
+          <div className="flex items-center gap-4"><span className="text-2xl font-black tracking-tight"><span className="text-flame">◆</span> CONSIGAZ <span className="font-light text-cg-200">Comissões</span></span><AoVivo escuro texto="Ao vivo" /><span className="text-sm text-slate-400">{per.rotulo} · simulação</span></div>
           <div className="flex gap-2"><button onClick={tela} className="rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-sm inline-flex items-center gap-2"><Maximize2 size={15} />Tela cheia</button><button onClick={() => { try { document.exitFullscreen?.(); } catch { /* */ } ir('painel'); }} className="rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-sm inline-flex items-center gap-2"><X size={15} />Sair</button></div>
         </div>
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">

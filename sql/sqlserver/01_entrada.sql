@@ -1,4 +1,4 @@
--- Consigaz Performance · contrato de dados (tabelas de entrada)
+-- Consigaz Comissões · contrato de dados (tabelas de entrada)
 -- Gerado em 03/12/2026 a partir de integracao/contrato.py. Não edite à mão.
 -- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).
 -- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.

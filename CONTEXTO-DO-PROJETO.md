@@ -1,4 +1,4 @@
-# Consigaz Performance · briefing técnico
+# Consigaz Comissões · briefing técnico
 
 Documento de referência do projeto. Leia antes de qualquer alteração.
 

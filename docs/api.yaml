@@ -1,6 +1,6 @@
 openapi: 3.0.3
 info:
-  title: Consigaz Performance · API consumida pelo site
+  title: Consigaz Comissões · API consumida pelo site
   version: 1.0.0
   description: |
     O site (pasta dist) só conversa com estas rotas. O servidor de referência (pasta server, Node.js)

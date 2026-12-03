@@ -1,4 +1,4 @@
-# Consigaz Performance · imagem única com o site e a API
+# Consigaz Comissões · imagem única com o site e a API
 # Build:  docker build -t consigaz-performance .
 # Rodar:  docker run -p 8080:8080 -e DB_URL=postgres://... -e SEGREDO_SESSAO=... consigaz-performance
 

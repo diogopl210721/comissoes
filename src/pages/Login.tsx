@@ -29,7 +29,7 @@ export default function Login() {
         <div className="absolute right-24 top-32 w-40 h-40 rounded-full bg-flame/20 blur-3xl" />
         <div className="relative">
           <img src={logoBranca} alt="Consigaz" className="h-9" />
-          <div className="mt-3 text-xs font-semibold tracking-[0.22em] text-cg-100 uppercase">Performance · Comissões</div>
+          <div className="mt-3 text-xs font-semibold tracking-[0.22em] text-cg-100 uppercase">Comissões</div>
         </div>
         <div className="relative max-w-md">
           <h1 className="text-3xl xl:text-[34px] font-semibold leading-tight">Comissões calculadas sozinhas, com a conta aberta para quem quiser conferir.</h1>

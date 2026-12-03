@@ -15,7 +15,7 @@ const col = (n: number) => { let s = ''; n++; while (n > 0) { const m = (n - 1) 
 export async function gerarExcel(arquivo: string, abas: Aba[], meta: { geradoPor: string; periodo: string; rotulo?: string }) {
   const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
-  wb.creator = 'Consigaz Performance'; wb.created = new Date();
+  wb.creator = 'Consigaz Comissões'; wb.created = new Date();
   const logoId = wb.addImage({ base64: logoUrl.split(',')[1] ?? '', extension: 'png' });
 
   for (const a of abas) {
@@ -116,7 +116,7 @@ export async function gerarExcel(arquivo: string, abas: Aba[], meta: { geradoPor
     }
     ws.pageSetup.printTitlesRow = `${linhaCab}:${linhaCab}`;
     ws.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 };
-    ws.headerFooter.oddFooter = '&L&8Consigaz Performance · simulação&R&8Página &P de &N';
+    ws.headerFooter.oddFooter = '&L&8Consigaz Comissões · simulação&R&8Página &P de &N';
   }
   const buf = await wb.xlsx.writeBuffer();
   const a = document.createElement('a');

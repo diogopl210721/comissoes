@@ -1,4 +1,4 @@
-// Servidor de referência · Consigaz Performance
+// Servidor de referência · Consigaz Comissões
 // Entrega o site (pasta do build) e a API que o site consome:
 //   GET  /api/saude            situação do servidor e do banco
 //   GET  /api/dataset          dados de entrada já no formato da plataforma
@@ -115,5 +115,5 @@ const servidor = http.createServer(async (req, res) => {
 });
 
 conectar().then(b => {
-  servidor.listen(PORTA, () => console.log(`Consigaz Performance · porta ${PORTA} · banco ${b} · site em ${SITE}`));
+  servidor.listen(PORTA, () => console.log(`Consigaz Comissões · porta ${PORTA} · banco ${b} · site em ${SITE}`));
 }).catch(e => { console.error('Não foi possível conectar ao banco:', e.message); process.exit(1); });

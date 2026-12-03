@@ -1,8 +1,8 @@
 {
-  "name": "consigaz-performance-servidor",
+  "name": "consigaz-comissoes-servidor",
   "version": "1.0.0",
   "private": true,
-  "description": "Servidor de referência da plataforma Consigaz Performance: entrega o site e a API (dataset, eventos, login).",
+  "description": "Servidor de referência da plataforma Consigaz Comissões: entrega o site e a API (dataset, eventos, login).",
   "type": "module",
   "main": "index.js",
   "scripts": {

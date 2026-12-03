@@ -303,7 +303,7 @@ function RelatorioImpressao() {
         <thead><tr style={{ background: '#003E88', color: '#fff' }}>{['#', 'Consultor', 'Base', 'Captações', 'Kg', '% meta', 'Total com DSR'].map(h => <th key={h} className="text-left px-2 py-1.5">{h}</th>)}</tr></thead>
         <tbody>{cons.map((x, i) => { const p = ds.profissionais.find(q => q.id === x.profId)!; return <tr key={x.profId} style={{ background: i % 2 ? '#F8FAFC' : '#fff' }}><td className="px-2 py-1.5">{i + 1}</td><td className="px-2 font-medium">{p.nome}</td><td className="px-2">{ds.bases.find(b => b.id === p.baseId)?.nome}</td><td className="px-2">{x.captacoes}</td><td className="px-2">{num(x.kgRanking ?? 0)}</td><td className="px-2">{Math.round((x.pctMeta ?? 0) * 100)}%</td><td className="px-2 font-semibold">{brl(x.total)}</td></tr>; })}</tbody>
       </table>
-      <div className="mt-8 text-[9px] text-slate-400 border-t pt-2">Consigaz Performance · ambiente de simulação com dados fictícios · valores calculados automaticamente a partir do Salesforce e do TOTVS, com memória de cálculo na plataforma.</div>
+      <div className="mt-8 text-[9px] text-slate-400 border-t pt-2">Consigaz Comissões · ambiente de simulação com dados fictícios · valores calculados automaticamente a partir do Salesforce e do TOTVS, com memória de cálculo na plataforma.</div>
     </div>
   );
 }
@@ -343,7 +343,7 @@ function ExtratoImpressao() {
         <thead><tr style={{ background: '#003E88', color: '#fff' }}>{['Data', 'Categoria', 'Cliente', 'Situação', 'Valor'].map(h => <th key={h} className="text-left px-2 py-1.5">{h}</th>)}</tr></thead>
         <tbody>{ls.map((l, i) => <tr key={l.id} style={{ background: i % 2 ? '#F8FAFC' : '#fff' }}><td className="px-2 py-1">{l.data.split('-').reverse().join('/')}</td><td className="px-2">{l.categoria}</td><td className="px-2">{l.clienteNome ?? '—'}</td><td className="px-2">{l.classificacao === 'bloqueado' ? 'Bloqueado' : l.situacao ?? 'Liberado'}</td><td className="px-2 text-right">{brl(l.classificacao === 'bloqueado' ? 0 : l.valor)}</td></tr>)}</tbody>
       </table>
-      <div className="mt-8 text-[9px] text-slate-400 border-t pt-2">Consigaz Performance · ambiente de simulação com dados fictícios · gerado em {new Date().toLocaleString('pt-BR')} · aprovado não significa pago: o pagamento depende da folha.</div>
+      <div className="mt-8 text-[9px] text-slate-400 border-t pt-2">Consigaz Comissões · ambiente de simulação com dados fictícios · gerado em {new Date().toLocaleString('pt-BR')} · aprovado não significa pago: o pagamento depende da folha.</div>
     </div>
   );
 }

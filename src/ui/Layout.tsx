@@ -154,7 +154,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
         <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-gradient-to-b from-cg-800 via-cg to-cg-700 text-white sticky top-6 h-[calc(100vh-24px)]">
           <div className="px-5 pt-5 pb-4">
             <img src={logoBranca} alt="Consigaz" className="h-7 w-auto" />
-            <div className="mt-2 text-[11px] font-semibold tracking-[0.18em] text-cg-100 uppercase">Performance · Comissões</div>
+            <div className="mt-2 text-[11px] font-semibold tracking-[0.18em] text-cg-100 uppercase">Comissões</div>
           </div>
           <div className="px-3 pb-2 [&_input]:bg-white/10 [&_input]:text-white [&_input::placeholder]:text-cg-100 [&_input:focus]:bg-white [&_input:focus]:text-slate-900"><Busca /></div>
           <NavLista />

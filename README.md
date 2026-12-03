@@ -1,4 +1,4 @@
-# Consigaz Performance
+# Consigaz Comissões
 
 Plataforma de comissões e performance da Consigaz. Calcula as comissões a partir dos registros do Salesforce (vendas) e do TOTVS Datasul (ordens de serviço e faturamento). Cada valor tem memória de cálculo, a aprovação passa por três níveis e cada perfil tem sua visão no celular e no computador.
 

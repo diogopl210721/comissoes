@@ -1,4 +1,4 @@
--- Consigaz Performance (DEMONSTRAÇÃO, somente dados fictícios)
+-- Consigaz Comissões (DEMONSTRAÇÃO, somente dados fictícios)
 -- Registro de eventos compartilhado entre aparelhos + Realtime.
 -- Remover depois: drop table public.cgp_eventos;
 
