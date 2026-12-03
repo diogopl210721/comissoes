@@ -9,10 +9,10 @@ const s = v => (v === null || v === undefined ? null : String(v));
 
 export async function montarDataset() {
   const q = t => consultar(`select * from entrada.${t}`);
-  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos] = await Promise.all([
+  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos, posicoes, dsrLoc, transf, pagosH] = await Promise.all([
     q('regionais'), q('bases'), q('equipes'), q('profissionais'), q('contas'), q('captacoes'), q('ordens_servico'),
     q('representantes'), q('oportunidades_pecas'), q('ocorrencias'), q('ocorrencias_equipe'), q('recipientes'), q('faturamento'), q('metas_pv'),
-    q('acordos'),
+    q('acordos'), q('posicoes_equipe'), q('dsr_localidade'), q('transferencias_equipe'), q('pagamentos_historicos'),
   ]);
   const ocorrenciasSup = {};
   for (const r of ocEq) (ocorrenciasSup[r.equipe_id] ??= {})[r.competencia] = n(r.pct_no_prazo);
@@ -25,7 +25,7 @@ export async function montarDataset() {
     profissionais: prof.map(r => ({
       id: s(r.matricula), matricula: s(r.matricula), nome: s(r.nome), cargo: s(r.cargo), modulo: s(r.modulo) ?? undefined, titulo: s(r.titulo),
       baseId: s(r.base_id) ?? undefined, regionalId: s(r.regional_id) ?? undefined, equipeId: s(r.equipe_id) ?? undefined,
-      codSF: s(r.usuario_salesforce) ?? undefined, codTotvs: s(r.codigo_representante) ?? undefined, email: s(r.email),
+      codSF: s(r.usuario_salesforce) ?? undefined, codTotvs: s(r.codigo_representante) ?? undefined, email: s(r.email), localidade: s(r.localidade) ?? undefined,
       ativo: b(r.ativo), desligado: !!r.data_desligamento || !b(r.ativo),
     })),
     contas: contas.map(r => ({ id: s(r.id), codTotvs: s(r.codigo_cliente_totvs), nome: s(r.nome), documento: s(r.documento), segmento: s(r.segmento), tipoRegistro: s(r.tipo_registro) ?? undefined, cidade: s(r.cidade), baseId: s(r.base_id), endereco: s(r.endereco), cep: s(r.cep) })),
@@ -38,5 +38,9 @@ export async function montarDataset() {
     faturamento: fat.map(r => ({ codRepres: s(r.codigo_representante), mes: s(r.competencia), kg: n(r.kg), valor: n(r.valor), custo: n(r.custo) })),
     recipientes: Object.fromEntries(recip.map(r => [s(r.codigo), n(r.capacidade_kg)])),
     metasPV, ocorrenciasSup,
+    posicoesMes: posicoes.reduce((o, r) => { (o[r.equipe_id] ??= {})[r.competencia] = n(r.posicoes); return o; }, {}),
+    dsrLocalidade: dsrLoc.reduce((o, r) => { (o[r.localidade] ??= {})[r.competencia] = n(r.pct_dsr); return o; }, {}),
+    transferenciasEquipe: transf.map(r => ({ profId: s(r.matricula), equipeOrigem: s(r.equipe_origem), equipeDestino: s(r.equipe_destino), vigencia: s(r.vigencia), observacao: s(r.observacao) ?? undefined })),
+    pagosHistoricos: pagosH.map(r => ({ tipo: s(r.tipo), comp: s(r.competencia), parcela: s(r.parcela), codCliente: s(r.codigo_cliente) ?? undefined, endereco: s(r.endereco) ?? undefined, cep: s(r.cep) ?? undefined, recipiente: s(r.recipiente) ?? undefined, ocorrencia: s(r.ocorrencia) ?? undefined, proposta: s(r.proposta) ?? undefined, os: s(r.os_numero) ?? undefined, acordo: s(r.acordo) ?? undefined })),
   };
 }

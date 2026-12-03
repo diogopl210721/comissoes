@@ -227,6 +227,39 @@ CREATE TABLE entrada.posicoes_equipe (
 );
 GO
 
+-- Transferências entre equipes · origem: Comercial (cadastro) · Fase 1
+IF OBJECT_ID('entrada.transferencias_equipe') IS NULL
+CREATE TABLE entrada.transferencias_equipe (
+  matricula nvarchar(20) NOT NULL,
+  equipe_origem nvarchar(20) NOT NULL,
+  equipe_destino nvarchar(20) NOT NULL,
+  vigencia nvarchar(7) NOT NULL,
+  observacao nvarchar(200) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (matricula, vigencia)
+);
+GO
+
+-- Pagamentos já feitos antes da plataforma (carga inicial do livro) · origem: Livro atual (planilha) · Fase 1
+IF OBJECT_ID('entrada.pagamentos_historicos') IS NULL
+CREATE TABLE entrada.pagamentos_historicos (
+  tipo nvarchar(20) NOT NULL,
+  chave_origem nvarchar(200) NOT NULL,
+  parcela nvarchar(5) NOT NULL,
+  competencia nvarchar(7) NOT NULL,
+  codigo_cliente nvarchar(20) NULL,
+  endereco nvarchar(200) NULL,
+  cep nvarchar(9) NULL,
+  recipiente nvarchar(20) NULL,
+  ocorrencia nvarchar(20) NULL,
+  proposta nvarchar(40) NULL,
+  os_numero nvarchar(20) NULL,
+  acordo nvarchar(20) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (tipo, chave_origem, parcela)
+);
+GO
+
 -- Capacidade dos recipientes · origem: TOTVS (cadastro de itens) · Fase 1
 IF OBJECT_ID('entrada.recipientes') IS NULL
 CREATE TABLE entrada.recipientes (

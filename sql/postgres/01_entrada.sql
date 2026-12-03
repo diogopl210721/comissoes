@@ -308,6 +308,52 @@ comment on column entrada.posicoes_equipe.equipe_id is 'Equipe';
 comment on column entrada.posicoes_equipe.competencia is 'Mês AAAA-MM';
 comment on column entrada.posicoes_equipe.posicoes is 'Número de posições (meta da equipe = posições × 3.000 kg)';
 
+-- Transferências entre equipes · origem: Comercial (cadastro) · Fase 1
+create table if not exists entrada.transferencias_equipe (
+  matricula varchar(20) not null,
+  equipe_origem varchar(20) not null,
+  equipe_destino varchar(20) not null,
+  vigencia varchar(7) not null,
+  observacao varchar(200),
+  carregado_em timestamp not null default now(),
+  primary key (matricula, vigencia)
+);
+comment on column entrada.transferencias_equipe.matricula is 'Matrícula do consultor';
+comment on column entrada.transferencias_equipe.equipe_origem is 'Equipe de origem';
+comment on column entrada.transferencias_equipe.equipe_destino is 'Equipe de destino';
+comment on column entrada.transferencias_equipe.vigencia is 'Mês a partir do qual vale (AAAA-MM)';
+comment on column entrada.transferencias_equipe.observacao is 'Observação para os rankings';
+
+-- Pagamentos já feitos antes da plataforma (carga inicial do livro) · origem: Livro atual (planilha) · Fase 1
+create table if not exists entrada.pagamentos_historicos (
+  tipo varchar(20) not null,
+  chave_origem varchar(200) not null,
+  parcela varchar(5) not null,
+  competencia varchar(7) not null,
+  codigo_cliente varchar(20),
+  endereco varchar(200),
+  cep varchar(9),
+  recipiente varchar(20),
+  ocorrencia varchar(20),
+  proposta varchar(40),
+  os_numero varchar(20),
+  acordo varchar(20),
+  carregado_em timestamp not null default now(),
+  primary key (tipo, chave_origem, parcela)
+);
+comment on column entrada.pagamentos_historicos.tipo is '''captacao'', ''transferido'', ''pecas'' ou ''acordo''';
+comment on column entrada.pagamentos_historicos.chave_origem is 'Identificador do item pago (nº ocorrência, proposta, acordo ou cód. cliente + recipiente)';
+comment on column entrada.pagamentos_historicos.parcela is '''1/1'', ''1/2'' ou ''2/2''';
+comment on column entrada.pagamentos_historicos.competencia is 'Mês em que foi pago';
+comment on column entrada.pagamentos_historicos.codigo_cliente is 'Cliente TOTVS (captação)';
+comment on column entrada.pagamentos_historicos.endereco is 'Endereço de entrega (captação)';
+comment on column entrada.pagamentos_historicos.cep is 'CEP (captação)';
+comment on column entrada.pagamentos_historicos.recipiente is 'Equipamento (captação)';
+comment on column entrada.pagamentos_historicos.ocorrencia is 'Nº da ocorrência (transferido)';
+comment on column entrada.pagamentos_historicos.proposta is 'Nº da proposta (peças)';
+comment on column entrada.pagamentos_historicos.os_numero is 'OS (peças)';
+comment on column entrada.pagamentos_historicos.acordo is 'Nº do acordo ESOS0306';
+
 -- Capacidade dos recipientes · origem: TOTVS (cadastro de itens) · Fase 1
 create table if not exists entrada.recipientes (
   codigo varchar(20) not null,

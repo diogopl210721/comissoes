@@ -14,6 +14,14 @@ create table if not exists plataforma.eventos (
 );
 create index if not exists eventos_sala_id on plataforma.eventos (sala, id);
 
+-- Cada leitura do schema entrada fica registrada com hash (permite saber com qual carga cada fechamento foi feito).
+create table if not exists plataforma.cargas (
+  id bigint generated always as identity primary key,
+  hash varchar(64) not null,
+  linhas integer not null,
+  lida_em timestamp not null default now()
+);
+
 -- Somente para o servidor de referência (login local). Em produção use o AD / Microsoft Entra.
 create table if not exists plataforma.usuarios (
   matricula varchar(20) primary key,

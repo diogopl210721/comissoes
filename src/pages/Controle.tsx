@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FileSpreadsheet, FileText } from 'lucide-react';
-import { relatorioFechamento, relatorioExtrato, relatorioRH, abaLancamentos, relatorioPessoal } from '../relatorios/montar';
+import { relatorioFechamento, relatorioExtrato, relatorioRH, abaLancamentos, relatorioPessoal, relatorioTransferidos, relatorioSegundaParcela, relatorioConciliacao } from '../relatorios/montar';
 import { gerarExcel } from '../relatorios/excel';
 import logoRel from '../assets/logo-consigaz.png';
 import { Download, CheckCircle2, Undo2, RotateCcw, AlertTriangle, Wrench, Send, Info, Lock } from 'lucide-react';
@@ -23,7 +23,7 @@ export function Comissoes() {
   const ls = todos.filter(l => (cls === 'todos' || l.classificacao === cls) && (cat === 'todas' || l.categoria === cat) &&
     (!q || nomeProf(ds, l.profId).toLowerCase().includes(q.toLowerCase()) || (l.clienteNome ?? '').toLowerCase().includes(q.toLowerCase()) || l.chave.toLowerCase().includes(q.toLowerCase())));
   const total = ls.filter(l => l.classificacao !== 'bloqueado').reduce((s, l) => s + l.valor, 0);
-  const pagamento = (l: Lancamento) => statusEquipe(l.comp, l.equipeId).status === 'aprovado' ? (st.rhEnviados.includes(l.comp) ? 'Enviado ao RH (demo)' : 'Aprovado · aguardando envio') : 'Em aprovação';
+  const pagamento = (l: Lancamento) => statusEquipe(l.comp, l.equipeId).status === 'aprovado' ? ((st.rhPagos ?? []).includes(l.comp) ? 'Pago (confirmado pelo RH)' : st.rhEnviados.includes(l.comp) ? 'Enviado à folha' : 'Aprovado · aguardando envio') : 'Em aprovação';
   const exportar = () => gerarExcel(`Livro de comissoes ${per.ini} a ${per.fim}.xlsx`, [abaLancamentos({ ds, periodo, noEscopo: () => true, usuario: user?.nome ?? '' }, ls, `Livro de comissões · ${per.rotulo}`)], { geradoPor: user?.nome ?? '', periodo: per.rotulo });
   return (
     <div>
@@ -112,6 +112,7 @@ export function Aprovacoes() {
                   </li>
                 ))}
               </ol>
+              {e.modulo === 'COM' && <OcorrenciasSupervisor comp={ver} equipeId={e.id} edita={(user?.cargo === 'supervisor' && user.equipeId === e.id && s.status !== 'aprovado') || user?.cargo === 'admin'} />}
               <div className="flex flex-wrap gap-2 mt-4">
                 {pode && <Btn variante="ok" tam="sm" onClick={() => setModal({ tipo: 'aprovar', eq: e.id })}><CheckCircle2 size={14} />Aprovar</Btn>}
                 {podeDevolver && <Btn variante="perigo" tam="sm" onClick={() => setModal({ tipo: 'devolver', eq: e.id })}><Undo2 size={14} />Devolver para correção</Btn>}
@@ -168,6 +169,7 @@ export function Excecoes() {
     <div>
       <PageHeader titulo="Exceções e divergências" sub={`Bloqueado impede a aprovação; Atenção exige conferência · ${nomeComp(comp, true)}`}
         acoes={<Segmentado opcoes={[{ v: 'todas', t: 'Todas' }, { v: 'bloqueado', t: 'Bloqueadas' }, { v: 'atencao', t: 'Atenção' }]} valor={f} onChange={setF} />} />
+      <PainelContestacoes comp={comp} />
       {ls.length === 0 ? <Card><div className="text-center py-10 text-sm text-slate-500">Nenhuma exceção nesta competência para o seu escopo.</div></Card> : (
         <div className="space-y-3">
           {ls.map(l => { const a = acao(l); return (
@@ -220,7 +222,7 @@ export function Gratificacao() {
 }
 
 export function Relatorios() {
-  const { st, comp, periodo, escopo, enviarRH, user, statusEquipe, toast } = useApp();
+  const { st, comp, comps, periodo, escopo, enviarRH, user, statusEquipe, toast, confirmarPagamento } = useApp();
   const ds = st.ds;
   const [rh, setRh] = useState(false);
   const [gerando, setGerando] = useState('');
@@ -232,6 +234,9 @@ export function Relatorios() {
     { id: 'fech', t: 'Fechamento completo do mês', d: 'Resumo por base, consultores, supervisores e todos os lançamentos, em abas, com logo e totais.', icone: <FileSpreadsheet size={22} />, tipo: 'Excel', f: () => roda('fech', () => relatorioFechamento(ctx, comp)) },
     { id: 'ext', t: 'Extrato por profissional', d: 'Uma linha por consultor e supervisor: categorias, DSR e total a pagar.', icone: <FileSpreadsheet size={22} />, tipo: 'Excel', f: () => roda('ext', () => relatorioExtrato(ctx, comp)) },
     { id: 'rh', t: 'Quadro para a folha', d: 'Uma aba por filial, só quem recebe, período do dia 1 ao último dia do mês.', icone: <FileSpreadsheet size={22} />, tipo: 'Excel', f: () => roda('rh', () => relatorioRH(ctx, comp)) },
+    { id: 'trf', t: 'Transferidos ao Pós-Vendas', d: 'Por base, por supervisor e por vendedor, com o detalhe de cada ocorrência.', icone: <FileSpreadsheet size={22} />, tipo: 'Excel', f: () => roda('trf', () => relatorioTransferidos(ctx, comp)) },
+    { id: 'p2', t: 'Pagamentos a receber (2ª parcela)', d: 'Captações pagas em 50% que ainda aguardam a assinatura do contrato.', icone: <FileSpreadsheet size={22} />, tipo: 'Excel', f: () => roda('p2', () => relatorioSegundaParcela(ctx, comps)) },
+    { id: 'conc', t: 'Conciliação mensal', d: 'Apurado × aprovado × enviado à folha × pago, mês a mês.', icone: <FileSpreadsheet size={22} />, tipo: 'Excel', f: () => roda('conc', () => relatorioConciliacao(ctx, comps, { aprovado: (cp, eq) => statusEquipe(cp, eq).status === 'aprovado', enviados: st.rhEnviados, pagos: st.rhPagos ?? [] })) },
     { id: 'pdf', t: 'Relatório executivo', d: 'Uma página com indicadores, bases e ranking de consultores, pronta para imprimir ou salvar em PDF.', icone: <FileText size={22} />, tipo: 'PDF', f: () => { setTimeout(() => window.print(), 50); } },
   ];
   return (
@@ -255,6 +260,8 @@ export function Relatorios() {
               <div className="text-sm text-slate-500 mt-1 mb-4">Função demonstrativa: simula o envio do fechamento aprovado. Nada é enviado. {aprovadas} de {ds.equipes.length} equipes aprovadas.</div>
               <Btn onClick={() => setRh(true)}><Send size={15} />Enviar ao RH (demonstração)</Btn>
               {st.rhEnviados.includes(comp) && <div className="text-xs text-emerald-700 mt-2">Envio demonstrativo registrado para {nomeComp(comp, true)}.</div>}
+              {st.rhEnviados.includes(comp) && !(st.rhPagos ?? []).includes(comp) && <Btn className="mt-3" variante="secundario" tam="sm" onClick={() => confirmarPagamento(comp)}><CheckCircle2 size={14} />Confirmar pagamento (retorno da folha)</Btn>}
+              {(st.rhPagos ?? []).includes(comp) && <div className="text-xs text-emerald-700 mt-1 font-semibold">Pagamento confirmado: lançamentos de {nomeComp(comp, true)} marcados como pagos.</div>}
             </div>
           )}
         </div>
@@ -344,6 +351,71 @@ function ExtratoImpressao() {
         <tbody>{ls.map((l, i) => <tr key={l.id} style={{ background: i % 2 ? '#F8FAFC' : '#fff' }}><td className="px-2 py-1">{l.data.split('-').reverse().join('/')}</td><td className="px-2">{l.categoria}</td><td className="px-2">{l.clienteNome ?? '—'}</td><td className="px-2">{l.classificacao === 'bloqueado' ? 'Bloqueado' : l.situacao ?? 'Liberado'}</td><td className="px-2 text-right">{brl(l.classificacao === 'bloqueado' ? 0 : l.valor)}</td></tr>)}</tbody>
       </table>
       <div className="mt-8 text-[9px] text-slate-400 border-t pt-2">Consigaz Comissões · ambiente de simulação com dados fictícios · gerado em {new Date().toLocaleString('pt-BR')} · aprovado não significa pago: o pagamento depende da folha.</div>
+    </div>
+  );
+}
+
+/** O supervisor informa ou confirma o % de ocorrências no prazo (base do bônus · especificação §2 e §12.12). */
+function OcorrenciasSupervisor({ comp, equipeId, edita }: { comp: string; equipeId: string; edita: boolean }) {
+  const { st, informarOcorrencias, versaoDe, toast } = useApp();
+  const atual = st.ds.ocorrenciasSup[equipeId]?.[comp] ?? 0;
+  const [v, setV] = useState('');
+  const min = versaoDe(comp).params.com.supBonusMinimo;
+  return (
+    <div className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs flex flex-wrap items-center gap-2">
+      <span className="text-slate-600">Ocorrências no prazo: <b className={atual >= min ? 'text-emerald-700' : 'text-amber-700'}>{(atual * 100).toFixed(1).replace('.', ',')}%</b> {atual >= min ? '(com bônus)' : `(bônus a partir de ${Math.round(min * 100)}%)`}</span>
+      {edita && <span className="flex items-center gap-1 ml-auto">
+        <input value={v} onChange={e => setV(e.target.value)} placeholder="Novo %" inputMode="decimal" className={inputBase + ' w-20 py-1 text-xs'} />
+        <Btn tam="sm" variante="secundario" onClick={() => { const n = Number(v.replace(',', '.')); if (!(n >= 0 && n <= 100)) { toast('Informe um percentual entre 0 e 100', 'erro'); return; } informarOcorrencias(comp, equipeId, n / 100); setV(''); toast('Percentual de ocorrências registrado'); }}>Salvar</Btn>
+      </span>}
+    </div>
+  );
+}
+
+/** Contestações, alertas do mês e ajustes (ADM). */
+export function PainelContestacoes({ comp }: { comp: string }) {
+  const { st, user, responderContestacao, lancarAjuste, periodo, escopo, toast } = useApp();
+  const ds = st.ds;
+  const abertas = (st.contestacoes ?? []).filter(c => c.comp === comp && (escopo.tudo || escopo.profIds.has(c.profId)));
+  const alertas = periodo[comp]?.alertas ?? [];
+  const adm = user?.cargo === 'admin';
+  const [aj, setAj] = useState({ profId: '', valor: '', motivo: '' });
+  const [resp, setResp] = useState<Record<string, string>>({});
+  if (!abertas.length && !alertas.length && !adm) return null;
+  return (
+    <div className="grid lg:grid-cols-2 gap-4 mb-4">
+      {(abertas.length > 0 || adm) && <Card>
+        <div className="font-semibold text-slate-800 mb-2">Contestações ({abertas.filter(c => c.status === 'aberta').length} em aberto)</div>
+        {abertas.length === 0 && <div className="text-sm text-slate-500">Nenhuma contestação neste mês.</div>}
+        <div className="space-y-2">
+          {abertas.map(c => (
+            <div key={c.id} className="rounded-lg border border-slate-200 p-3 text-sm">
+              <div className="flex justify-between gap-2"><b>{nomeProf(ds, c.profId)}</b><Tag cor={c.status === 'aberta' ? 'amber' : c.status === 'aceita' ? 'green' : 'slate'}>{c.status}</Tag></div>
+              <div className="text-slate-600 mt-1">"{c.texto}" · por {nomeProf(ds, c.autor)}</div>
+              <div className="text-[11px] text-slate-400 font-mono break-all">{c.chave}</div>
+              {c.resposta && <div className="text-xs text-slate-600 mt-1">Resposta: {c.resposta}</div>}
+              {adm && c.status === 'aberta' && <div className="flex gap-2 mt-2">
+                <input value={resp[c.id] ?? ''} onChange={e => setResp({ ...resp, [c.id]: e.target.value })} placeholder="Resposta" className={inputBase + ' flex-1 py-1 text-xs'} />
+                <Btn tam="sm" variante="ok" onClick={() => responderContestacao(c.id, 'aceita', resp[c.id] || 'Aceita: será lançado ajuste')}>Aceitar</Btn>
+                <Btn tam="sm" variante="secundario" onClick={() => responderContestacao(c.id, 'recusada', resp[c.id] || 'Recusada')}>Recusar</Btn>
+              </div>}
+            </div>
+          ))}
+        </div>
+        {adm && <div className="mt-4 border-t border-slate-100 pt-3">
+          <div className="text-xs font-semibold text-slate-600 mb-2">Lançar ajuste ou estorno (não altera o histórico)</div>
+          <div className="flex flex-wrap gap-2">
+            <select value={aj.profId} onChange={e => setAj({ ...aj, profId: e.target.value })} className={inputBase + ' flex-1 min-w-[160px] py-1 text-xs'}><option value="">Profissional</option>{ds.profissionais.filter(p => p.cargo === 'consultor' || p.cargo === 'supervisor').map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}</select>
+            <input value={aj.valor} onChange={e => setAj({ ...aj, valor: e.target.value })} placeholder="Valor (− para estorno)" className={inputBase + ' w-40 py-1 text-xs'} />
+            <input value={aj.motivo} onChange={e => setAj({ ...aj, motivo: e.target.value })} placeholder="Motivo" className={inputBase + ' flex-1 min-w-[160px] py-1 text-xs'} />
+            <Btn tam="sm" onClick={() => { const v = Number(aj.valor.replace(/\./g, '').replace(',', '.')); if (!aj.profId || !v || !aj.motivo) { toast('Preencha profissional, valor e motivo', 'erro'); return; } lancarAjuste({ comp, profId: aj.profId, valor: v, motivo: aj.motivo }); setAj({ profId: '', valor: '', motivo: '' }); toast('Ajuste lançado'); }}>Lançar</Btn>
+          </div>
+        </div>}
+      </Card>}
+      {alertas.length > 0 && <Card>
+        <div className="font-semibold text-slate-800 mb-2">Alertas de cadastro ({alertas.length})</div>
+        <div className="space-y-1.5 text-sm">{alertas.map((a, i) => <div key={i} className="flex gap-2"><Tag cor="amber">{a.tipo}</Tag><span className="text-slate-600">{a.texto}</span></div>)}</div>
+      </Card>}
     </div>
   );
 }

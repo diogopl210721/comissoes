@@ -18,7 +18,7 @@ Este guia mostra como colocar a plataforma no banco e na hospedagem da Consigaz.
 | API | Quatro rotas: `/saude`, `/dataset`, `/eventos` e `/login` | `docs/api.yaml` |
 | Servidor de referência | Implementação pronta da API em Node.js 20, compatível com PostgreSQL e SQL Server | `server/` |
 | Contrato de dados | Tabelas de entrada que a TI alimenta | `sql/postgres`, `sql/sqlserver`, `docs/Contrato de dados - Consigaz Comissões.xlsx` |
-| Motor de cálculo | Regras de comissão em TypeScript puro, com 29 testes | `src/engine/` |
+| Motor de cálculo | Regras de comissão em TypeScript puro, com 36 testes | `src/engine/` |
 
 O motor de cálculo não sabe de onde vêm os dados. Para trocar o simulador pelos dados reais, basta alimentar as tabelas de entrada e mudar o `config.json`. As regras, as telas e os relatórios continuam os mesmos.
 

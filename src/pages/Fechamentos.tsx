@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { relatorioEquipe } from '../relatorios/montar';
+import { relatorioEquipe, relatorioModeloEquipe } from '../relatorios/montar';
 import { ChevronRight, Download, Users } from 'lucide-react';
 import { useApp } from '../store';
 import { Card, PageHeader, brl, num, pct, Tabela, th, td, tdNum, StatusPill, Segmentado, ClassBadge, Drawer, Tag, cx, baixarCSV, Avatar, Btn } from '../ui/ui';
@@ -54,7 +54,7 @@ export function Comercial() {
 }
 
 function FechamentoComercial() {
-  const { st, comp, periodo, statusEquipe, user, q, ir } = useApp();
+  const { st, comp, periodo, statusEquipe, user, q, ir, versaoDe } = useApp();
   const equipes = useEquipes('COM');
   const eqUrl = q('eq') ?? (q('base') ? `com-${q('base')}` : null);
   const [eqSel, setEqSel] = useState<string>(eqUrl && equipes.some(e => e.id === eqUrl) ? eqUrl : user?.equipeId && equipes.some(e => e.id === user.equipeId) ? user.equipeId : equipes[0]?.id);
@@ -69,7 +69,8 @@ function FechamentoComercial() {
   const ativos = consultores.filter(p => !p.desligado);
   const outros = consultores.filter(p => p.desligado);
   const semId = r.lancamentos.filter(l => l.equipeId === eq.id && l.profId.startsWith('sem-id'));
-  const vagos = Math.max(0, eq.posicoes - ativos.length);
+  const posMes = ds.posicoesMes?.[eq.id]?.[comp] ?? eq.posicoes;
+  const vagos = Math.max(0, posMes - ativos.length);
   const sup = res.find(x => x.profId === eq.supervisorId);
   const stt = statusEquipe(comp, eq.id);
   const linha = (x: ResultadoProf | undefined) => x ?? { categorias: {}, totalSemDSR: 0, dsr: 0, total: 0, kgRanking: 0, captacoes: 0, pctMeta: 0 } as any;
@@ -90,9 +91,9 @@ function FechamentoComercial() {
         <div className="flex flex-wrap items-center justify-between gap-3 px-4 sm:px-5 py-4 border-b border-slate-100">
           <div>
             <div className="font-semibold text-slate-900">{eq.nome} · {nomeComp(comp, true)}</div>
-            <div className="text-xs text-slate-500 mt-0.5">Supervisor: {nomeProf(ds, eq.supervisorId)} · {eq.posicoes} posições · meta da equipe {num(eq.posicoes * 3000)} kg · DSR {pct(sup?.dsrPct ?? 0, 2)}</div>
+            <div className="text-xs text-slate-500 mt-0.5">Supervisor: {nomeProf(ds, eq.supervisorId)} · {posMes} posições · meta da equipe {num(posMes * 3000)} kg · DSR {pct(sup?.dsrPct ?? 0, 2)}</div>
           </div>
-          <div className="flex items-center gap-2"><button onClick={() => ir(`aprovacoes?eq=${eq.id}`)} title="Ver aprovação"><StatusPill s={stt.status} /></button><Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} />Excel</Btn></div>
+          <div className="flex items-center gap-2"><button onClick={() => ir(`aprovacoes?eq=${eq.id}`)} title="Ver aprovação"><StatusPill s={stt.status} /></button><Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} />Excel</Btn><Btn variante="secundario" tam="sm" onClick={() => relatorioModeloEquipe({ ds, periodo, noEscopo: () => true, usuario: user?.nome ?? '' }, comp, eq.id, versaoDe(comp).params.recipientes)} title="Mesmo layout da planilha-modelo"><Download size={14} />Layout modelo</Btn></div>
         </div>
         <Tabela>
           <thead><tr>
@@ -147,7 +148,7 @@ function FechamentoComercial() {
 function Ranking() {
   const { st, per: perG, periodo, escopo, ir } = useApp();
   const ds = st.ds;
-  const [nivel, setNivel] = useState<'geral' | 'regional' | 'base'>('geral');
+  const [nivel, setNivel] = useState<'geral' | 'regional' | 'base' | 'equipe'>('geral');
   const periodoComps = perG.comps;
   const linhas = ds.profissionais.filter(p => p.cargo === 'consultor' && p.modulo === 'COM' && !p.desligado && (escopo.tudo || escopo.equipeIds.has(p.equipeId!) || escopo.profIds.has(p.id))).map(p => {
     const rs = periodoComps.map(c => periodo[c].resultados.find(x => x.profId === p.id));
@@ -161,10 +162,10 @@ function Ranking() {
   return (
     <>
       <div className="flex flex-wrap gap-2 mb-4">
-        <Segmentado opcoes={[{ v: 'geral', t: 'Geral' }, { v: 'regional', t: 'Por regional' }, { v: 'base', t: 'Por base' }]} valor={nivel} onChange={setNivel} />
+        <Segmentado opcoes={[{ v: 'geral', t: 'Geral' }, { v: 'regional', t: 'Por regional' }, { v: 'base', t: 'Por base' }, { v: 'equipe', t: 'Por equipe' }]} valor={nivel} onChange={setNivel} />
         <span className="text-xs text-slate-500 self-center">{perG.rotulo} · meta {num(periodoComps.length * 3000)} kg por posição (use o período no topo: mês, trimestre, ano)</span>
       </div>
-      <div className="grid lg:grid-cols-2 gap-4">
+      {nivel === 'equipe' ? <RankingEquipes comps={periodoComps} /> : <div className="grid lg:grid-cols-2 gap-4">
         {grupos.filter(g => g.ls.length).map(g => (
           <Card key={g.id} pad={false} className={nivel === 'geral' ? 'lg:col-span-2' : ''}>
             <div className="px-4 py-3 font-semibold text-slate-800 border-b border-slate-100">{g.t}</div>
@@ -177,8 +178,34 @@ function Ranking() {
                 </tr>))}</tbody></Tabela>
           </Card>
         ))}
-      </div>
+      </div>}
     </>
+  );
+}
+
+/** Ranking por equipe: meta = posições de cada mês × 3.000 kg (trimestre e ano somam os meses). Inclui "Outros". */
+function RankingEquipes({ comps }: { comps: string[] }) {
+  const { st, periodo, escopo, ir } = useApp();
+  const ds = st.ds;
+  const linhas = ds.equipes.filter(e => e.modulo === 'COM' && (escopo.tudo || escopo.equipeIds.has(e.id))).map(e => {
+    const meta = comps.reduce((s, c) => s + (ds.posicoesMes?.[e.id]?.[c] ?? e.posicoes) * 3000, 0);
+    const rs = comps.flatMap(c => periodo[c].resultados.filter(x => x.equipeId === e.id && !x.supervisor && x.modulo === 'COM'));
+    const kg = rs.reduce((s, x) => s + (x.kgRanking ?? 0), 0);
+    const capt = rs.reduce((s, x) => s + (x.captacoes ?? 0), 0);
+    const outros = rs.filter(x => ds.profissionais.find(p => p.id === x.profId)?.desligado).reduce((s, x) => s + (x.kgRanking ?? 0), 0);
+    return { e, meta, kg, capt, outros };
+  }).sort((a, b) => b.kg / (b.meta || 1) - a.kg / (a.meta || 1));
+  return (
+    <Card pad={false}>
+      <div className="px-4 py-3 font-semibold text-slate-800 border-b border-slate-100">Ranking por equipe · meta = posições × 3.000 kg por mês</div>
+      <Tabela><thead><tr><th className={th}>#</th><th className={th}>Equipe</th><th className={th + ' text-right'}>Captações</th><th className={th + ' text-right'}>Kg</th><th className={th + ' text-right'}>Meta</th><th className={th + ' text-right'}>% meta</th><th className={th + ' text-right'}>Kg em "Outros"</th></tr></thead>
+        <tbody>{linhas.map((l, i) => (
+          <tr key={l.e.id} className="hover:bg-slate-50 cursor-pointer" onClick={() => ir(`comercial?eq=${l.e.id}`)}>
+            <td className={td}>{i + 1}</td><td className={td + ' font-medium'}>{l.e.nome}</td><td className={tdNum}>{l.capt}</td><td className={tdNum}>{num(l.kg)}</td><td className={tdNum}>{num(l.meta)}</td>
+            <td className={tdNum}><span className={l.kg >= l.meta ? 'text-emerald-700 font-semibold' : ''}>{pct(l.kg / (l.meta || 1), 0)}</span></td><td className={tdNum + ' text-slate-500'}>{l.outros ? num(l.outros) : '–'}</td>
+          </tr>))}</tbody></Tabela>
+      <div className="px-4 py-2 text-xs text-slate-500">Trimestre: 9.000 kg por posição; ano: 36.000 kg por posição (12 × 3.000). O volume de desligados fica em "Outros" e soma na equipe.</div>
+    </Card>
   );
 }
 

@@ -34,6 +34,31 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
 - **Planilha curta para a TI:** "O que a TI precisa fornecer".
 - **Checklist dos três arquivos contra a plataforma:** é o documento de controle do que ainda falta.
 
+## 2c. Novidades da versão 1.3
+
+- **Motor:**
+  - posições por equipe e mês;
+  - DSR por localidade;
+  - segmento Condomínio pelo nome do cliente;
+  - conflito ESCD × quadro;
+  - transferência entre equipes;
+  - busca do equipamento dos transferidos nas Matrizes anteriores;
+  - captação única por endereço, somada quando a OS confirma;
+  - carga do livro atual (o que já foi pago);
+  - condições do aditivo do Pós-Vendas.
+- **Fluxo:**
+  - o supervisor informa o % de ocorrências no prazo;
+  - contestação de lançamentos;
+  - confirmação de pagamento pelo RH;
+  - ajustes e estornos sem editar o histórico.
+- **Relatórios:**
+  - transferidos ao Pós-Vendas;
+  - pagamentos a receber (2ª parcela);
+  - conciliação mensal;
+  - planilha da equipe no layout do modelo;
+  - abas "Não considerados" e "Alertas" no fechamento.
+- **Testes:** 36 testes do motor.
+
 ## 3. Perfis e permissões
 
 | Perfil | Menu | Escopo |
@@ -83,7 +108,7 @@ As regras já foram recebidas da diretoria e serão cadastradas quando o módulo
 | Camada | Arquivos | Notas |
 |---|---|---|
 | Motor | `src/engine/*` | TypeScript puro, sem React. Uma função por regra (`calculos.ts`) e a orquestração por competência (`motor.ts`). Pode ser exposto como API para o CRM |
-| Testes | `src/engine/calculos.test.ts` | 29 casos (Comercial, Pós-Vendas, motor, central/nova instalação, acordos ESOS0306, reativação 20%) |
+| Testes | `src/engine/calculos.test.ts` | 36 casos (Comercial, Pós-Vendas, motor e regras da especificação) |
 | Dados | `src/sim/seed.ts` | Gerador determinístico (semente fixa) com 12 meses, 4 bases (Barueri-SP, Araucária-PR, Porto Belo-SC, Canoas-RS) e 2 regionais. Inclui situações de teste: duplicidade, divergência, venda sem NF, vendedor sem matrícula, OS aberta |
 | Estado | `src/eventos.ts`, `src/store.tsx` | Event sourcing: o estado é a semente mais os eventos aplicados em ordem. Transporte local (BroadcastChannel) ou Supabase (tabela `cgp_eventos` e Realtime) |
 | Telas | `src/pages/*`, `src/ui/*` | Roteamento por hash com parâmetros (`comercial?base=ara`, `comissoes?cls=bloqueado`) e filtro global de período |

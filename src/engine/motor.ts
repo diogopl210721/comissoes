@@ -8,7 +8,7 @@ import {
   calcSupervisorCom, calcTransferido, fmt, type SituacaoCaptacao,
 } from './calculos';
 import { compDe, dsrDaCompetencia, nomeComp, r2 } from './calendario';
-import { MOTIVOS_CENTRAL, MOTIVO_NOVA_INSTALACAO } from './regras';
+import { MOTIVOS_CENTRAL, MOTIVO_NOVA_INSTALACAO, segmentoPeloNome } from './regras';
 
 export interface OpcoesMotor { planilha?: boolean }
 
@@ -28,6 +28,7 @@ export function chaveCaptacao(codCliente: string, endKey: string, recipiente: st
 export function calcularCompetencia(
   ds: Dataset, versao: RegraVersao, comp: string, pagos: Record<string, string>, opts: OpcoesMotor = {},
 ): ResultadoCompetencia {
+  ds = resolverEquipes(ds, comp);
   const p = versao.params;
   const planilha = !!opts.planilha;
   const lanc: Lancamento[] = [];
@@ -70,7 +71,33 @@ export function calcularCompetencia(
   // ---------------- Captações (Comercial) ----------------
   const chavesNoMes = new Set<string>();
   const captsOrdenadas = ds.captacoes.filter(c => c.sync).sort((a, b) => a.criadoEm.localeCompare(b.criadoEm) || a.id.localeCompare(b.id));
-  for (const c of captsOrdenadas) {
+  // Especificação §4.4: mesmo cliente + mesmo endereço + mesmo modelo no mesmo mês = UMA captação (soma quantidade e consumo).
+  // Só agrupa quando a OS do mês confirma a quantidade somada; senão é registro duplicado (bloqueado mais abaixo).
+  const somadas = new Map<string, { qtd: number; consumo: number; ids: string[] }>();
+  const absorvidas = new Map<string, string>();
+  if (!planilha) {
+    const grupos = new Map<string, SFCaptacao[]>();
+    for (const c of captsOrdenadas) {
+      const conta = contaById.get(c.contaId);
+      if (!conta?.codTotvs || compDe(c.criadoEm) !== comp) continue;
+      const k = `${chaveCaptacao(conta.codTotvs, normalizarEndereco(conta.endereco, conta.cep), c.recipiente)}|${c.novaCaptacao}`;
+      grupos.set(k, [...(grupos.get(k) ?? []), c]);
+    }
+    for (const g of grupos.values()) {
+      if (g.length < 2) continue;
+      const conta = contaById.get(g[0].contaId)!;
+      const qtdOS = (osPorCliente.get(conta.codTotvs!) ?? []).filter(o => o.recipiente === g[0].recipiente && compDe(o.dtConclusao) === comp && o.item.startsWith('Tanque')).reduce((s, o) => s + o.qt, 0);
+      const soma = g.reduce((s, c) => s + c.qtd, 0);
+      if (qtdOS >= soma) {
+        somadas.set(g[0].id, { qtd: soma, consumo: g.reduce((s, c) => s + c.consumo, 0), ids: g.map(c => c.id) });
+        for (const c of g.slice(1)) absorvidas.set(c.id, g[0].id);
+      }
+    }
+  }
+  for (const c0 of captsOrdenadas) {
+    if (absorvidas.has(c0.id)) continue;
+    const sm = somadas.get(c0.id);
+    const c = sm ? { ...c0, qtd: sm.qtd, consumo: sm.consumo } : c0;
     const conta = contaById.get(c.contaId);
     const prof = profBySF.get(c.vendedorSF);
     const equipeId = prof?.equipeId ?? (conta ? equipeComDaBase(conta.baseId)?.id : undefined) ?? 'sem-equipe';
@@ -131,7 +158,8 @@ export function calcularCompetencia(
       continue;
     }
 
-    const calc = calcCaptacao({ recipiente: c.recipiente, qtd: c.qtd, consumo: c.consumo, contratoMeses: c.contratoMeses, segmento: conta.segmento, situacao }, p, { planilha });
+    const seg = planilha ? { segmento: conta.segmento, ajustado: false as const } : segmentoPeloNome(conta.nome, conta.segmento);
+    const calc = calcCaptacao({ recipiente: c.recipiente, qtd: c.qtd, consumo: c.consumo, contratoMeses: c.contratoMeses, segmento: seg.segmento, situacao }, p, { planilha });
     const motivos: string[] = [];
     let classificacao = 'liberado' as Lancamento['classificacao'];
     let valor = calc.valor;
@@ -149,7 +177,16 @@ export function calcularCompetencia(
     if (osRef && osRef.qt !== c.qtd) atencao(`Divergência Salesforce × TOTVS: ${c.qtd} equipamento(s) no Salesforce, ${osRef.qt} na OS ${osRef.nr}`);
     if (prof && osRef && prof.codTotvs && osRef.codRepres !== prof.codTotvs) atencao(`Vendedor do Salesforce diferente do representante da OS (${osRef.codRepres})`);
     if (prof?.codTotvs && repByCod.get(prof.codTotvs) && !repByCod.get(prof.codTotvs)!.ativo && !prof.desligado) atencao('Representante inativo no TOTVS (ESCD0114) com venda no mês');
+    if (sm) motivos.push(`Captação única por endereço: ${sm.ids.length} registros do mesmo modelo somados em uma linha (${sm.qtd} equipamentos)`);
     if (calc.giroBaixo) motivos.push('Giro baixo: capacidade considerada pela metade no ranking');
+    if (seg.ajustado) atencao(`Segmento ajustado para Condomínio pelo nome do cliente ("${(seg as any).palavra}"); se for exceção, cadastre na lista de exceções`);
+    if (!planilha && prof?.codTotvs) {
+      const rep = repByCod.get(prof.codTotvs);
+      const supEscd = rep?.supervisorCod ? ds.profissionais.find(x => x.codTotvs === rep.supervisorCod) : undefined;
+      if (supEscd && supEscd.baseId && prof.baseId && supEscd.baseId !== prof.baseId) {
+        atencao(`Conflito ESCD0114 × quadro: no TOTVS o supervisor é ${supEscd.nome} (outra base); vale o quadro`);
+      }
+    }
     if (planilha && situacao === 'Receber Diferença Ass.' && prof && ordemNaEquipe(prof) > 0) {
       valor = 0; motivos.push('Planilha: abas CONSULTOR 2–4 usam a coluna P e zeram a 2ª parcela');
     }
@@ -173,8 +210,23 @@ export function calcularCompetencia(
     const prof = profBySF.get(oc.ownerSF);
     const conta = contaById.get(oc.contaId);
     const chave = `TRF|${oc.numero}`;
-    const t = calcTransferido(oc.recipiente, oc.qtd ?? 1, p, { planilha });
+    // Especificação §4.9: equipamento por casamento EXATO de nome: Matriz do mês → Matrizes anteriores → "Cliente original".
+    let equip = oc.recipiente ?? null, qtdEq = oc.qtd ?? 1, ondeAchou = '';
+    if (!equip && !planilha && conta) {
+      const nomeN = (n: string) => n.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
+      const buscar = (nome: string) => {
+        const contasMesmoNome = ds.contas.filter(c => nomeN(c.nome) === nomeN(nome));
+        const porCidade = contasMesmoNome.filter(c => c.cidade === conta.cidade);
+        const alvo = (porCidade.length ? porCidade : contasMesmoNome).map(c => c.id);
+        const caps = ds.captacoes.filter(c => c.sync && alvo.includes(c.contaId)).sort((a, b) => (compDe(b.criadoEm) === comp ? 1 : 0) - (compDe(a.criadoEm) === comp ? 1 : 0) || b.criadoEm.localeCompare(a.criadoEm));
+        return caps[0];
+      };
+      const achado = buscar(conta.nome) ?? (oc.clienteOriginal ? buscar(oc.clienteOriginal) : undefined);
+      if (achado) { equip = achado.recipiente; qtdEq = achado.qtd; ondeAchou = `Equipamento localizado na Matriz de ${achado.criadoEm.slice(0, 4)}${achado.contaId !== conta.id ? ' (pelo cliente original)' : ''}: ${achado.qtd}× ${achado.recipiente}`; }
+    }
+    const t = calcTransferido(equip, qtdEq, p, { planilha });
     const motivos: string[] = [];
+    if (ondeAchou) { motivos.push(ondeAchou); t.passos.unshift(ondeAchou); }
     let classificacao = 'liberado' as Lancamento['classificacao'];
     let valor = t.valor;
     if (t.semEquip) { classificacao = 'atencao'; motivos.push('Transferência sem equipamento identificado'); }
@@ -251,13 +303,18 @@ export function calcularCompetencia(
     const prof = profBySF.get(oc.ownerSF);
     const conta = contaById.get(oc.contaId);
     const chave = `NN|${oc.tipo}|${oc.contaId}`;
-    const nn = calcNovoNegocio(oc.tipo, oc.baseKg ?? 0, oc.precoKg ?? 0, oc.valor ?? 0, p, { condominio: conta?.segmento === 'Condomínio', consumoKgMes: oc.consumoKgMes });
+    const baseKg = oc.tipo === 'consumo_extra' && oc.tancagemAnterior != null ? Math.max(0, (oc.baseKg ?? 0) - oc.tancagemAnterior) : (oc.baseKg ?? 0);
+    const nn = calcNovoNegocio(oc.tipo, baseKg, oc.precoKg ?? 0, oc.valor ?? 0, p, { condominio: conta?.segmento === 'Condomínio', consumoKgMes: oc.consumoKgMes });
+    if (oc.tipo === 'consumo_extra' && oc.tancagemAnterior != null) nn.passos.unshift(`Tancagem nova ${oc.baseKg} kg − anterior ${oc.tancagemAnterior} kg = ${baseKg} kg`);
     const motivos: string[] = [];
     let classificacao = 'liberado' as Lancamento['classificacao'];
     let valor = nn.valor;
     const pago = jaPago(chave, ['1/1']);
     if (pago) { classificacao = 'bloqueado'; motivos.push(`${nn.nome}: este cliente já gerou comissão em ${pago}`); valor = 0; }
     if (!prof) { classificacao = 'bloqueado'; motivos.push(`Responsável ${oc.ownerSF} sem matrícula`); valor = 0; }
+    if (oc.tipo === 'comodato' && /fornecedor/i.test(oc.motivoRetirada ?? '')) { classificacao = 'bloqueado'; motivos.push('Retirada por troca de fornecedor não gera comissão (aditivo 2.4.3)'); valor = 0; }
+    if (oc.tipo.startsWith('fid_') && (oc.contratoAssinado === false || oc.instalacaoConcluida === false)) { classificacao = 'bloqueado'; motivos.push('Fidelização exige contrato assinado e instalação concluída (aditivo 2.5.2)'); valor = 0; }
+    if (oc.tipo === 'reativacao' && oc.diasSemConsumo != null && oc.diasSemConsumo < 120 && classificacao === 'liberado') { classificacao = 'atencao'; motivos.push(`Cliente sem consumo há ${oc.diasSemConsumo} dias (inativo = 4 meses): validar com a gestão corporativa`); }
     const tipoL = oc.tipo.startsWith('fid_') ? 'fidelizacao' : (oc.tipo as Lancamento['tipo']);
     add({
       profId: prof?.id ?? `sem-id:${oc.ownerSF}`, equipeId: prof?.equipeId ?? 'sem-equipe', modulo: 'PV', tipo: tipoL,
@@ -270,7 +327,13 @@ export function calcularCompetencia(
   // ---------------- Consolidação por profissional ----------------
   const resultados: ResultadoProf[] = [];
   const soma = (ls: Lancamento[], f?: (l: Lancamento) => boolean) => r2(ls.filter(l => l.classificacao !== 'bloqueado' && (!f || f(l))).reduce((s, l) => s + l.valor, 0));
+  const dsrDe = (prof: Profissional) => {
+    const loc = prof.localidade ?? ds.bases.find(b => b.id === prof.baseId)?.nome;
+    const pl = !planilha && loc ? ds.dsrLocalidade?.[loc]?.[comp] : undefined;
+    return pl != null ? { pct: pl, memoria: `DSR da localidade ${loc} (Quadro RH)`, referencia: `${loc}|${comp}` } : dsrInfo;
+  };
   const dsrLanc = (prof: Profissional, totalSem: number, equipeId: string, modulo: 'COM' | 'PV') => {
+    const dsrInfo = dsrDe(prof);
     const v = r2(totalSem * dsrInfo.pct);
     add({
       profId: prof.id, equipeId, modulo, tipo: 'dsr', categoria: 'DSR', chave: `DSR|${prof.id}|${comp}`, parcela: '1/1', valor: v,
@@ -305,7 +368,7 @@ export function calcularCompetencia(
     resultados.push({
       profId: prof.id, equipeId: prof.equipeId!, modulo: 'COM', comp,
       categorias: { 'Captações': A, 'Transferidos': B, 'Prêmio meta': C, 'Prêmio granel': D, 'Peças e serviços': E },
-      totalSemDSR: totalSem, dsrPct: dsrInfo.pct, dsr, total: r2(totalSem + dsr), kgRanking: kg, metaKg, pctMeta: kg / metaKg,
+      totalSemDSR: totalSem, dsrPct: dsrDe(prof).pct, dsr, total: r2(totalSem + dsr), kgRanking: kg, metaKg, pctMeta: kg / metaKg,
       captacoes: nCapt, granel: nGranel, bloqueados: ls.filter(l => l.classificacao === 'bloqueado').length, atencao: ls.filter(l => l.classificacao === 'atencao').length,
     });
   }
@@ -320,10 +383,10 @@ export function calcularCompetencia(
     if (s.bonus > 0) add({ profId: sup.id, equipeId: eq.id, modulo: 'COM', tipo: 'bonus_ocorrencias', categoria: 'Bônus ocorrências', chave: `BOC|${sup.id}|${comp}`, parcela: '1/1', valor: s.bonus, classificacao: 'liberado', motivos: [], memoria: { formula: 'R$ 1.000 × % no prazo, se ≥ 93%', passos: s.passosBonus, origem: [{ sistema: 'Salesforce', tipo: 'Histórico de ocorrências', id: `${eq.id}-${comp}`, desc: `${fmt.pct(pctOc, 1)} no prazo` }] } });
     const totalSem = r2(s.equipe + s.bonus);
     const dsr = totalSem > 0 ? dsrLanc(sup, totalSem, eq.id, 'COM') : 0;
-    const metaKg = eq.posicoes * p.com.metaKg;
+    const metaKg = (ds.posicoesMes?.[eq.id]?.[comp] ?? eq.posicoes) * p.com.metaKg;
     resultados.push({
       profId: sup.id, equipeId: eq.id, modulo: 'COM', comp,
-      categorias: { 'Comissão da equipe': s.equipe, 'Bônus ocorrências': s.bonus }, totalSemDSR: totalSem, dsrPct: dsrInfo.pct, dsr,
+      categorias: { 'Comissão da equipe': s.equipe, 'Bônus ocorrências': s.bonus }, totalSemDSR: totalSem, dsrPct: dsrDe(sup).pct, dsr,
       total: r2(totalSem + dsr), kgRanking: r.kg, metaKg, pctMeta: metaKg ? r.kg / metaKg : 0, atendimento: pctOc, bloqueados: 0, atencao: 0, supervisor: true,
     });
   }
@@ -356,7 +419,7 @@ export function calcularCompetencia(
     const dsr = totalSem > 0 ? dsrLanc(prof, totalSem, prof.equipeId!, 'PV') : 0;
     somaEquipePV.set(prof.equipeId!, (somaEquipePV.get(prof.equipeId!) ?? 0) + totalSem - categorias['Indicação']);
     resultados.push({
-      profId: prof.id, equipeId: prof.equipeId!, modulo: 'PV', comp, categorias, totalSemDSR: totalSem, dsrPct: dsrInfo.pct, dsr,
+      profId: prof.id, equipeId: prof.equipeId!, modulo: 'PV', comp, categorias, totalSemDSR: totalSem, dsrPct: dsrDe(prof).pct, dsr,
       total: r2(totalSem + dsr), lucroBruto: lucro, metaLB: meta, pctLB: lb.pctAtingido, atendimento: pctAt,
       bloqueados: ls.filter(l => l.classificacao === 'bloqueado').length, atencao: ls.filter(l => l.classificacao === 'atencao').length,
     });
@@ -368,11 +431,18 @@ export function calcularCompetencia(
     const v = r2(base * p.pv.supPct);
     add({ profId: sup.id, equipeId: eq.id, modulo: 'PV', tipo: 'comissao_equipe', categoria: 'Comissão da equipe', chave: `SUPPV|${sup.id}|${comp}`, parcela: '1/1', valor: v, classificacao: 'liberado', motivos: ['Percentual fictício, aguardando confirmação'], memoria: { formula: '% do supervisor × comissões da equipe (exceto indicação)', passos: [`${fmt.pct(p.pv.supPct)} × ${fmt.brl(base)} = ${fmt.brl(v)}`], origem: [{ sistema: 'Plataforma', tipo: 'Equipe', id: eq.id, desc: eq.nome }] } });
     const dsr = v > 0 ? dsrLanc(sup, v, eq.id, 'PV') : 0;
-    resultados.push({ supervisor: true, profId: sup.id, equipeId: eq.id, modulo: 'PV', comp, categorias: { 'Comissão da equipe': v }, totalSemDSR: v, dsrPct: dsrInfo.pct, dsr, total: r2(v + dsr), bloqueados: 0, atencao: 0 });
+    resultados.push({ supervisor: true, profId: sup.id, equipeId: eq.id, modulo: 'PV', comp, categorias: { 'Comissão da equipe': v }, totalSemDSR: v, dsrPct: dsrDe(sup).pct, dsr, total: r2(v + dsr), bloqueados: 0, atencao: 0 });
   }
 
   void equipeById;
-  return { comp, lancamentos: lanc, resultados, pagosNovos };
+  const alertas: NonNullable<ResultadoCompetencia['alertas']> = [];
+  if (!planilha) {
+    const codsCadastrados = new Set(ds.profissionais.map(x => x.codTotvs).filter(Boolean));
+    for (const r of ds.representantes) if (r.ativo && r.departamento === 'Comercial' && !codsCadastrados.has(r.cod)) alertas.push({ tipo: 'Consultor ativo fora do quadro', texto: `Representante ${r.cod} (${r.nome}) ativo no ESCD0114 sem posição no quadro` });
+    const conflitos = new Set(lanc.filter(l => l.motivos.some(m => m.startsWith('Conflito ESCD0114'))).map(l => l.profId));
+    for (const id of conflitos) alertas.push({ tipo: 'Conflito ESCD × quadro', texto: `${ds.profissionais.find(x => x.id === id)?.nome ?? id}: supervisor do TOTVS é de outra base (vale o quadro)`, profId: id });
+  }
+  return { comp, lancamentos: lanc, resultados, pagosNovos, alertas };
 }
 
 /** Calcula várias competências em ordem, alimentando o livro de pagamentos mês a mês. */
@@ -380,12 +450,40 @@ export function calcularPeriodo(
   ds: Dataset, versaoDe: (comp: string) => RegraVersao, comps: string[], opts: OpcoesMotor = {},
   congelados: Record<string, ResultadoCompetencia> = {},
 ) {
-  const pagos: Record<string, string> = {};
+  const pagos: Record<string, string> = opts.planilha ? {} : chavesHistoricas(ds);
   const out: Record<string, ResultadoCompetencia> = {};
   for (const comp of comps) {
     const r = congelados[comp] && !opts.planilha ? congelados[comp] : calcularCompetencia(ds, versaoDe(comp), comp, pagos, opts);
     Object.assign(pagos, r.pagosNovos);
     out[comp] = r;
+  }
+  return out;
+}
+
+/** Transferência entre equipes (§4.6): antes da vigência o consultor pertence à equipe de origem. */
+export function resolverEquipes(ds: Dataset, comp: string): Dataset {
+  if (!ds.transferenciasEquipe?.length) return ds;
+  const prof = ds.profissionais.map(p => {
+    const ts = ds.transferenciasEquipe!.filter(t => t.profId === p.id).sort((a, b) => a.vigencia.localeCompare(b.vigencia));
+    if (!ts.length) return p;
+    const vig = ts.filter(t => t.vigencia <= comp).pop();
+    const equipeId = vig ? vig.equipeDestino : ts[0].equipeOrigem;
+    if (equipeId === p.equipeId) return p;
+    const eq = ds.equipes.find(e => e.id === equipeId);
+    return { ...p, equipeId, baseId: eq?.baseId ?? p.baseId, regionalId: eq?.regionalId ?? p.regionalId };
+  });
+  return { ...ds, profissionais: prof };
+}
+
+/** Converte a carga do livro atual (pagamentos anteriores à plataforma) nas chaves anti-duplicidade. */
+export function chavesHistoricas(ds: Dataset): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const h of ds.pagosHistoricos ?? []) {
+    const parc = h.parcela ?? '1/1';
+    if (h.tipo === 'captacao' && h.codCliente && h.recipiente) out[`${chaveCaptacao(h.codCliente, normalizarEndereco(h.endereco ?? '', h.cep ?? ''), h.recipiente)}#${parc}`] = h.comp;
+    if (h.tipo === 'transferido' && h.ocorrencia) out[`TRF|${h.ocorrencia}#1/1`] = h.comp;
+    if (h.tipo === 'pecas' && h.proposta) out[`PEC|${h.proposta}|${h.os ?? '-'}#1/1`] = h.comp;
+    if (h.tipo === 'acordo' && h.acordo) out[`ACO|${h.acordo}#1/1`] = h.comp;
   }
   return out;
 }

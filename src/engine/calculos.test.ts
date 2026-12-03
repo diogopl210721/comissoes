@@ -182,6 +182,57 @@ describe('Motor – livro de comissões e bloqueios', () => {
     expect(ls.find(x => x.chave === 'ACO|A1')!.valor).toBe(200);
     expect(ls.find(x => x.chave === 'ACO|A2')!.valor).toBe(0);
   });
+  it('§4.5 segmento Condomínio pelo nome do cliente', () => {
+    const ds = base(); ds.contas[0].segmento = 'Empresa'; ds.contas[0].nome = 'Residencial Jardim das Flores'; ds.captacoes[0].assinado = true;
+    const l = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'].lancamentos.find(x => x.tipo === 'captacao')!;
+    expect(l.motivos.some(m => m.includes('Segmento ajustado'))).toBe(true);
+    expect(l.valor).toBe(1750 + 200); // giro baixo: 60/12 × 0,35 × 1.000 kg + adicional de condomínio (R$ 200, e não R$ 125)
+  });
+  it('§4.9 transferido sem equipamento busca na Matriz pelo nome exato', () => {
+    const ds = base();
+    ds.ocorrencias = [{ id: 'o1', numero: 'OC1', contaId: 'a1', ownerSF: 'SF1', tipo: 'transferencia', abertura: '2026-09-01', conclusao: '2026-09-15', noPrazo: true, recipiente: null, sync: true }];
+    const l = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'].lancamentos.find(x => x.tipo === 'transferido')!;
+    expect(l.valor).toBe(500); // 0,25 × 1.000 × 2
+    expect(l.motivos[0]).toContain('Matriz');
+  });
+  it('§6.2 carga do livro atual bloqueia o que já foi pago antes da plataforma', () => {
+    const ds = base(); ds.captacoes[0].assinado = true;
+    ds.pagosHistoricos = [{ tipo: 'captacao', comp: '2026-05', codCliente: '1001', endereco: 'Rua A, 10 Bloco B', cep: '06400-000', recipiente: 'B1000' }];
+    const l = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'].lancamentos.find(x => x.tipo === 'captacao')!;
+    expect(l.classificacao).toBe('bloqueado');
+  });
+  it('§5.2 posições por mês definem a meta da equipe; DSR por localidade', () => {
+    const ds = base(); ds.posicoesMes = { e1: { '2026-09': 5 } }; ds.dsrLocalidade = { Barueri: { '2026-09': 0.25 } };
+    const r = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'];
+    expect(r.resultados.find(x => x.profId === 's1')!.metaKg).toBe(15000);
+    expect(r.resultados.find(x => x.profId === 'c1')!.dsrPct).toBe(0.25);
+  });
+  it('Aditivo: consumo extra sobre (nova − anterior) e retirada por troca de fornecedor sem comissão', () => {
+    const ds = base(); ds.equipes[0].modulo = 'COM';
+    ds.ocorrencias = [
+      { id: 'x1', numero: 'N1', contaId: 'a1', ownerSF: 'SF1', tipo: 'consumo_extra', abertura: '2026-09-01', conclusao: '2026-09-10', noPrazo: true, baseKg: 2000, tancagemAnterior: 1500, precoKg: 10, sync: true },
+      { id: 'x2', numero: 'N2', contaId: 'a1', ownerSF: 'SF1', tipo: 'comodato', abertura: '2026-09-01', conclusao: '2026-09-10', noPrazo: true, valor: 5000, motivoRetirada: 'Troca de fornecedor', sync: true },
+    ];
+    const ls = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'].lancamentos;
+    expect(ls.find(x => x.tipo === 'consumo_extra')!.valor).toBe(600); // 500 kg × 10 × 12%
+    expect(ls.find(x => x.tipo === 'comodato')!.valor).toBe(0);
+  });
+  it('§4.4 dois registros do mesmo modelo no mesmo endereço viram uma linha quando a OS confirma', () => {
+    const ds = base(); ds.captacoes[0].assinado = true; ds.captacoes[0].qtd = 1; ds.captacoes[0].consumo = 1500;
+    ds.captacoes.push({ ...ds.captacoes[0], id: 'k2', contaId: 'a1' });
+    const ls = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09'])['2026-09'].lancamentos.filter(x => x.tipo === 'captacao');
+    expect(ls.length).toBe(1);
+    expect(ls[0].kgRanking).toBe(2000);
+    expect(ls[0].motivos.some(m => m.includes('somados'))).toBe(true);
+  });
+  it('§4.6 transferência entre equipes vale a partir da vigência', () => {
+    const ds = base();
+    ds.equipes.push({ id: 'e2', nome: 'Outra', modulo: 'COM', baseId: 'b1', regionalId: 'r1', supervisorId: 's1', posicoes: 2 });
+    ds.transferenciasEquipe = [{ profId: 'c1', equipeOrigem: 'e2', equipeDestino: 'e1', vigencia: '2026-10' }];
+    const r = calcularPeriodo(ds, () => VERSAO_INICIAL, ['2026-09', '2026-10']);
+    expect(r['2026-09'].resultados.find(x => x.profId === 'c1')!.equipeId).toBe('e2');
+    expect(r['2026-10'].resultados.find(x => x.profId === 'c1')!.equipeId).toBe('e1');
+  });
   it('Aditivo 2.2: reativação de condomínio ou com 5.000 kg/mês paga 20%', () => {
     expect(calcNovoNegocio('reativacao', 1000, 10, 0, PARAMS_PADRAO).valor).toBe(1200);
     expect(calcNovoNegocio('reativacao', 1000, 10, 0, PARAMS_PADRAO, { consumoKgMes: 6000 }).valor).toBe(2000);

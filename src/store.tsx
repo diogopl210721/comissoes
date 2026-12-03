@@ -21,7 +21,10 @@ export interface SyncInfo { data: string; autor: string | null; ids: string[]; n
 export interface Estado {
   ds: Dataset; versoes: RegraVersao[]; aprovacoes: Record<string, EventoAprov[]>;
   cargas: Carga[]; auditoria: Auditoria[]; autoSync: boolean; rhEnviados: string[]; syncs: SyncInfo[];
+  rhPagos?: string[]; contestacoes?: Contestacao[]; ajustes?: Ajuste[];
 }
+export interface Contestacao { id: string; comp: string; chave: string; lancId: string; profId: string; autor: string; texto: string; data: string; status: 'aberta' | 'aceita' | 'recusada'; resposta?: string; respondidoPor?: string }
+export interface Ajuste { id: string; comp: string; profId: string; equipeId: string; modulo: 'COM' | 'PV'; valor: number; motivo: string; autor: string; data: string; ref?: string }
 
 export type TipoPeriodo = 'dia' | '7d' | 'mes' | 'tri' | 'ano' | 'tudo' | 'custom';
 export interface Periodo { tipo: TipoPeriodo; ini: string; fim: string; comps: string[]; oficial: boolean; rotulo: string }
@@ -88,6 +91,23 @@ function estadoInicial(): Estado {
   return SEED;
 }
 
+/** Ajustes e estornos aprovados pelo ADM entram como lançamentos próprios, sem editar o histórico. */
+function aplicarAjustes(per: Record<string, ResultadoCompetencia>, ajustes: Ajuste[]) {
+  if (!ajustes.length) return per;
+  const out = { ...per };
+  for (const a of ajustes) {
+    const r = out[a.comp]; if (!r) continue;
+    const l: Lancamento = { id: `${a.comp}|ajuste|${a.id}`, comp: a.comp, profId: a.profId, equipeId: a.equipeId, modulo: a.modulo, tipo: 'ajuste', categoria: 'Ajustes', chave: `AJU|${a.id}`, parcela: '1/1', valor: a.valor,
+      classificacao: 'liberado', motivos: [a.motivo], regraVersao: '-', data: a.data.slice(0, 10), situacao: a.valor < 0 ? 'Estorno' : 'Ajuste',
+      memoria: { formula: 'Ajuste manual aprovado (não altera o histórico)', passos: [`${a.valor < 0 ? 'Estorno' : 'Ajuste'} de ${a.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })}: ${a.motivo}`], origem: [{ sistema: 'Plataforma', tipo: 'Ajuste', id: a.id, desc: a.ref ?? a.motivo }] } };
+    const resultados = r.resultados.some(x => x.profId === a.profId)
+      ? r.resultados.map(x => x.profId === a.profId ? { ...x, categorias: { ...x.categorias, Ajustes: (x.categorias.Ajustes ?? 0) + a.valor }, totalSemDSR: x.totalSemDSR + a.valor, total: Math.round((x.total + a.valor) * 100) / 100 } : x)
+      : [...r.resultados, { profId: a.profId, equipeId: a.equipeId, modulo: a.modulo, comp: a.comp, categorias: { Ajustes: a.valor }, totalSemDSR: a.valor, dsrPct: 0, dsr: 0, total: a.valor, bloqueados: 0, atencao: 0 }];
+    out[a.comp] = { ...r, lancamentos: [...r.lancamentos, l], resultados };
+  }
+  return out;
+}
+
 /** Aplica um evento ao estado (função pura: todos os aparelhos chegam ao mesmo resultado). */
 export function aplicar(s: Estado, e: Evento): Estado {
   const d = e.dados ?? {};
@@ -121,6 +141,11 @@ export function aplicar(s: Estado, e: Evento): Estado {
     case 'regra': return { ...s, versoes: [...s.versoes, d.versao], auditoria: aud('Regra alterada', `Versão ${d.versao.id} a partir de ${d.versao.vigenciaInicio}: ${d.versao.motivo}`) };
     case 'rh': return { ...s, rhEnviados: [...new Set([...s.rhEnviados, d.comp])], auditoria: aud('Enviar ao RH (demonstração)', `Competência ${d.comp}: nada foi enviado`) };
     case 'autoSync': return { ...s, autoSync: !!d.v };
+    case 'informarOcorrencias': return { ...s, ds: { ...ds, ocorrenciasSup: { ...ds.ocorrenciasSup, [d.equipeId]: { ...(ds.ocorrenciasSup[d.equipeId] ?? {}), [d.comp]: d.pct } } }, auditoria: aud('Ocorrências informadas', `${d.equipeId} · ${d.comp}: ${(d.pct * 100).toFixed(1)}% no prazo`) };
+    case 'contestar': return { ...s, contestacoes: [...(s.contestacoes ?? []), { id: e.uid, comp: d.comp, chave: d.chave, lancId: d.lancId, profId: d.profId, autor: e.autor ?? '', texto: d.texto, data: d.data ?? e.ts, status: 'aberta' }], auditoria: aud('Contestação', `${d.chave}: ${d.texto}`) };
+    case 'responderContestacao': return { ...s, contestacoes: (s.contestacoes ?? []).map(c => c.id === d.id ? { ...c, status: d.status, resposta: d.resposta, respondidoPor: e.autor ?? '' } : c), auditoria: aud('Contestação respondida', `${d.status}: ${d.resposta}`) };
+    case 'confirmarPagamento': return { ...s, rhPagos: [...new Set([...(s.rhPagos ?? []), d.comp])], auditoria: aud('Pagamento confirmado pelo RH', d.comp) };
+    case 'ajuste': return { ...s, ajustes: [...(s.ajustes ?? []), { id: e.uid, comp: d.comp, profId: d.profId, equipeId: d.equipeId, modulo: d.modulo, valor: d.valor, motivo: d.motivo, autor: e.autor ?? '', data: d.data ?? e.ts, ref: d.ref }], auditoria: aud('Ajuste lançado', `${d.profId} · ${d.comp}: ${d.valor} (${d.motivo})`) };
     default: return s;
   }
 }
@@ -171,6 +196,11 @@ interface Ctx {
   podeAprovar: (comp: string, eq: Equipe) => boolean;
   salvarRegra: (params: Params, vigencia: string, motivo: string) => void;
   enviarRH: (comp: string) => void; reiniciar: () => void;
+  informarOcorrencias: (comp: string, equipeId: string, pct: number) => void;
+  contestar: (l: Lancamento, texto: string) => void;
+  responderContestacao: (id: string, status: 'aceita' | 'recusada', resposta: string) => void;
+  confirmarPagamento: (comp: string) => void;
+  lancarAjuste: (a: { comp: string; profId: string; valor: number; motivo: string; ref?: string }) => void;
   toasts: Toast[]; toast: (t: string, tipo?: Toast['tipo'], sub?: string) => void;
   memoria: Lancamento | null; abrirMemoria: (l: Lancamento | null) => void;
   nav: string; ir: (r: string) => void;
@@ -188,6 +218,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const st = useMemo(() => ({ ...stCompleto, ds: filtrarModulos(stCompleto.ds) }), [stCompleto]);
   const [conexao, setConexao] = useState<Ctx['conexao']>('carregando');
   const transp = useRef<Transporte | null>(null);
+  const pendentes = useRef<Evento[]>([]);
   const vistos = useRef(new Set<string>());
   const eventos = useRef<Evento[]>([]);
   const [userId, setUserId] = useState<string | null>(() => { try { return sessionStorage.getItem(SESSAO); } catch { return null; } });
@@ -222,6 +253,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (async () => {
       const t = (await transporteApi(sala)) ?? (await transporteSupabase(sala)) ?? transporteLocal(sala);
       transp.current = t;
+      // eventos criados antes da conexão ficar pronta são enviados agora (não se perdem)
+      for (const e of pendentes.current.splice(0)) await t.publicar(e);
       const evs = await t.carregar();
       evs.forEach(e => vistos.current.add(e.uid));
       eventos.current = evs;
@@ -235,7 +268,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const publicar = useCallback((tipo: string, dados: any) => {
     const e: Evento = { uid: novoUid(), ts: new Date().toISOString(), tipo, dados: { ...dados, data: dados.data ?? agoraISO() }, autor: userIdRef.current };
     receber(e, false);
-    transp.current?.publicar(e);
+    if (transp.current) transp.current.publicar(e); else pendentes.current.push(e);
   }, [receber]);
   const userIdRef = useRef(userId); userIdRef.current = userId;
 
@@ -244,7 +277,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const user = useMemo(() => st.ds.profissionais.find(p => p.id === userId) ?? null, [st.ds.profissionais, userId]);
   const versaoDe = useCallback((c: string) => paramsDaCompetencia(st.versoes, c), [st.versoes]);
-  const periodo = useMemo(() => calcularPeriodo(st.ds, versaoDe, COMPS), [st.ds, versaoDe]);
+  const periodo = useMemo(() => aplicarAjustes(calcularPeriodo(st.ds, versaoDe, COMPS), st.ajustes ?? []), [st.ds, versaoDe, st.ajustes]);
 
   // ---- período ----
   const per: Periodo = useMemo(() => {
@@ -437,6 +470,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toast(`Regras versão ${v.id} publicadas, vigentes a partir de ${vigencia.split('-').reverse().join('/')}`);
   };
   const enviarRH = (c: string) => publicar('rh', { comp: c });
+  const informarOcorrencias = (comp: string, equipeId: string, pct: number) => publicar('informarOcorrencias', { comp, equipeId, pct });
+  const contestar = (l: Lancamento, texto: string) => publicar('contestar', { comp: l.comp, chave: l.chave, lancId: l.id, profId: l.profId, texto });
+  const responderContestacao = (id: string, status: 'aceita' | 'recusada', resposta: string) => publicar('responderContestacao', { id, status, resposta });
+  const confirmarPagamento = (c: string) => publicar('confirmarPagamento', { comp: c });
+  const lancarAjuste = (a: { comp: string; profId: string; valor: number; motivo: string; ref?: string }) => {
+    const p = st.ds.profissionais.find(x => x.id === a.profId);
+    publicar('ajuste', { ...a, equipeId: p?.equipeId ?? 'sem-equipe', modulo: p?.modulo ?? 'COM' });
+  };
   const setAutoSync = (v: boolean) => publicar('autoSync', { v });
   const reiniciar = async () => {
     await transp.current?.limpar();
@@ -464,7 +505,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     per, setTipoPeriodo: (t) => setTipoPer(t), setCustom: (ini, fim) => { setCustomSt([ini, fim]); setTipoPer('custom'); },
     periodo, versaoDe, login, logout, sync, sincronizar, setAutoSync, pendentesSync,
     criarConta, criarCaptacao, assinarContrato, informarNF, criarOS, concluirOS, criarOportunidade, criarOcorrencia, toggleRepresentante,
-    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, toasts, toast, memoria, abrirMemoria,
+    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, toasts, toast, memoria, abrirMemoria,
     nav, ir, escopo, conexao, sala, pulso,
     rota: nav.split('?')[0], q: (k: string) => new URLSearchParams(nav.split('?')[1] ?? '').get(k),
     irDia: (dia: string, destino = 'comissoes') => { setCustomSt([dia, dia]); setTipoPer('custom'); ir(destino); },

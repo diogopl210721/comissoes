@@ -93,3 +93,15 @@ export function paramsDaCompetencia(versoes: RegraVersao[], comp: string): Regra
 /** OS que validam a captação (especificação §4.2): central e nova instalação / virada. */
 export const MOTIVOS_CENTRAL = [1, 2, 3, 29, 45];
 export const MOTIVO_NOVA_INSTALACAO = 46;
+
+/** Segmento Condomínio pelo nome do cliente (especificação §4.5), com lista de exceções editável. */
+export const PALAVRAS_CONDOMINIO = ['condominio', 'condominios', 'edificio', 'residencial', 'residence', 'construtora', 'incorporadora', 'incorporacoes',
+  'empreendimento', 'empreendimentos', 'loteamento', 'spe', 'administradora de condominios', 'gestao condominial', 'sindico'];
+export const EXCECOES_CONDOMINIO: string[] = [];
+export function segmentoPeloNome(nome: string, atual: 'Empresa' | 'Condomínio' | 'Pessoa Física', excecoes = EXCECOES_CONDOMINIO) {
+  if (atual === 'Condomínio') return { segmento: atual, ajustado: false };
+  const n = ' ' + nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ') + ' ';
+  if (excecoes.some(e => n.includes(e.toLowerCase()))) return { segmento: atual, ajustado: false };
+  const achou = PALAVRAS_CONDOMINIO.find(w => n.includes(` ${w} `));
+  return achou ? { segmento: 'Condomínio' as const, ajustado: true, palavra: achou } : { segmento: atual, ajustado: false };
+}

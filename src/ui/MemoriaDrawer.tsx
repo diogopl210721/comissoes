@@ -1,12 +1,17 @@
-import { Cloud, Database, Cpu, Calculator, History } from 'lucide-react';
+import { useState } from 'react';
+import { Cloud, Database, Cpu, Calculator, History, MessageSquareWarning } from 'lucide-react';
 import { useApp } from '../store';
-import { Drawer, brl, ClassBadge, Tag, cx } from './ui';
+import { Drawer, brl, ClassBadge, Tag, cx, Btn, inputBase } from './ui';
 import { nomeProf, nomeEquipe } from '../derivados';
 import { nomeComp } from '../engine/calendario';
 
 export default function MemoriaDrawer() {
-  const { memoria: l, abrirMemoria, st, versaoDe } = useApp();
+  const { memoria: l, abrirMemoria, st, versaoDe, user, contestar, toast } = useApp();
+  const [texto, setTexto] = useState('');
+  const [abrindo, setAbrindo] = useState(false);
   if (!l) return null;
+  const minhas = (st.contestacoes ?? []).filter(c => c.chave === l.chave && c.comp === l.comp);
+  const podeContestar = user && (user.cargo === 'consultor' ? l.profId === user.id : user.cargo === 'supervisor' ? l.equipeId === user.equipeId : false);
   const v = st.versoes.find(x => x.id === l.regraVersao) ?? versaoDe(l.comp);
   const icone = (s: string) => s === 'Salesforce' ? <Cloud size={15} /> : s === 'TOTVS' ? <Database size={15} /> : <Cpu size={15} />;
   return (
@@ -52,6 +57,16 @@ export default function MemoriaDrawer() {
           ))}
         </div>
       </div>
+      {(podeContestar || minhas.length > 0) && (
+        <div className="mt-6 rounded-lg border border-amber-200 bg-amber-50/50 p-3 text-sm">
+          <div className="flex items-center gap-1.5 font-semibold text-slate-700"><MessageSquareWarning size={15} className="text-amber-600" />Contestação</div>
+          {minhas.map(c => <div key={c.id} className="mt-2 text-xs text-slate-600">"{c.texto}" · <b>{c.status}</b>{c.resposta && ` · resposta: ${c.resposta}`}</div>)}
+          {podeContestar && (abrindo ? <div className="mt-2 flex gap-2">
+            <input value={texto} onChange={e => setTexto(e.target.value)} placeholder="O que está errado neste lançamento?" className={inputBase + ' flex-1 py-1.5 text-sm'} />
+            <Btn tam="sm" onClick={() => { if (texto.trim().length < 5) { toast('Descreva o motivo da contestação', 'erro'); return; } contestar(l, texto.trim()); setTexto(''); setAbrindo(false); toast('Contestação registrada: o ADM vai analisar'); }}>Enviar</Btn>
+          </div> : <Btn className="mt-2" tam="sm" variante="secundario" onClick={() => setAbrindo(true)}>Contestar este lançamento</Btn>)}
+        </div>
+      )}
       <div className="mt-6 rounded-lg bg-slate-50 p-3 text-xs text-slate-600 space-y-1">
         <div className="flex items-center gap-1.5 font-semibold text-slate-700"><History size={14} />Rastreabilidade</div>
         <div>Equipe: {nomeEquipe(st.ds, l.equipeId)}</div>

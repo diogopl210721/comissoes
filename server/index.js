@@ -51,9 +51,19 @@ const corpo = req => new Promise((ok, erro) => { let t = ''; req.on('data', c =>
 const TIPOS = { '.html': 'text/html; charset=utf-8', '.json': 'application/json; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.svg': 'image/svg+xml', '.ico': 'image/x-icon' };
 
 let cache = { em: 0, dados: null };
+let ultimoHash = '';
 async function dataset() {
   if (cache.dados && Date.now() - cache.em < CACHE_SEG * 1000) return cache.dados;
-  cache = { em: Date.now(), dados: await montarDataset() };
+  const dados = await montarDataset();
+  // Registra cada carga diferente com hash (staging imutável · especificação §3.2)
+  const txt = JSON.stringify(dados);
+  const hash = crypto.createHash('sha256').update(txt).digest('hex');
+  if (hash !== ultimoHash) {
+    ultimoHash = hash;
+    const linhas = Object.values(dados).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0);
+    try { await consultar('insert into plataforma.cargas (hash, linhas) values ($1, $2)', [hash, linhas]); } catch (e) { console.error('cargas:', e.message); }
+  }
+  cache = { em: Date.now(), dados };
   return cache.dados;
 }
 
@@ -66,6 +76,7 @@ const servidor = http.createServer(async (req, res) => {
       return json(res, 200, { ok: true, banco: tipoBanco, msBanco: Date.now() - t0, versao: '1.0.0' });
     }
     if (p === '/api/dataset' && req.method === 'GET') return json(res, 200, await dataset());
+    if (p === '/api/cargas' && req.method === 'GET') return json(res, 200, await consultar('select id, hash, linhas, lida_em from plataforma.cargas order by id desc', []).then(l => l.slice(0, 100)));
     if (p === '/api/eventos' && req.method === 'GET') {
       const sala = url.searchParams.get('sala') || 'producao';
       const desde = Number(url.searchParams.get('desde') || 0);

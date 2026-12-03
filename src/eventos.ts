@@ -56,7 +56,11 @@ export async function transporteSupabase(sala: string): Promise<Transporte | nul
   if (!SUPABASE.ativo) return null;
   try {
     const sb = createClient(SUPABASE.url, SUPABASE.chave, { auth: { persistSession: false } });
-    const teste = await sb.from('cgp_eventos').select('id').eq('sala', sala).limit(1);
+    // Rede corporativa pode bloquear o Supabase: se não responder em 4 s, segue no modo local.
+    const teste = await Promise.race([
+      sb.from('cgp_eventos').select('id').eq('sala', sala).limit(1),
+      new Promise<{ error: Error }>(ok => setTimeout(() => ok({ error: new Error('tempo esgotado') }), 4000)),
+    ]);
     if (teste.error) return null;
     let canal: RealtimeChannel | null = null;
     const conv = (r: any): Evento => ({ uid: r.dados?.__uid ?? String(r.id), ts: r.criado_em, tipo: r.tipo, dados: r.dados, autor: r.autor });

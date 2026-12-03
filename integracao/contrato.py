@@ -137,6 +137,25 @@ TABELAS = [
    ('equipe_id', T(20), True, 'Equipe', 'Comercial', 'COM-ARA'),
    ('competencia', T(7), True, 'Mês AAAA-MM', 'Comercial', '2026-11'),
    ('posicoes', INT, True, 'Número de posições (meta da equipe = posições × 3.000 kg)', 'Comercial', '3')]),
+ ('transferencias_equipe', 'Transferências entre equipes', 'Comercial (cadastro)', 'Fase 1', ['matricula', 'vigencia'], [
+   ('matricula', T(20), True, 'Matrícula do consultor', 'Comercial', '2321'),
+   ('equipe_origem', T(20), True, 'Equipe de origem', 'Comercial', 'COM-BAR'),
+   ('equipe_destino', T(20), True, 'Equipe de destino', 'Comercial', 'COM-ARA'),
+   ('vigencia', T(7), True, 'Mês a partir do qual vale (AAAA-MM)', 'Comercial', '2026-10'),
+   ('observacao', T(200), False, 'Observação para os rankings', 'Comercial', '')]),
+ ('pagamentos_historicos', 'Pagamentos já feitos antes da plataforma (carga inicial do livro)', 'Livro atual (planilha)', 'Fase 1', ['tipo', 'chave_origem', 'parcela'], [
+   ('tipo', T(20), True, "'captacao', 'transferido', 'pecas' ou 'acordo'", 'Livro atual', 'captacao'),
+   ('chave_origem', T(200), True, 'Identificador do item pago (nº ocorrência, proposta, acordo ou cód. cliente + recipiente)', 'Livro atual', '30215|B190'),
+   ('parcela', T(5), True, "'1/1', '1/2' ou '2/2'", 'Livro atual', '1/1'),
+   ('competencia', T(7), True, 'Mês em que foi pago', 'Livro atual', '2026-05'),
+   ('codigo_cliente', T(20), False, 'Cliente TOTVS (captação)', 'Livro atual', '30215'),
+   ('endereco', T(200), False, 'Endereço de entrega (captação)', 'Livro atual', 'Rua das Araucárias, 120'),
+   ('cep', T(9), False, 'CEP (captação)', 'Livro atual', '83705-000'),
+   ('recipiente', T(20), False, 'Equipamento (captação)', 'Livro atual', 'B190'),
+   ('ocorrencia', T(20), False, 'Nº da ocorrência (transferido)', 'Livro atual', ''),
+   ('proposta', T(40), False, 'Nº da proposta (peças)', 'Livro atual', ''),
+   ('os_numero', T(20), False, 'OS (peças)', 'Livro atual', ''),
+   ('acordo', T(20), False, 'Nº do acordo ESOS0306', 'Livro atual', '')]),
  ('recipientes', 'Capacidade dos recipientes', 'TOTVS (cadastro de itens)', 'Fase 1', ['codigo'], [
    ('codigo', T(20), True, 'Código do recipiente', 'TOTVS', 'P190'),
    ('capacidade_kg', NUM, True, 'Capacidade em kg', 'TOTVS', '190')]),
@@ -168,6 +187,14 @@ create table if not exists plataforma.eventos (
 );
 create index if not exists eventos_sala_id on plataforma.eventos (sala, id);
 
+-- Cada leitura do schema entrada fica registrada com hash (permite saber com qual carga cada fechamento foi feito).
+create table if not exists plataforma.cargas (
+  id bigint generated always as identity primary key,
+  hash varchar(64) not null,
+  linhas integer not null,
+  lida_em timestamp not null default now()
+);
+
 -- Somente para o servidor de referência (login local). Em produção use o AD / Microsoft Entra.
 create table if not exists plataforma.usuarios (
   matricula varchar(20) primary key,
@@ -188,6 +215,14 @@ CREATE TABLE plataforma.eventos (
   dados nvarchar(max) NOT NULL DEFAULT '{}',
   autor nvarchar(20) NULL,
   criado_em datetime2 NOT NULL DEFAULT sysdatetime()
+);
+GO
+IF OBJECT_ID('plataforma.cargas') IS NULL
+CREATE TABLE plataforma.cargas (
+  id bigint IDENTITY(1,1) PRIMARY KEY,
+  hash nvarchar(64) NOT NULL,
+  linhas int NOT NULL,
+  lida_em datetime2 NOT NULL DEFAULT sysdatetime()
 );
 GO
 IF OBJECT_ID('plataforma.usuarios') IS NULL

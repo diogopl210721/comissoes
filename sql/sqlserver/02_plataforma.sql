@@ -12,6 +12,14 @@ CREATE TABLE plataforma.eventos (
   criado_em datetime2 NOT NULL DEFAULT sysdatetime()
 );
 GO
+IF OBJECT_ID('plataforma.cargas') IS NULL
+CREATE TABLE plataforma.cargas (
+  id bigint IDENTITY(1,1) PRIMARY KEY,
+  hash nvarchar(64) NOT NULL,
+  linhas int NOT NULL,
+  lida_em datetime2 NOT NULL DEFAULT sysdatetime()
+);
+GO
 IF OBJECT_ID('plataforma.usuarios') IS NULL
 CREATE TABLE plataforma.usuarios (
   matricula nvarchar(20) PRIMARY KEY,
