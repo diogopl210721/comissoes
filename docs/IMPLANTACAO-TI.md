@@ -79,12 +79,27 @@ Sirva a pasta `dist/` como site estático e implemente as quatro rotas de `docs/
 | `apiUrl` | Endereço da API. `./api` quando site e API estão no mesmo servidor |
 | `aoVivo` | `api`: consulta a cada N segundos, sem serviço extra. `supabase`: Realtime. `local`: só o próprio navegador |
 | `modulos` | `["COM"]` agora; `["COM","PV"]` quando o Pós-Vendas for liberado |
-| `login` | `api` (produção) ou `demo` (senha única de teste) |
+| `login` | `microsoft` (conta da empresa, sem senha), `api` (e-mail e senha no servidor) ou `demo` (senha única de teste). Com o servidor de referência, vira `microsoft` sozinho quando as variáveis `MS_*` estão preenchidas |
 | `faixa` | Texto de aviso no topo, por exemplo "HOMOLOGAÇÃO". Vazio = sem faixa |
 
 Com o servidor de referência, o `config.json` é opcional: se ele não existir, o servidor entrega a configuração de produção a partir das variáveis de ambiente.
 
 ## 5. Login e permissões
+
+**Padrão: conta Microsoft da empresa, sem senha.** A pessoa clica em "Entrar com a conta Microsoft da empresa". Se já estiver logada no Windows ou no Office, entra direto; senão, faz o login na tela da própria Microsoft. A plataforma recebe o e-mail corporativo e acha a pessoa no cadastro do RH (`entrada.profissionais.email`). Quem não está no cadastro não entra. Quem sai da empresa perde o acesso junto com a conta Microsoft.
+
+**Cadastro do aplicativo no Microsoft Entra (cerca de 5 minutos, feito pela TI):**
+
+1. Entre em https://entra.microsoft.com → **Aplicativos → Registros de aplicativo → Novo registro**.
+2. Nome: `Consigaz Comissões`. Tipos de conta: **somente contas deste diretório organizacional**.
+3. URI de redirecionamento: plataforma **Web**, endereço `https://<endereço da plataforma>/api/entrar/microsoft/retorno`.
+4. Em **Certificados e segredos → Novo segredo do cliente**, copie o **valor** do segredo.
+5. Na tela **Visão geral**, copie o **ID do diretório (locatário)** e o **ID do aplicativo (cliente)**.
+6. Preencha no servidor: `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` e `URL_PUBLICA`. Não é preciso mudar mais nada: a tela de entrada passa a mostrar o botão da Microsoft.
+
+As permissões são as padrão do registro (`openid`, `profile`, `email`). A plataforma não lê caixa de e-mail nem arquivos.
+
+**Outras formas (contingência ou homologação):**
 
 - **Senha local:** `node server/criar-usuario.js <matrícula> <login> <senha>` grava em `plataforma.usuarios` com hash scrypt. Serve para homologação.
 - **SSO por cabeçalho:** com o site atrás do IIS (autenticação Windows), do Azure App Service ou de um proxy de SSO, defina `CABECALHO_SSO` com o nome do cabeçalho que traz o e-mail. A plataforma encontra a matrícula pelo e-mail em `entrada.profissionais`.

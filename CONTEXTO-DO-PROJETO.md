@@ -59,6 +59,10 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
   - abas "Não considerados" e "Alertas" no fechamento.
 - **Testes:** 36 testes do motor.
 
+## 2d. Login
+
+O login é com a **conta Microsoft da empresa**, sem senha. A pessoa entra com o e-mail corporativo e a plataforma a encontra no cadastro do RH. Para ligar, a TI cadastra o aplicativo no Microsoft Entra (passo a passo em `docs/IMPLANTACAO-TI.md`, seção 5) e preenche 4 variáveis no servidor.
+
 ## 3. Perfis e permissões
 
 | Perfil | Menu | Escopo |

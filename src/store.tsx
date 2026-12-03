@@ -340,7 +340,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     ir('painel');
     return null;
   };
-  const logout = () => { setUserId(null); try { sessionStorage.removeItem(SESSAO); } catch { /* */ } };
+  const logout = () => {
+    setUserId(null); try { sessionStorage.removeItem(SESSAO); } catch { /* */ }
+    if (CONFIG.fonte === 'api') fetch(api('/sair'), { method: 'POST', credentials: 'include' }).catch(() => {});
+  };
+  // Volta do login da Microsoft: o servidor já abriu a sessão; aqui só descobrimos quem é.
+  useEffect(() => {
+    if (CONFIG.fonte !== 'api' || userId) return;
+    fetch(api('/eu'), { credentials: 'include', cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
+      if (j?.profId && st.ds.profissionais.some(p => p.id === j.profId)) {
+        setUserId(j.profId); try { sessionStorage.setItem(SESSAO, j.profId); history.replaceState(null, '', location.pathname + '#painel'); } catch { /* */ }
+      }
+    }).catch(() => {});
+  }, []); // eslint-disable-line
 
   const pendentesSync = useMemo(() => {
     const d = st.ds;

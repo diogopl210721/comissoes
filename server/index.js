@@ -13,6 +13,7 @@ import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { conectar, consultar, inserirEvento, tipoBanco } from './banco.js';
 import { montarDataset } from './dataset.js';
+import { microsoftAtivo, inicioLogin, concluirLogin } from './microsoft.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = Number(process.env.PORTA || 8080);
@@ -24,8 +25,8 @@ const RETENCAO = Number(process.env.RETENCAO_CARGAS || 400); // quantas fotos de
 
 const CONFIG_PADRAO = {
   fonte: 'api', apiUrl: './api', aoVivo: 'api', intervaloSegundos: 5, hoje: process.env.DATA_REFERENCIA || '',
-  modulos: (process.env.MODULOS || 'COM').split(',').map(x => x.trim()).filter(Boolean),
-  login: 'api', faixa: process.env.FAIXA || '',
+  modulos: (process.env.MODULOS || 'COM,PV').split(',').map(x => x.trim()).filter(Boolean),
+  login: microsoftAtivo() ? 'microsoft' : 'api', faixa: process.env.FAIXA || '',
 };
 
 // ---------- sessão (cookie assinado) ----------
@@ -33,6 +34,12 @@ const assinar = v => `${v}.${crypto.createHmac('sha256', SEGREDO).update(v).dige
 const verificar = c => { if (!c) return null; const i = c.lastIndexOf('.'); const v = c.slice(0, i); return assinar(v) === c ? v : null; };
 const cookie = req => Object.fromEntries((req.headers.cookie || '').split(';').map(x => x.trim().split('=').map(decodeURIComponent)).filter(x => x[0]));
 const sessao = req => verificar(cookie(req).cgp_sessao);
+const cookieSessao = (req, matricula) => {
+  const seguro = (req.headers['x-forwarded-proto'] || '').includes('https') || (process.env.URL_PUBLICA || '').startsWith('https') ? '; Secure' : '';
+  return `cgp_sessao=${encodeURIComponent(assinar(String(matricula)))}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${seguro}`;
+};
+const matriculaPorEmail = async (email) => (await consultar('select matricula from entrada.profissionais where lower(email) = lower($1)', [String(email)]))[0]?.matricula ?? null;
+const siteBase = () => (process.env.URL_PUBLICA || '').replace(/\/$/, '') || '';
 
 // ---------- senha (scrypt) ----------
 export function hashSenha(senha) {
@@ -107,8 +114,7 @@ const servidor = http.createServer(async (req, res) => {
       let matricula = null;
       const sso = CAB_SSO && req.headers[CAB_SSO];
       if (sso) {
-        const r = await consultar('select matricula from entrada.profissionais where lower(email) = lower($1)', [String(sso)]);
-        matricula = r[0]?.matricula ?? null;
+        matricula = await matriculaPorEmail(sso);
       } else {
         const { usuario, senha } = await corpo(req);
         const u = String(usuario || '').trim().toLowerCase();
@@ -116,9 +122,33 @@ const servidor = http.createServer(async (req, res) => {
         if (r[0] && conferirSenha(String(senha || ''), r[0].senha_hash)) matricula = r[0].matricula;
       }
       if (!matricula) return json(res, 401, { erro: 'Usuário ou senha inválidos' });
-      const seguro = (req.headers['x-forwarded-proto'] || '').includes('https') ? '; Secure' : '';
-      return json(res, 200, { profId: String(matricula) }, { 'Set-Cookie': `cgp_sessao=${encodeURIComponent(assinar(String(matricula)))}; HttpOnly; SameSite=Lax; Path=/; Max-Age=43200${seguro}` });
+      return json(res, 200, { profId: String(matricula) }, { 'Set-Cookie': cookieSessao(req, matricula) });
     }
+    // ---------- login Microsoft (sem senha) ----------
+    if (p === '/api/entrar/microsoft' && req.method === 'GET') {
+      if (!microsoftAtivo()) return json(res, 404, { erro: 'Login Microsoft não configurado' });
+      const { url: destino, state, nonce } = inicioLogin();
+      res.writeHead(302, { Location: destino, 'Set-Cookie': `cgp_ms=${state}.${nonce}; HttpOnly; SameSite=Lax; Path=/; Max-Age=600` });
+      return res.end();
+    }
+    if (p === '/api/entrar/microsoft/retorno' && req.method === 'GET') {
+      const volta = (erro) => { res.writeHead(302, { Location: `${siteBase()}/?erro=${encodeURIComponent(erro)}`, 'Set-Cookie': 'cgp_ms=; Path=/; Max-Age=0' }); res.end(); };
+      try {
+        const [state, nonce] = String(cookie(req).cgp_ms || '').split('.');
+        if (url.searchParams.get('error')) return volta(url.searchParams.get('error_description') || 'Login cancelado');
+        if (!state || state !== url.searchParams.get('state')) return volta('Login expirado: tente de novo');
+        const { email } = await concluirLogin(url.searchParams.get('code'), nonce);
+        const matricula = await matriculaPorEmail(email);
+        if (!matricula) return volta(`O e-mail ${email} não está no cadastro do RH da plataforma`);
+        res.writeHead(302, { Location: `${siteBase()}/`, 'Set-Cookie': [cookieSessao(req, matricula), 'cgp_ms=; Path=/; Max-Age=0'] });
+        return res.end();
+      } catch (e) { return volta(String(e.message || e)); }
+    }
+    if (p === '/api/eu' && req.method === 'GET') {
+      const m = sessao(req);
+      return m ? json(res, 200, { profId: m }) : json(res, 401, { erro: 'Sem sessão' });
+    }
+    if (p === '/api/sair' && req.method === 'POST') return json(res, 200, { ok: true }, { 'Set-Cookie': 'cgp_sessao=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0' });
     if (p.startsWith('/api/')) return json(res, 404, { erro: 'Rota não encontrada' });
 
     // ---------- site ----------

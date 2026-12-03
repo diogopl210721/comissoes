@@ -63,6 +63,25 @@ paths:
       responses:
         '200': { description: Mesmo formato de /dataset }
         '401': { description: Sem sessão }
+  /entrar/microsoft:
+    get:
+      summary: Abre a tela de login da Microsoft (Entra ID). Ao voltar, a sessão já está aberta
+      responses:
+        '302': { description: Redireciona para a Microsoft }
+  /entrar/microsoft/retorno:
+    get:
+      summary: Retorno da Microsoft; acha a pessoa pelo e-mail corporativo e abre a sessão
+      responses:
+        '302': { description: Volta para o site (com ?erro= se o e-mail não estiver no cadastro) }
+  /eu:
+    get:
+      summary: Quem está logado nesta sessão
+      responses:
+        '200': { description: '{ profId }' }
+        '401': { description: Sem sessão }
+  /sair:
+    post:
+      summary: Encerra a sessão
   /login:
     post:
       summary: Valida o usuário e abre a sessão (cookie HttpOnly)

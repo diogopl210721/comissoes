@@ -16,8 +16,8 @@ export interface Config {
   hoje: string;
   /** Módulos visíveis */
   modulos: ('COM' | 'PV')[];
-  /** 'demo' = senha única de teste; 'api' = a API valida o login (AD, Microsoft, etc.) */
-  login: 'demo' | 'api';
+  /** 'demo' = senha única de teste; 'api' = e-mail e senha validados pelo servidor; 'microsoft' = conta Microsoft da empresa, sem senha */
+  login: 'demo' | 'api' | 'microsoft';
   /** Texto da faixa superior. Vazio = sem faixa. */
   faixa: string;
 }
