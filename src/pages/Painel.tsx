@@ -182,7 +182,7 @@ function PainelGestor() {
 
       <div className="grid xl:grid-cols-3 gap-4">
         <Card className="xl:col-span-2 entrar entrar-2">
-          <div className="flex items-center justify-between mb-3"><div className="font-semibold text-slate-800">Evolução das comissões</div><span className="text-xs text-slate-500">{per.rotulo} · clique num ponto para ver os lançamentos</span></div>
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-0.5 mb-3"><div className="font-semibold text-slate-800">Evolução das comissões</div><span className="text-xs text-slate-500">{per.rotulo} · clique num ponto para ver os lançamentos</span></div>
           <div className="h-72 cursor-pointer">
             <ResponsiveContainer>
               <AreaChart data={d.serie} margin={{ left: 0, right: 8, top: 8 }} onClick={(e: any) => { const k = e?.activePayload?.[0]?.payload?.k; if (!k) return; if (k.length === 10) irDia(k); else { setCompG(k); ir('comissoes'); } }}>
@@ -393,7 +393,7 @@ function PainelConsultor() {
           </div>
         </Card>
         <Card className="lg:col-span-2 entrar entrar-4" pad={false}>
-          <div className="px-4 pt-4 pb-2 font-semibold text-slate-800 flex items-center justify-between">Lançamentos <span className="text-xs font-normal text-slate-500">{per.rotulo}</span></div>
+          <div className="px-4 pt-4 pb-2 font-semibold text-slate-800 flex flex-wrap items-baseline justify-between gap-x-3">Lançamentos <span className="text-xs font-normal text-slate-500">{per.rotulo}</span></div>
           <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto">
             {ls.length === 0 && <div className="p-4 text-sm text-slate-500">Nenhum lançamento neste período.</div>}
             {ls.map(l => (
@@ -431,23 +431,23 @@ export function ModoTV() {
   const top = st.ds.profissionais.filter(p => p.cargo === 'consultor' && p.modulo === 'COM' && !p.desligado).map(p => ({ p, kg: per.comps.reduce((s, c) => s + (periodo[c].resultados.find(x => x.profId === p.id)?.kgRanking ?? 0), 0) })).sort((a, b) => b.kg - a.kg).slice(0, 5);
   return (
     <div className="fixed inset-0 z-[55] bg-[radial-gradient(ellipse_at_top_left,#0b2a5c_0%,#050b1a_60%)] text-white overflow-y-auto">
-      <div className="max-w-[1700px] mx-auto p-6 lg:p-8 space-y-5">
+      <div className="max-w-[1700px] mx-auto p-4 sm:p-6 lg:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-4"><span className="text-2xl font-black tracking-tight"><span className="text-flame">◆</span> CONSIGAZ <span className="font-light text-cg-200">Comissões</span></span><AoVivo escuro texto="Ao vivo" /><span className="text-sm text-slate-400">{per.rotulo} · simulação</span></div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0"><span className="text-xl sm:text-2xl font-black tracking-tight"><span className="text-flame">◆</span> CONSIGAZ <span className="font-light text-cg-200">Comissões</span></span><AoVivo escuro texto="Ao vivo" /><span className="text-sm text-slate-400">{per.rotulo} · simulação</span></div>
           <div className="flex gap-2"><button onClick={tela} className="rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-sm inline-flex items-center gap-2"><Maximize2 size={15} />Tela cheia</button><button onClick={() => { try { document.exitFullscreen?.(); } catch { /* */ } ir('painel'); }} className="rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-sm inline-flex items-center gap-2"><X size={15} />Sair</button></div>
         </div>
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {([
             ['Comissões do período', <Contador key="a" valor={d.res.total} formato={fmtBRL0} />, 'comissoes'],
             ['Kg captado', <Contador key="b" valor={d.res.kg} formato={v => `${num(v)} kg`} />, 'comercial?aba=ranking'],
             ['Lançamentos automáticos', <Contador key="c" valor={d.lsPer.length} formato={v => num(v)} />, 'comissoes'],
             ['Digitações manuais', <span key="d" className="text-emerald-300">0</span>, 'integracoes'],
           ] as [string, React.ReactNode, string][]).map(([t, v, r], i) => (
-            <button key={i} onClick={() => sair(r)} className={`entrar entrar-${i + 1} text-left rounded-3xl bg-white/[.06] hover:bg-white/[.1] transition border border-white/10 p-5 backdrop-blur`}><div className="text-sm text-slate-400">{t}</div><div className="text-3xl lg:text-5xl font-bold mt-2">{v}</div></button>
+            <button key={i} onClick={() => sair(r)} className={`entrar entrar-${i + 1} text-left min-w-0 rounded-3xl bg-white/[.06] hover:bg-white/[.1] transition border border-white/10 p-5 backdrop-blur`}><div className="text-sm text-slate-400">{t}</div><div className="text-2xl sm:text-3xl lg:text-5xl font-bold mt-2 break-words">{v}</div></button>
           ))}
         </div>
         <div className="grid lg:grid-cols-3 gap-4">
-          <div className="lg:col-span-2 rounded-3xl bg-white/[.06] border border-white/10 p-5">
+          <div className="lg:col-span-2 min-w-0 rounded-3xl bg-white/[.06] border border-white/10 p-4 sm:p-5">
             <div className="font-semibold mb-3 text-slate-200">Evolução</div>
             <div className="h-72">
               <ResponsiveContainer>

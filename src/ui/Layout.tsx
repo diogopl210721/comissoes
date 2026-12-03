@@ -57,22 +57,22 @@ const OPCOES: { v: TipoPeriodo; t: string }[] = [
 export function BarraPeriodo() {
   const { per, setTipoPeriodo, setCustom, comps, comp, setComp } = useApp();
   return (
-    <div className="flex items-center gap-2 overflow-x-auto no-scrollbar">
-      <div className="inline-flex rounded-xl bg-slate-100 p-1 shrink-0">
+    <div className="flex flex-wrap items-center gap-2 min-w-0">
+      <div className="grid grid-cols-4 md:inline-flex w-full md:w-auto rounded-xl bg-slate-100 p-1 md:shrink-0">
         {OPCOES.map(o => (
-          <button key={o.v} onClick={() => setTipoPeriodo(o.v)} className={cx('px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition', per.tipo === o.v ? 'bg-white text-cg shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>
+          <button key={o.v} onClick={() => setTipoPeriodo(o.v)} className={cx('px-1 md:px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition', per.tipo === o.v ? 'bg-white text-cg shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>
         ))}
       </div>
       {(per.tipo === 'mes' || per.tipo === 'tri' || per.tipo === 'ano') && (
-        <select value={comp} onChange={e => { const t = per.tipo; setComp(e.target.value); if (t !== 'mes') setTipoPeriodo(t); }} className="shrink-0 min-w-[140px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700">
+        <select value={comp} onChange={e => { const t = per.tipo; setComp(e.target.value); if (t !== 'mes') setTipoPeriodo(t); }} className="flex-1 md:flex-none min-w-0 md:min-w-[140px] rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-xs font-semibold text-slate-700">
           {[...comps].reverse().map(c => <option key={c} value={c}>{nomeComp(c, true)}</option>)}
         </select>
       )}
       {per.tipo === 'custom' && (
-        <div className="flex items-center gap-1 shrink-0">
-          <input type="date" min="2025-12-01" max="2026-11-30" value={per.ini} onChange={e => setCustom(e.target.value, per.fim)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
+        <div className="flex items-center gap-1 flex-1 min-w-0">
+          <input type="date" min="2025-12-01" max="2026-11-30" value={per.ini} onChange={e => setCustom(e.target.value, per.fim)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-xs" />
           <span className="text-xs text-slate-400">a</span>
-          <input type="date" min="2025-12-01" max="2026-11-30" value={per.fim} onChange={e => setCustom(per.ini, e.target.value)} className="rounded-lg border border-slate-300 px-2 py-1 text-xs" />
+          <input type="date" min="2025-12-01" max="2026-11-30" value={per.fim} onChange={e => setCustom(per.ini, e.target.value)} className="min-w-0 flex-1 rounded-lg border border-slate-300 px-2 py-1 text-xs" />
         </div>
       )}
       <span className={cx('shrink-0 text-[11px] font-medium rounded-full px-2 py-1', per.oficial ? 'bg-emerald-50 text-emerald-700' : 'bg-sky-50 text-sky-700')} title={per.oficial ? 'Soma dos fechamentos mensais oficiais' : 'Produção por data; a comissão oficial fecha por mês'}>

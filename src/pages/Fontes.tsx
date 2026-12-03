@@ -239,24 +239,24 @@ export function SimTotvs() {
         {aba === 'os' && <><Segmentado opcoes={[{ v: 'abertas', t: 'Abertas' }, { v: 'todas', t: 'Todas' }]} valor={so} onChange={setSo} /><input className={inputBase + ' w-full sm:w-64'} placeholder="Nº OS, cliente ou representante" value={q} onChange={e => setQ(e.target.value)} /></>}
       </div>
       <Card pad={false} className="border-teal-100">
-        {aba === 'os' && <div className="overflow-x-auto"><table className="min-w-full"><thead><tr>{['Nr Ordem', 'Cód. cliente', 'Cliente', 'Motivo', 'Descrição do item', 'Qt remessa', 'Representante', 'Situação', 'Dt conclusão serviço', ''].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
+        {aba === 'os' && <><Tabela><thead><tr>{['Nr Ordem', 'Cód. cliente', 'Cliente', 'Motivo', 'Descrição do item', 'Qt remessa', 'Representante', 'Situação', 'Dt conclusão serviço', ''].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
           <tbody>{oss.slice(0, 200).map(o => (
             <tr key={o.nr} className={cx(!o.sync && 'bg-amber-50/60', 'hover:bg-teal-50/30')}>
               <td className={cel + ' font-mono'}>{o.nr}</td><td className={cel + ' font-mono'}>{o.codCliente}</td><td className={cel + ' max-w-[200px] truncate'}>{nomeCli(o.codCliente)}</td><td className={cel}>{o.motivo}{o.motivo === 46 ? ' · nova instalação' : [1, 2, 3, 29, 45].includes(o.motivo) ? ' · central' : ' · serviço'}</td>
               <td className={cel}>{o.item}</td><td className={cel + ' text-right'}>{o.qt}</td><td className={cel}>{o.codRepres} · {ds.profissionais.find(p => p.codTotvs === o.codRepres)?.nome ?? <span className="text-red-600">não cadastrado</span>}</td>
               <td className={cel}>{o.dtConclusao ? <Tag cor="green">{o.situacao}</Tag> : <Tag cor="amber">Aberta</Tag>}</td><td className={cel + ' tabular-nums'}>{dataBR(o.dtConclusao)}</td>
               <td className={cel}>{!o.dtConclusao && user?.cargo !== 'presidente' && <Btn tam="sm" onClick={() => concluirOS(o.nr)}><CheckCircle2 size={13} />Concluir hoje</Btn>}</td>
-            </tr>))}</tbody></table>{oss.length === 0 && <div className="p-6 text-sm text-slate-500 text-center">Nenhuma OS {so === 'abertas' ? 'aberta' : ''} no seu escopo.</div>}</div>}
-        {aba === 'acordos' && <div className="overflow-x-auto"><table className="min-w-full"><thead><tr>{['Acordo', 'Cliente', 'Situação', 'Data conclusão', 'Valor serviço', 'Representante'].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
+            </tr>))}</tbody></Tabela>{oss.length === 0 && <div className="p-6 text-sm text-slate-500 text-center">Nenhuma OS {so === 'abertas' ? 'aberta' : ''} no seu escopo.</div>}</>}
+        {aba === 'acordos' && <Tabela><thead><tr>{['Acordo', 'Cliente', 'Situação', 'Data conclusão', 'Valor serviço', 'Representante'].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
           <tbody>{ds.oportunidades.filter(o => ds.contas.find(c => c.id === o.contaId)?.segmento === 'Condomínio' && visRep(ds.profissionais.find(p => p.codSF === o.ownerSF)?.codTotvs ?? '')).slice(-120).reverse().map(o => { const os = ds.os.find(x => x.nr === o.osRef); return (
-            <tr key={o.id}><td className={cel + ' font-mono'}>{o.proposta.replace('PROP', 'AC')}</td><td className={cel}>{ds.contas.find(c => c.id === o.contaId)?.nome}</td><td className={cel}>{os?.dtConclusao ? 'Atendida' : 'Pendente'}</td><td className={cel}>{dataBR(os?.dtConclusao)}</td><td className={cel + ' text-right tabular-nums'}>{brl(o.valor)}</td><td className={cel}>{ds.profissionais.find(p => p.codSF === o.ownerSF)?.codTotvs}</td></tr>); })}</tbody></table></div>}
-        {aba === 'rep' && <div className="overflow-x-auto"><table className="min-w-full"><thead><tr>{['Cod Repres', 'Nome', 'Departamento', 'Supervisor', 'Ativo', ''].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
+            <tr key={o.id}><td className={cel + ' font-mono'}>{o.proposta.replace('PROP', 'AC')}</td><td className={cel}>{ds.contas.find(c => c.id === o.contaId)?.nome}</td><td className={cel}>{os?.dtConclusao ? 'Atendida' : 'Pendente'}</td><td className={cel}>{dataBR(os?.dtConclusao)}</td><td className={cel + ' text-right tabular-nums'}>{brl(o.valor)}</td><td className={cel}>{ds.profissionais.find(p => p.codSF === o.ownerSF)?.codTotvs}</td></tr>); })}</tbody></Tabela>}
+        {aba === 'rep' && <Tabela><thead><tr>{['Cod Repres', 'Nome', 'Departamento', 'Supervisor', 'Ativo', ''].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
           <tbody>{ds.representantes.filter(r => visRep(r.cod)).map(r => (
             <tr key={r.cod}><td className={cel + ' font-mono'}>{r.cod}</td><td className={cel}>{r.nome}</td><td className={cel}>{r.departamento}</td><td className={cel}>{r.supervisorCod ?? '—'}</td><td className={cel}>{r.ativo ? <Tag cor="green">Sim</Tag> : <Tag cor="red">Não</Tag>}</td>
-              <td className={cel}>{user?.cargo === 'admin' && <Btn tam="sm" variante="secundario" onClick={() => toggleRepresentante(r.cod)}>{r.ativo ? 'Inativar' : 'Ativar'}</Btn>}</td></tr>))}</tbody></table></div>}
-        {aba === 'fat' && <div className="overflow-x-auto"><table className="min-w-full"><thead><tr>{['Representante', 'Competência', 'Kg faturado', 'Valor', 'Custo', 'Lucro bruto'].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
+              <td className={cel}>{user?.cargo === 'admin' && <Btn tam="sm" variante="secundario" onClick={() => toggleRepresentante(r.cod)}>{r.ativo ? 'Inativar' : 'Ativar'}</Btn>}</td></tr>))}</tbody></Tabela>}
+        {aba === 'fat' && <Tabela><thead><tr>{['Representante', 'Competência', 'Kg faturado', 'Valor', 'Custo', 'Lucro bruto'].map(h => <th key={h} className={cab}>{h}</th>)}</tr></thead>
           <tbody>{ds.faturamento.filter(f => visRep(f.codRepres)).slice(-64).reverse().map(f => (
-            <tr key={f.codRepres + f.mes}><td className={cel}>{f.codRepres} · {ds.profissionais.find(p => p.codTotvs === f.codRepres)?.nome}</td><td className={cel}>{nomeComp(f.mes)}</td><td className={cel + ' text-right tabular-nums'}>{num(f.kg)}</td><td className={cel + ' text-right tabular-nums'}>{brl(f.valor)}</td><td className={cel + ' text-right tabular-nums'}>{brl(f.custo)}</td><td className={cel + ' text-right tabular-nums font-medium'}>{brl(f.valor - f.custo)}</td></tr>))}</tbody></table></div>}
+            <tr key={f.codRepres + f.mes}><td className={cel}>{f.codRepres} · {ds.profissionais.find(p => p.codTotvs === f.codRepres)?.nome}</td><td className={cel}>{nomeComp(f.mes)}</td><td className={cel + ' text-right tabular-nums'}>{num(f.kg)}</td><td className={cel + ' text-right tabular-nums'}>{brl(f.valor)}</td><td className={cel + ' text-right tabular-nums'}>{brl(f.custo)}</td><td className={cel + ' text-right tabular-nums font-medium'}>{brl(f.valor - f.custo)}</td></tr>))}</tbody></Tabela>}
       </Card>
     </div>
   );
@@ -328,7 +328,7 @@ export function FotosDasCargas() {
           {!sel ? <div className="text-sm text-slate-500 rounded-lg bg-slate-50 p-4">Escolha uma carga na lista.</div> : <>
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-sm">Recalcular</span>
-              <select value={mes} onChange={e => setMes(e.target.value)} className={inputBase + ' w-44'}>{[...comps].reverse().map(c => <option key={c} value={c}>{nomeComp(c, true)}</option>)}</select>
+              <select value={mes} onChange={e => setMes(e.target.value)} className={inputBase + ' w-full sm:w-44 min-w-0'}>{[...comps].reverse().map(c => <option key={c} value={c}>{nomeComp(c, true)}</option>)}</select>
               <span className="text-sm">com a carga de <b>{dataHoraBR(sel.data)}</b></span>
               <Btn tam="sm" onClick={recalcular} disabled={rodando}><RefreshCw size={14} className={rodando ? 'animate-spin' : ''} />{rodando ? 'Calculando…' : 'Recalcular'}</Btn>
             </div>
@@ -376,7 +376,7 @@ export function ImportarArquivo() {
       <div className="flex items-center gap-2 font-semibold text-slate-800"><Upload size={18} className="text-cg" />Importar arquivo (contingência)</div>
       <div className="text-sm text-slate-500 mt-1 mb-3">Se a ligação automática falhar, ou para carregar meses antigos: envie o relatório em CSV ou Excel. A plataforma confere as colunas, avisa o que falta e recalcula tudo.</div>
       <div className="flex flex-wrap items-center gap-2">
-        <select value={tipo} onChange={e => { setTipo(e.target.value as any); setArq(null); setRes(null); }} className={inputBase + ' w-72'}>{IMPORTACOES.map(d => <option key={d.id} value={d.id}>{d.nome} · {d.origem}</option>)}</select>
+        <select value={tipo} onChange={e => { setTipo(e.target.value as any); setArq(null); setRes(null); }} className={inputBase + ' w-full sm:w-72 min-w-0'}>{IMPORTACOES.map(d => <option key={d.id} value={d.id}>{d.nome} · {d.origem}</option>)}</select>
         <label className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50"><Upload size={14} />{arq ? arq.name : 'Escolher arquivo'}<input type="file" accept=".csv,.xlsx" className="hidden" onChange={e => ler(e.target.files?.[0] ?? null)} /></label>
         <Btn variante="secundario" tam="sm" onClick={baixarModelo}><Download size={14} />Baixar modelo</Btn>
       </div>

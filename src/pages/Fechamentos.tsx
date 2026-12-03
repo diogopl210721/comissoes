@@ -93,7 +93,7 @@ function FechamentoComercial() {
             <div className="font-semibold text-slate-900">{eq.nome} · {nomeComp(comp, true)}</div>
             <div className="text-xs text-slate-500 mt-0.5">Supervisor: {nomeProf(ds, eq.supervisorId)} · {posMes} posições · meta da equipe {num(posMes * 3000)} kg · DSR {pct(sup?.dsrPct ?? 0, 2)}</div>
           </div>
-          <div className="flex items-center gap-2"><button onClick={() => ir(`aprovacoes?eq=${eq.id}`)} title="Ver aprovação"><StatusPill s={stt.status} /></button><Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} />Excel</Btn><Btn variante="secundario" tam="sm" onClick={() => relatorioModeloEquipe({ ds, periodo, noEscopo: () => true, usuario: user?.nome ?? '' }, comp, eq.id, versaoDe(comp).params.recipientes)} title="Mesmo layout da planilha-modelo"><Download size={14} />Layout modelo</Btn></div>
+          <div className="flex flex-wrap items-center gap-2"><button onClick={() => ir(`aprovacoes?eq=${eq.id}`)} title="Ver aprovação"><StatusPill s={stt.status} /></button><Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} />Excel</Btn><Btn variante="secundario" tam="sm" onClick={() => relatorioModeloEquipe({ ds, periodo, noEscopo: () => true, usuario: user?.nome ?? '' }, comp, eq.id, versaoDe(comp).params.recipientes)} title="Mesmo layout da planilha-modelo"><Download size={14} />Layout modelo</Btn></div>
         </div>
         <Tabela>
           <thead><tr>

@@ -30,3 +30,26 @@ body { font-feature-settings: 'cv11', 'ss01'; color: #0f172a; }
 .feed-novo { animation: feedEntra 1.6s ease-out both }
 .vidro { background: rgba(255,255,255,.72); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px) }
 .no-scrollbar::-webkit-scrollbar{display:none}.no-scrollbar{scrollbar-width:none}
+
+/* ---- celular: nada sai da tela ---- */
+html, body { overflow-x: hidden; }
+.grid > * { min-width: 0; }
+@media screen and (max-width: 639px) {
+  .tab-resp { overflow: visible !important; margin-left: 0 !important; margin-right: 0 !important; }
+  .tab-resp table, .tab-resp tbody, .tab-resp tfoot { display: block; width: 100%; min-width: 0 !important; }
+  .tab-resp thead { display: none; }
+  .tab-resp tr { display: block; border: 1px solid #e2e8f0; border-radius: .75rem; padding: .5rem .75rem; margin-bottom: .5rem; background: #fff; }
+  .tab-resp tfoot tr { background: #f8fafc; }
+  .tab-resp td, .tab-resp tbody th, .tab-resp tfoot th { display: flow-root; padding: .25rem 0 !important; border: 0 !important; white-space: normal !important; text-align: right !important; min-width: 0; overflow-wrap: anywhere; background: transparent !important; position: static !important; }
+  .tab-resp td::before, .tab-resp tbody th::before, .tab-resp tfoot th::before { content: attr(data-label); float: left; margin-right: .75rem; max-width: 48%; text-align: left; color: #64748b; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .03em; padding-top: 1px; }
+  .tab-resp td[data-label=""]::before, .tab-resp td:not([data-label])::before, .tab-resp th[data-label=""]::before { display: none; }
+  .tab-resp td[data-label=""], .tab-resp .cel-larga { text-align: left !important; }
+  .tab-resp td:empty { display: none; }
+  .tab-resp td > * { min-width: 0; max-width: 100%; margin-left: auto; }
+  .tab-resp td[data-label=""] > * { margin-left: 0; }
+  .tab-resp td > .flex { justify-content: flex-end; }
+  .tab-resp td[data-label=""] > .flex { justify-content: flex-start; }
+  .tab-resp td .truncate, .tab-resp td.truncate { white-space: normal; overflow: visible; text-overflow: clip; }
+  .tab-resp td, .tab-resp td > * { max-width: none !important; }
+  .tab-resp td .whitespace-nowrap { white-space: normal; }
+}

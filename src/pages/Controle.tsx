@@ -183,7 +183,7 @@ export function Excecoes() {
                     <div className="text-xs text-slate-400 mt-1">Ação sugerida: <b className="text-slate-600">{a.t}</b>{a.dica && ` · ${a.dica}`}</div>
                   </div>
                 </div>
-                <div className="flex gap-2 shrink-0">
+                <div className="flex flex-wrap gap-2 shrink-0 max-w-full">
                   <Btn variante="secundario" tam="sm" onClick={() => abrirMemoria(l)}><Info size={14} />Memória</Btn>
                   {a.f && podeAgir && <Btn tam="sm" onClick={a.f}><Wrench size={14} />Resolver no simulador</Btn>}
                 </div>

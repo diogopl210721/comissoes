@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef } from 'react';
 import { X } from 'lucide-react';
 import type { Classificacao } from '../engine/types';
 import type { StatusAprov } from '../store';
@@ -80,14 +80,14 @@ const STATUS_COR: Record<StatusAprov, string> = {
   bloqueado: 'bg-red-50 text-red-700 ring-red-600/20',
 };
 export function StatusPill({ s }: { s: StatusAprov }) {
-  return <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset whitespace-nowrap', STATUS_COR[s])}>
+  return <span className={cx('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ring-1 ring-inset max-w-full', STATUS_COR[s])}>
     <span className="w-1.5 h-1.5 rounded-full bg-current opacity-70" />{STATUS_LABEL[s]}
   </span>;
 }
 
 export function Tag({ children, cor = 'slate' }: { children: React.ReactNode; cor?: 'slate' | 'blue' | 'amber' | 'red' | 'green' | 'violet' }) {
   const k = { slate: 'bg-slate-100 text-slate-600', blue: 'bg-cg-50 text-cg', amber: 'bg-amber-50 text-amber-700', red: 'bg-red-50 text-red-700', green: 'bg-emerald-50 text-emerald-700', violet: 'bg-violet-50 text-violet-700' }[cor];
-  return <span className={cx('inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium whitespace-nowrap', k)}>{children}</span>;
+  return <span className={cx('inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium max-w-full', k)}>{children}</span>;
 }
 
 export function Drawer({ aberto, onClose, titulo, sub, children, largura = 'max-w-xl' }: { aberto: boolean; onClose: () => void; titulo: React.ReactNode; sub?: React.ReactNode; children: React.ReactNode; largura?: string }) {
@@ -129,8 +129,41 @@ export function Campo({ rotulo, children, dica }: { rotulo: string; children: Re
 export const inputBase = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-cg-200 focus:border-cg-500';
 export const inputCls = 'w-full ' + inputBase;
 
+/** Copia o título de cada coluna para as células (data-label): no celular a tabela vira cartões e nada sai da tela. */
+function rotularCelulas(t: HTMLTableElement) {
+  const cab: string[] = []; const ocupado: number[] = [];
+  t.querySelectorAll('thead tr').forEach((tr, linha) => {
+    let col = 0;
+    tr.querySelectorAll('th,td').forEach(c => {
+      while ((ocupado[col] ?? -1) >= linha) col++;
+      const cel = c as HTMLTableCellElement; const span = cel.colSpan || 1; const txt = (cel.textContent ?? '').trim();
+      for (let k = 0; k < span; k++) { if (span === 1 || !cab[col + k]) cab[col + k] = span === 1 ? txt : (cab[col + k] || ''); if ((cel.rowSpan || 1) > 1) ocupado[col + k] = linha + cel.rowSpan - 1; }
+      if (span === 1 && txt) cab[col] = txt;
+      col += span;
+    });
+  });
+  t.querySelectorAll('tbody tr, tfoot tr').forEach(tr => {
+    let i = 0;
+    Array.from(tr.children).forEach(c => {
+      const span = (c as HTMLTableCellElement).colSpan || 1;
+      const rot = span > 1 ? '' : (cab[i] ?? '');
+      if (c.getAttribute('data-label') !== rot) c.setAttribute('data-label', rot);
+      c.classList.toggle('cel-larga', span > 1);
+      i += span;
+    });
+  });
+}
+
 export function Tabela({ children, className }: { children: React.ReactNode; className?: string }) {
-  return <div className={cx('overflow-x-auto -mx-4 sm:mx-0', className)}><table className="min-w-full text-sm">{children}</table></div>;
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => { const t = ref.current?.querySelector('table'); if (t) rotularCelulas(t); });
+  useLayoutEffect(() => {
+    const t = ref.current?.querySelector('table'); if (!t) return;
+    const ob = new MutationObserver(() => rotularCelulas(t));
+    ob.observe(t, { childList: true, subtree: true });
+    return () => ob.disconnect();
+  }, []);
+  return <div ref={ref} className={cx('tab-resp overflow-x-auto sm:mx-0', className)}><table className="min-w-full text-sm">{children}</table></div>;
 }
 export const th = 'text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-3 py-2 border-b border-slate-200 whitespace-nowrap bg-slate-50/60';
 export const td = 'px-3 py-2.5 border-b border-slate-100 whitespace-nowrap';
@@ -146,7 +179,7 @@ export function Barra({ valor, max = 1, cor = 'bg-cg' }: { valor: number; max?: 
 }
 
 export function Segmentado<T extends string>({ opcoes, valor, onChange }: { opcoes: { v: T; t: string }[]; valor: T; onChange: (v: T) => void }) {
-  return <div className="inline-flex rounded-lg bg-slate-100 p-0.5">
+  return <div className="inline-flex flex-wrap max-w-full rounded-lg bg-slate-100 p-0.5">
     {opcoes.map(o => <button key={o.v} onClick={() => onChange(o.v)} className={cx('px-3 py-1.5 text-xs font-medium rounded-md transition', valor === o.v ? 'bg-white text-cg shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>)}
   </div>;
 }
