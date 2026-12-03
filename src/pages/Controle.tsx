@@ -56,7 +56,7 @@ export function Comissoes() {
             </tr>))}</tbody></Tabela>
         {ls.length > 400 && <div className="text-xs text-slate-500 p-3">Mostrando 400 de {ls.length}. Use os filtros ou exporte.</div>}
       </Card>
-      <p className="text-xs text-slate-500 mt-3">Aprovação e pagamento são estados separados: um lançamento aprovado só vira "pago" com a confirmação da folha (fora do escopo desta fase).</p>
+      <p className="text-xs text-slate-500 mt-3">Aprovação e pagamento são estados separados: um lançamento aprovado só vira "pago" quando o RH confirma o retorno da folha.</p>
       </div>
     </div>
   );

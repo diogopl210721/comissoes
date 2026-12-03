@@ -1,6 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dataset, Equipe, Lancamento, Profissional, RegraVersao, ResultadoCompetencia, SFCaptacao, SFConta, SFOcorrencia, SFOportunidade, TotvsOS, Params } from './engine/types';
 import { CONFIG, DATASET_EXTERNO, api } from './config';
+import { aplicarImportacao } from './importacao';
 import { gerarDataset, COMP_ATUAL, COMP_INICIAL, HOJE, SENHA_DEMO, MODULOS_ATIVOS } from './sim/seed';
 import { calcularPeriodo } from './engine/motor';
 import { VERSAO_INICIAL, paramsDaCompetencia } from './engine/regras';
@@ -146,6 +147,7 @@ export function aplicar(s: Estado, e: Evento): Estado {
     case 'informarOcorrencias': return { ...s, ds: { ...ds, ocorrenciasSup: { ...ds.ocorrenciasSup, [d.equipeId]: { ...(ds.ocorrenciasSup[d.equipeId] ?? {}), [d.comp]: d.pct } } }, auditoria: aud('Ocorrências informadas', `${d.equipeId} · ${d.comp}: ${(d.pct * 100).toFixed(1)}% no prazo`) };
     case 'contestar': return { ...s, contestacoes: [...(s.contestacoes ?? []), { id: e.uid, comp: d.comp, chave: d.chave, lancId: d.lancId, profId: d.profId, autor: e.autor ?? '', texto: d.texto, data: d.data ?? e.ts, status: 'aberta' }], auditoria: aud('Contestação', `${d.chave}: ${d.texto}`) };
     case 'responderContestacao': return { ...s, contestacoes: (s.contestacoes ?? []).map(c => c.id === d.id ? { ...c, status: d.status, resposta: d.resposta, respondidoPor: e.autor ?? '' } : c), auditoria: aud('Contestação respondida', `${d.status}: ${d.resposta}`) };
+    case 'importar': return { ...s, ds: aplicarImportacao(ds, d.campo, d.chave, d.registros), auditoria: aud('Importação manual', `${d.nome}: ${d.registros.length} registro(s) do arquivo ${d.arquivo}${d.parte ? ` (parte ${d.parte})` : ''}`) };
     case 'confirmarPagamento': return { ...s, rhPagos: [...new Set([...(s.rhPagos ?? []), d.comp])], auditoria: aud('Pagamento confirmado pelo RH', d.comp) };
     case 'ajuste': return { ...s, ajustes: [...(s.ajustes ?? []), { id: e.uid, comp: d.comp, profId: d.profId, equipeId: d.equipeId, modulo: d.modulo, valor: d.valor, motivo: d.motivo, autor: e.autor ?? '', data: d.data ?? e.ts, ref: d.ref }], auditoria: aud('Ajuste lançado', `${d.profId} · ${d.comp}: ${d.valor} (${d.motivo})`) };
     default: return s;
@@ -202,6 +204,7 @@ interface Ctx {
   contestar: (l: Lancamento, texto: string) => void;
   responderContestacao: (id: string, status: 'aceita' | 'recusada', resposta: string) => void;
   confirmarPagamento: (comp: string) => void;
+  importar: (campo: string, chave: string, nome: string, arquivo: string, registros: any[]) => void;
   fotos: Foto[]; datasetDaFoto: (f: Foto) => Promise<{ ds: Dataset; texto: string }>;
   lancarAjuste: (a: { comp: string; profId: string; valor: number; motivo: string; ref?: string }) => void;
   toasts: Toast[]; toast: (t: string, tipo?: Toast['tipo'], sub?: string) => void;
@@ -502,6 +505,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const contestar = (l: Lancamento, texto: string) => publicar('contestar', { comp: l.comp, chave: l.chave, lancId: l.id, profId: l.profId, texto });
   const responderContestacao = (id: string, status: 'aceita' | 'recusada', resposta: string) => publicar('responderContestacao', { id, status, resposta });
   const confirmarPagamento = (c: string) => publicar('confirmarPagamento', { comp: c });
+  // Em partes de 40 registros: cada evento fica pequeno o bastante para a sincronização ao vivo
+  const importar = (campo: string, chave: string, nome: string, arquivo: string, registros: any[]) => {
+    const partes = Math.ceil(registros.length / 40);
+    for (let i = 0; i < partes; i++) publicar('importar', { campo, chave, nome, arquivo, registros: registros.slice(i * 40, i * 40 + 40), parte: partes > 1 ? `${i + 1}/${partes}` : undefined });
+  };
   const lancarAjuste = (a: { comp: string; profId: string; valor: number; motivo: string; ref?: string }) => {
     const p = st.ds.profissionais.find(x => x.id === a.profId);
     publicar('ajuste', { ...a, equipeId: p?.equipeId ?? 'sem-equipe', modulo: p?.modulo ?? 'COM' });
@@ -533,7 +541,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     per, setTipoPeriodo: (t) => setTipoPer(t), setCustom: (ini, fim) => { setCustomSt([ini, fim]); setTipoPer('custom'); },
     periodo, versaoDe, login, logout, sync, sincronizar, setAutoSync, pendentesSync,
     criarConta, criarCaptacao, assinarContrato, informarNF, criarOS, concluirOS, criarOportunidade, criarOcorrencia, toggleRepresentante,
-    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, fotos, datasetDaFoto, toasts, toast, memoria, abrirMemoria,
+    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, importar, fotos, datasetDaFoto, toasts, toast, memoria, abrirMemoria,
     nav, ir, escopo, conexao, sala, pulso,
     rota: nav.split('?')[0], q: (k: string) => new URLSearchParams(nav.split('?')[1] ?? '').get(k),
     irDia: (dia: string, destino = 'comissoes') => { setCustomSt([dia, dia]); setTipoPer('custom'); ir(destino); },

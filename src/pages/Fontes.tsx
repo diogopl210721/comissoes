@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react';
 import { calcularPeriodo } from '../engine/motor';
 import { gerarExcel } from '../relatorios/excel';
 import type { Foto } from '../store';
-import { Cloud, Database, RefreshCw, Plus, CheckCircle2, FileSignature, Search, Zap, AlertTriangle, ServerCog, Camera, ShieldCheck, Download } from 'lucide-react';
+import { IMPORTACOES, lerArquivo, modeloCSV, type ResultadoLeitura } from '../importacao';
+import { Cloud, Database, RefreshCw, Plus, CheckCircle2, FileSignature, Search, Zap, AlertTriangle, ServerCog, Camera, ShieldCheck, Download, Upload } from 'lucide-react';
 import { useApp } from '../store';
 import { Card, PageHeader, brl, num, Tabela, th, td, tdNum, Btn, Modal, Campo, inputCls, inputBase, Tag, dataBR, dataHoraBR, Segmentado, cx, Kpi } from '../ui/ui';
 import { nomeComp } from '../engine/calendario';
@@ -75,6 +76,7 @@ export function Integracoes() {
           </Card>
         </div>
       </div>
+      {user?.cargo === 'admin' && <ImportarArquivo />}
       {user?.cargo === 'admin' && <FotosDasCargas />}
     </div>
   );
@@ -348,6 +350,45 @@ export function FotosDasCargas() {
           </>}
         </div>
       </div>
+    </Card>
+  );
+}
+
+/** Importação manual (contingência e meses antigos): CSV ou Excel no formato do contrato de dados. */
+export function ImportarArquivo() {
+  const { importar, toast } = useApp();
+  const [tipo, setTipo] = useState(IMPORTACOES[0].id);
+  const [arq, setArq] = useState<File | null>(null);
+  const [res, setRes] = useState<ResultadoLeitura | null>(null);
+  const def = IMPORTACOES.find(d => d.id === tipo)!;
+  const ler = async (f: File | null) => {
+    setArq(f); setRes(null);
+    if (!f) return;
+    try { setRes(await lerArquivo(f, def)); } catch (e: any) { toast(`Não foi possível ler o arquivo: ${e?.message ?? e}`, 'erro'); }
+  };
+  const baixarModelo = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([modeloCSV(def)], { type: 'text/csv;charset=utf-8' }));
+    a.download = `modelo - ${def.nome.split(' (')[0]}.csv`; a.click();
+  };
+  return (
+    <Card className="mt-4">
+      <div className="flex items-center gap-2 font-semibold text-slate-800"><Upload size={18} className="text-cg" />Importar arquivo (contingência)</div>
+      <div className="text-sm text-slate-500 mt-1 mb-3">Se a ligação automática falhar, ou para carregar meses antigos: envie o relatório em CSV ou Excel. A plataforma confere as colunas, avisa o que falta e recalcula tudo.</div>
+      <div className="flex flex-wrap items-center gap-2">
+        <select value={tipo} onChange={e => { setTipo(e.target.value as any); setArq(null); setRes(null); }} className={inputBase + ' w-72'}>{IMPORTACOES.map(d => <option key={d.id} value={d.id}>{d.nome} · {d.origem}</option>)}</select>
+        <label className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm cursor-pointer hover:bg-slate-50"><Upload size={14} />{arq ? arq.name : 'Escolher arquivo'}<input type="file" accept=".csv,.xlsx" className="hidden" onChange={e => ler(e.target.files?.[0] ?? null)} /></label>
+        <Btn variante="secundario" tam="sm" onClick={baixarModelo}><Download size={14} />Baixar modelo</Btn>
+      </div>
+      <div className="text-xs text-slate-500 mt-2">Colunas obrigatórias: <span className="font-mono">{def.obrigatorias.join(', ')}</span></div>
+      {res && <div className="mt-3 text-sm">
+        {!res.ok && res.faltando.length > 0 && <div className="rounded-lg bg-red-50 text-red-800 px-3 py-2">Faltam colunas: <b>{res.faltando.join(', ')}</b>. Baixe o modelo para ver o formato.</div>}
+        {res.ok && <div className="rounded-lg bg-emerald-50 text-emerald-800 px-3 py-2 flex flex-wrap items-center gap-3">
+          <span><b>{num(res.registros.length)}</b> registro(s) prontos para importar{res.erros.length ? `; ${res.erros.length} linha(s) com problema` : ''}.</span>
+          {res.registros.length > 0 && <Btn tam="sm" onClick={() => { importar(def.campo as string, def.chave, def.nome, arq?.name ?? '', res.registros); toast(`${res.registros.length} registro(s) importado(s): cálculos atualizados`); setArq(null); setRes(null); }}><CheckCircle2 size={14} />Importar</Btn>}
+        </div>}
+        {res.erros.length > 0 && <div className="mt-2 max-h-28 overflow-auto text-xs text-amber-800 bg-amber-50 rounded-lg px-3 py-2">{res.erros.slice(0, 50).map(e => <div key={e}>{e}</div>)}</div>}
+      </div>}
     </Card>
   );
 }
