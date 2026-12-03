@@ -1,5 +1,8 @@
-import { useMemo, useState } from 'react';
-import { Cloud, Database, RefreshCw, Plus, CheckCircle2, FileSignature, Search, Zap, AlertTriangle, ServerCog } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { calcularPeriodo } from '../engine/motor';
+import { gerarExcel } from '../relatorios/excel';
+import type { Foto } from '../store';
+import { Cloud, Database, RefreshCw, Plus, CheckCircle2, FileSignature, Search, Zap, AlertTriangle, ServerCog, Camera, ShieldCheck, Download } from 'lucide-react';
 import { useApp } from '../store';
 import { Card, PageHeader, brl, num, Tabela, th, td, tdNum, Btn, Modal, Campo, inputCls, inputBase, Tag, dataBR, dataHoraBR, Segmentado, cx, Kpi } from '../ui/ui';
 import { nomeComp } from '../engine/calendario';
@@ -72,6 +75,7 @@ export function Integracoes() {
           </Card>
         </div>
       </div>
+      {user?.cargo === 'admin' && <FotosDasCargas />}
     </div>
   );
 }
@@ -253,5 +257,97 @@ export function SimTotvs() {
             <tr key={f.codRepres + f.mes}><td className={cel}>{f.codRepres} · {ds.profissionais.find(p => p.codTotvs === f.codRepres)?.nome}</td><td className={cel}>{nomeComp(f.mes)}</td><td className={cel + ' text-right tabular-nums'}>{num(f.kg)}</td><td className={cel + ' text-right tabular-nums'}>{brl(f.valor)}</td><td className={cel + ' text-right tabular-nums'}>{brl(f.custo)}</td><td className={cel + ' text-right tabular-nums font-medium'}>{brl(f.valor - f.custo)}</td></tr>))}</tbody></table></div>}
       </Card>
     </div>
+  );
+}
+
+async function sha256(texto: string) {
+  try {
+    const b = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(texto));
+    return [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
+  } catch {
+    let h = 2166136261; for (let i = 0; i < texto.length; i++) { h ^= texto.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(16).padStart(8, '0');
+  }
+}
+
+/** Fotos das cargas (especificação §3.2): cada leitura guardada com data/hora e impressão digital (hash);
+ *  permite refazer o cálculo de um mês com os dados exatamente como estavam naquele dia e comparar com o atual. */
+export function FotosDasCargas() {
+  const { fotos, datasetDaFoto, versaoDe, comps, comp, periodo, user, toast } = useApp();
+  const [sel, setSel] = useState<Foto | null>(null);
+  const [mes, setMes] = useState(comp);
+  const [res, setRes] = useState<null | { foto: Foto; hash: string; integra: boolean | null; linhas: { nome: string; antes: number; agora: number }[]; registros: number }>(null);
+  const [rodando, setRodando] = useState(false);
+  const [hashes, setHashes] = useState<Record<string, string>>({});
+  useEffect(() => { setRes(null); }, [sel, mes]);
+  const recalcular = async () => {
+    if (!sel) return;
+    setRodando(true);
+    try {
+      const { ds, texto } = await datasetDaFoto(sel);
+      const hash = await sha256(texto);
+      setHashes(h => ({ ...h, [sel.id]: hash }));
+      const ate = comps.filter(c => c <= mes);
+      const antigo = calcularPeriodo(ds, versaoDe, ate)[mes];
+      const atual = periodo[mes];
+      const ids = [...new Set([...antigo.resultados, ...atual.resultados].map(x => x.profId))];
+      const nome = (id: string) => ds.profissionais.find(p => p.id === id)?.nome ?? id;
+      const linhas = ids.map(id => ({ nome: nome(id), antes: antigo.resultados.find(x => x.profId === id)?.total ?? 0, agora: atual.resultados.find(x => x.profId === id)?.total ?? 0 }))
+        .sort((a, b) => Math.abs(b.agora - b.antes) - Math.abs(a.agora - a.antes) || b.agora - a.agora);
+      const registros = ['contas', 'captacoes', 'oportunidades', 'ocorrencias', 'os', 'acordos'].reduce((s, k) => s + (((ds as any)[k] as unknown[] | undefined)?.length ?? 0), 0);
+      setRes({ foto: sel, hash, integra: sel.hash ? sel.hash === hash : null, linhas, registros });
+    } catch (e: any) { toast(`Não foi possível abrir a foto: ${e?.message ?? e}`, 'erro'); }
+    setRodando(false);
+  };
+  const exportar = () => res && gerarExcel(`Comparacao com a carga de ${res.foto.data.slice(0, 10)}.xlsx`, [{
+    nome: 'Comparação', titulo: `Recálculo de ${nomeComp(mes, true)} com a carga de ${dataHoraBR(res.foto.data)}`,
+    subtitulo: `Impressão digital (SHA-256): ${res.hash}${res.integra === true ? ' · íntegra' : ''}`,
+    colunas: [{ h: 'Profissional', w: 30 }, { h: 'Com a carga escolhida', tipo: 'brl', w: 20, total: true }, { h: 'Com os dados atuais', tipo: 'brl', w: 20, total: true }, { h: 'Diferença', tipo: 'brl', w: 16, total: true }],
+    linhas: res.linhas.map(l => [l.nome, l.antes, l.agora, l.agora - l.antes]),
+    nota: 'O recálculo usa as mesmas regras vigentes no mês. Diferenças vêm de dados alterados nos sistemas de origem depois daquela carga.',
+  }], { geradoPor: user?.nome ?? '', periodo: nomeComp(mes, true), rotulo: 'AUDITORIA DE CARGA' });
+  const totAntes = res?.linhas.reduce((s, l) => s + l.antes, 0) ?? 0, totAgora = res?.linhas.reduce((s, l) => s + l.agora, 0) ?? 0;
+  const mudou = res?.linhas.filter(l => Math.abs(l.agora - l.antes) >= 0.01) ?? [];
+  return (
+    <Card className="mt-4">
+      <div className="flex items-center gap-2 font-semibold text-slate-800"><Camera size={18} className="text-cg" />Fotos das cargas</div>
+      <div className="text-sm text-slate-500 mt-1 mb-3">Cada leitura dos dados fica guardada como estava, com data, hora e impressão digital. Escolha uma e refaça o cálculo de um mês para comparar com os dados de hoje (contestação, auditoria).</div>
+      <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.3fr)] gap-4">
+        <div className="max-h-80 overflow-auto rounded-lg border border-slate-200 divide-y divide-slate-100">
+          {fotos.length === 0 && <div className="p-3 text-sm text-slate-500">Nenhuma carga registrada ainda.</div>}
+          {fotos.slice(0, 40).map(f => (
+            <button key={f.id} onClick={() => setSel(f)} className={cx('w-full text-left px-3 py-2 text-sm flex items-center gap-3 hover:bg-slate-50', sel?.id === f.id && 'bg-cg-50')}>
+              <Camera size={14} className="text-slate-400 shrink-0" />
+              <div className="flex-1 min-w-0"><div className="font-medium text-slate-800">{dataHoraBR(f.data)}</div><div className="text-xs text-slate-500">{f.origem}{f.registros ? ` · ${num(f.registros)} registros` : ''}</div></div>
+              <span className="font-mono text-[11px] text-slate-400">{(f.hash ?? hashes[f.id])?.slice(0, 10) ?? '—'}</span>
+            </button>
+          ))}
+        </div>
+        <div>
+          {!sel ? <div className="text-sm text-slate-500 rounded-lg bg-slate-50 p-4">Escolha uma carga na lista.</div> : <>
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm">Recalcular</span>
+              <select value={mes} onChange={e => setMes(e.target.value)} className={inputBase + ' w-44'}>{[...comps].reverse().map(c => <option key={c} value={c}>{nomeComp(c, true)}</option>)}</select>
+              <span className="text-sm">com a carga de <b>{dataHoraBR(sel.data)}</b></span>
+              <Btn tam="sm" onClick={recalcular} disabled={rodando}><RefreshCw size={14} className={rodando ? 'animate-spin' : ''} />{rodando ? 'Calculando…' : 'Recalcular'}</Btn>
+            </div>
+            {res && <div className="mt-3">
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                <span className={cx('inline-flex items-center gap-1 rounded-md px-2 py-1 font-medium', res.integra === false ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700')}><ShieldCheck size={13} />{res.integra === false ? 'Impressão digital não confere: carga alterada' : 'Carga íntegra'}</span>
+                <span className="font-mono text-slate-500 break-all">{res.hash}</span>
+              </div>
+              <div className="grid grid-cols-3 gap-2 mt-3 text-sm">
+                <div className="rounded-lg bg-slate-50 p-2"><div className="text-xs text-slate-500">Com a carga</div><b className="tabular-nums">{brl(totAntes)}</b></div>
+                <div className="rounded-lg bg-slate-50 p-2"><div className="text-xs text-slate-500">Com os dados de hoje</div><b className="tabular-nums">{brl(totAgora)}</b></div>
+                <div className={cx('rounded-lg p-2', Math.abs(totAgora - totAntes) >= 0.01 ? 'bg-amber-50' : 'bg-emerald-50')}><div className="text-xs text-slate-500">Diferença</div><b className="tabular-nums">{brl(totAgora - totAntes)}</b></div>
+              </div>
+              <div className="text-xs text-slate-500 mt-2">{mudou.length ? `${mudou.length} profissional(is) com valor diferente.` : 'Nenhuma diferença: o mês continua igual ao calculado com esta carga.'} {num(res.registros)} registros na carga.</div>
+              {mudou.length > 0 && <div className="mt-2 max-h-48 overflow-auto"><Tabela><thead><tr><th className={th}>Profissional</th><th className={th + ' text-right'}>Com a carga</th><th className={th + ' text-right'}>Hoje</th><th className={th + ' text-right'}>Diferença</th></tr></thead>
+                <tbody>{mudou.map(l => <tr key={l.nome}><td className={td}>{l.nome}</td><td className={tdNum}>{brl(l.antes)}</td><td className={tdNum}>{brl(l.agora)}</td><td className={tdNum + (l.agora - l.antes >= 0 ? ' text-emerald-700' : ' text-red-600')}>{brl(l.agora - l.antes)}</td></tr>)}</tbody></Tabela></div>}
+              <Btn className="mt-3" variante="secundario" tam="sm" onClick={exportar}><Download size={14} />Exportar comparação (Excel)</Btn>
+            </div>}
+          </>}
+        </div>
+      </div>
+    </Card>
   );
 }

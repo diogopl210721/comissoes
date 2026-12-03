@@ -23,6 +23,8 @@ export interface Estado {
   cargas: Carga[]; auditoria: Auditoria[]; autoSync: boolean; rhEnviados: string[]; syncs: SyncInfo[];
   rhPagos?: string[]; contestacoes?: Contestacao[]; ajustes?: Ajuste[];
 }
+/** "Foto" de uma carga: os dados de entrada exatamente como estavam naquele momento. */
+export interface Foto { id: string; data: string; origem: string; registros?: number; hash?: string; pos?: number }
 export interface Contestacao { id: string; comp: string; chave: string; lancId: string; profId: string; autor: string; texto: string; data: string; status: 'aberta' | 'aceita' | 'recusada'; resposta?: string; respondidoPor?: string }
 export interface Ajuste { id: string; comp: string; profId: string; equipeId: string; modulo: 'COM' | 'PV'; valor: number; motivo: string; autor: string; data: string; ref?: string }
 
@@ -200,6 +202,7 @@ interface Ctx {
   contestar: (l: Lancamento, texto: string) => void;
   responderContestacao: (id: string, status: 'aceita' | 'recusada', resposta: string) => void;
   confirmarPagamento: (comp: string) => void;
+  fotos: Foto[]; datasetDaFoto: (f: Foto) => Promise<{ ds: Dataset; texto: string }>;
   lancarAjuste: (a: { comp: string; profId: string; valor: number; motivo: string; ref?: string }) => void;
   toasts: Toast[]; toast: (t: string, tipo?: Toast['tipo'], sub?: string) => void;
   memoria: Lancamento | null; abrirMemoria: (l: Lancamento | null) => void;
@@ -359,7 +362,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSync({ rodando: true, log: [], fonte: motivo });
     for (const p of passos) { setSync(s => ({ ...s, log: [...s.log, p] })); await new Promise(r => setTimeout(r, motivo === 'auto' ? 180 : 420)); }
     const ini = agoraISO();
-    publicar('sincronizar', {
+    publicar('sincronizar', { modo: motivo,
       cargas: [
         { id: `C-${novoUid().slice(0, 8)}-SF`, fonte: 'Salesforce', inicio: ini, fim: ini, status: dup ? 'Concluída com alertas' : 'Concluída', lidos: nSF, importados: nSF - dup, erros: 0, duplicados: dup, divergencias: 0, detalhe: motivo === 'auto' ? 'Automática, logo após o registro' : 'Sincronização manual' },
         { id: `C-${novoUid().slice(0, 8)}-TV`, fonte: 'TOTVS', inicio: ini, fim: ini, status: 'Concluída', lidos: nTV, importados: nTV, erros: 0, duplicados: 0, divergencias: 0, detalhe: motivo === 'auto' ? 'Automática, logo após o registro' : 'Sincronização manual' },
@@ -470,6 +473,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     toast(`Regras versão ${v.id} publicadas, vigentes a partir de ${vigencia.split('-').reverse().join('/')}`);
   };
   const enviarRH = (c: string) => publicar('rh', { comp: c });
+  // Fotos das cargas: no simulador, cada sincronização; com a API, cada leitura registrada pelo servidor (com hash).
+  const [fotosApi, setFotosApi] = useState<Foto[]>([]);
+  useEffect(() => {
+    if (CONFIG.fonte !== 'api') return;
+    fetch(api('/cargas'), { credentials: 'include', cache: 'no-store' }).then(r => r.ok ? r.json() : []).then((l: any[]) => setFotosApi(l.map(x => ({ id: String(x.id), data: new Date(x.lida_em).toISOString(), origem: 'Leitura do banco', registros: Number(x.linhas), hash: x.hash })))).catch(() => {});
+  }, [pulso]);
+  const fotos = useMemo<Foto[]>(() => {
+    if (CONFIG.fonte === 'api') return fotosApi;
+    const evs = eventos.current;
+    const ini = evs.map(e => e.tipo).lastIndexOf('reset') + 1;
+    const out: Foto[] = [{ id: 'inicial', data: `${HOJE}T06:00:00`, origem: 'Carga inicial', pos: ini }];
+    evs.forEach((e, i) => { if (i >= ini && e.tipo === 'sincronizar') out.push({ id: e.uid, data: e.dados?.data ?? e.ts, origem: e.dados?.modo === 'auto' ? 'Sincronização automática' : 'Sincronização', pos: i + 1 }); });
+    return out.reverse();
+  }, [st, fotosApi]); // eslint-disable-line
+  const datasetDaFoto = useCallback(async (f: Foto) => {
+    if (CONFIG.fonte === 'api') {
+      const r = await fetch(api(`/cargas/${f.id}`), { credentials: 'include', cache: 'no-store' });
+      if (!r.ok) throw new Error(`A API respondeu ${r.status}`);
+      const texto = await r.text();
+      return { ds: JSON.parse(texto) as Dataset, texto };
+    }
+    const evs = eventos.current; const ini = evs.map(e => e.tipo).lastIndexOf('reset') + 1;
+    const ds = reconstruir(evs.slice(ini, f.pos ?? 0)).ds;
+    return { ds, texto: JSON.stringify(ds) };
+  }, []);
   const informarOcorrencias = (comp: string, equipeId: string, pct: number) => publicar('informarOcorrencias', { comp, equipeId, pct });
   const contestar = (l: Lancamento, texto: string) => publicar('contestar', { comp: l.comp, chave: l.chave, lancId: l.id, profId: l.profId, texto });
   const responderContestacao = (id: string, status: 'aceita' | 'recusada', resposta: string) => publicar('responderContestacao', { id, status, resposta });
@@ -505,7 +533,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     per, setTipoPeriodo: (t) => setTipoPer(t), setCustom: (ini, fim) => { setCustomSt([ini, fim]); setTipoPer('custom'); },
     periodo, versaoDe, login, logout, sync, sincronizar, setAutoSync, pendentesSync,
     criarConta, criarCaptacao, assinarContrato, informarNF, criarOS, concluirOS, criarOportunidade, criarOcorrencia, toggleRepresentante,
-    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, toasts, toast, memoria, abrirMemoria,
+    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, fotos, datasetDaFoto, toasts, toast, memoria, abrirMemoria,
     nav, ir, escopo, conexao, sala, pulso,
     rota: nav.split('?')[0], q: (k: string) => new URLSearchParams(nav.split('?')[1] ?? '').get(k),
     irDia: (dia: string, destino = 'comissoes') => { setCustomSt([dia, dia]); setTipoPer('custom'); ir(destino); },

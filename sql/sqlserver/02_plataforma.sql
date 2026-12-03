@@ -17,6 +17,7 @@ CREATE TABLE plataforma.cargas (
   id bigint IDENTITY(1,1) PRIMARY KEY,
   hash nvarchar(64) NOT NULL,
   linhas int NOT NULL,
+  dados nvarchar(max) NOT NULL,
   lida_em datetime2 NOT NULL DEFAULT sysdatetime()
 );
 GO

@@ -50,6 +50,19 @@ paths:
       responses:
         '201': { description: Gravado (ou ignorado se o uid já existir) }
         '401': { description: Sem sessão }
+  /cargas:
+    get:
+      summary: Fotos das cargas (cada leitura do schema entrada, com data/hora e hash SHA-256)
+      responses:
+        '200': { description: Lista das últimas 100 cargas (id, hash, linhas, lida_em) }
+  /cargas/{id}:
+    get:
+      summary: Dados de uma carga exatamente como foram lidos (para recalcular um mês e conferir o hash)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: integer } }
+      responses:
+        '200': { description: Mesmo formato de /dataset }
+        '401': { description: Sem sessão }
   /login:
     post:
       summary: Valida o usuário e abre a sessão (cookie HttpOnly)

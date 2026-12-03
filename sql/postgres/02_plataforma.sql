@@ -19,6 +19,7 @@ create table if not exists plataforma.cargas (
   id bigint generated always as identity primary key,
   hash varchar(64) not null,
   linhas integer not null,
+  dados text not null,
   lida_em timestamp not null default now()
 );
 

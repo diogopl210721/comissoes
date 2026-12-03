@@ -20,6 +20,7 @@ const SITE = path.resolve(process.env.PASTA_SITE || path.join(AQUI, '..', 'dist'
 const SEGREDO = process.env.SEGREDO_SESSAO || crypto.randomBytes(32).toString('hex');
 const CAB_SSO = (process.env.CABECALHO_SSO || '').toLowerCase(); // ex.: x-ms-client-principal-name (IIS / App Service)
 const CACHE_SEG = Number(process.env.CACHE_DATASET_SEGUNDOS || 60);
+const RETENCAO = Number(process.env.RETENCAO_CARGAS || 400); // quantas fotos de carga guardar
 
 const CONFIG_PADRAO = {
   fonte: 'api', apiUrl: './api', aoVivo: 'api', intervaloSegundos: 5, hoje: process.env.DATA_REFERENCIA || '',
@@ -61,7 +62,10 @@ async function dataset() {
   if (hash !== ultimoHash) {
     ultimoHash = hash;
     const linhas = Object.values(dados).reduce((s, v) => s + (Array.isArray(v) ? v.length : 0), 0);
-    try { await consultar('insert into plataforma.cargas (hash, linhas) values ($1, $2)', [hash, linhas]); } catch (e) { console.error('cargas:', e.message); }
+    try {
+      await consultar('insert into plataforma.cargas (hash, linhas, dados) values ($1, $2, $3)', [hash, linhas, txt]);
+      await consultar('delete from plataforma.cargas where id < (select max(id) from plataforma.cargas) - $1', [RETENCAO]);
+    } catch (e) { console.error('cargas:', e.message); }
   }
   cache = { em: Date.now(), dados };
   return cache.dados;
@@ -77,6 +81,14 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (p === '/api/dataset' && req.method === 'GET') return json(res, 200, await dataset());
     if (p === '/api/cargas' && req.method === 'GET') return json(res, 200, await consultar('select id, hash, linhas, lida_em from plataforma.cargas order by id desc', []).then(l => l.slice(0, 100)));
+    const mFoto = p.match(/^\/api\/cargas\/(\d+)$/);
+    if (mFoto && req.method === 'GET') {
+      if (!sessao(req)) return json(res, 401, { erro: 'Sessão expirada: entre de novo' });
+      const r = await consultar('select dados from plataforma.cargas where id = $1', [Number(mFoto[1])]);
+      if (!r[0]) return json(res, 404, { erro: 'Carga não encontrada' });
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+      return res.end(r[0].dados);
+    }
     if (p === '/api/eventos' && req.method === 'GET') {
       const sala = url.searchParams.get('sala') || 'producao';
       const desde = Number(url.searchParams.get('desde') || 0);

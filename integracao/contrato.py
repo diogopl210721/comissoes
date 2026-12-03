@@ -192,6 +192,7 @@ create table if not exists plataforma.cargas (
   id bigint generated always as identity primary key,
   hash varchar(64) not null,
   linhas integer not null,
+  dados text not null,
   lida_em timestamp not null default now()
 );
 
@@ -222,6 +223,7 @@ CREATE TABLE plataforma.cargas (
   id bigint IDENTITY(1,1) PRIMARY KEY,
   hash nvarchar(64) NOT NULL,
   linhas int NOT NULL,
+  dados nvarchar(max) NOT NULL,
   lida_em datetime2 NOT NULL DEFAULT sysdatetime()
 );
 GO
