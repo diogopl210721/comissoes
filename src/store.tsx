@@ -1,6 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dataset, Equipe, Lancamento, Profissional, RegraVersao, ResultadoCompetencia, SFCaptacao, SFConta, SFOcorrencia, SFOportunidade, TotvsOS, Params } from './engine/types';
-import { CONFIG, DATASET_EXTERNO, api } from './config';
+import { CONFIG, DATASET_EXTERNO, SESSAO_API, api } from './config';
 import { aplicarImportacao } from './importacao';
 import { gerarDataset, COMP_ATUAL, COMP_INICIAL, HOJE, SENHA_DEMO, MODULOS_ATIVOS } from './sim/seed';
 import { calcularPeriodo } from './engine/motor';
@@ -227,7 +227,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const pendentes = useRef<Evento[]>([]);
   const vistos = useRef(new Set<string>());
   const eventos = useRef<Evento[]>([]);
-  const [userId, setUserId] = useState<string | null>(() => { try { return sessionStorage.getItem(SESSAO); } catch { return null; } });
+  // Com a API, quem é o usuário vem da sessão do servidor (cookie HttpOnly), nunca do navegador.
+  const [userId, setUserId] = useState<string | null>(() => { if (CONFIG.fonte === 'api') return SESSAO_API; try { return sessionStorage.getItem(SESSAO); } catch { return null; } });
   const [tipoPer, setTipoPer] = useState<TipoPeriodo>('mes');
   const [compBase, setCompBase] = useState(COMP_ATUAL);
   const [custom, setCustomSt] = useState<[string, string]>([`${COMP_ATUAL}-01`, HOJE]);
@@ -256,6 +257,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let desliga = () => {};
+    if (CONFIG.fonte === 'api' && !SESSAO_API) return; // sem sessão não há o que sincronizar
     (async () => {
       const t = (await transporteApi(sala)) ?? (await transporteSupabase(sala)) ?? transporteLocal(sala);
       transp.current = t;
@@ -311,17 +313,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     meusIds.current = ids;
   }, [periodo, user, toast]);
 
-  const entrarComo = (id: string) => { setUserId(id); try { sessionStorage.setItem(SESSAO, id); } catch { /* */ } ir('painel'); };
   const login = async (email: string, senha: string): Promise<string | null> => {
     if (CONFIG.login === 'api') {
       try {
         const r = await fetch(api('/login'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ usuario: email.trim(), senha }) });
         const j = await r.json().catch(() => ({}));
         if (!r.ok || !j.profId) return j.erro ?? 'Usuário ou senha inválidos';
-        const p = st.ds.profissionais.find(x => x.id === j.profId);
-        if (!p) return 'Usuário sem cadastro na plataforma';
-        if (p.desligado) return 'Usuário desligado: acesso bloqueado';
-        entrarComo(p.id); return null;
+        // Sessão aberta no servidor: recarrega para baixar os dados com a sessão.
+        history.replaceState(null, '', location.pathname + '#painel'); location.reload(); return null;
       } catch { return 'Não foi possível falar com o servidor de login'; }
     }
     // Tolerante ao celular: maiúsculas, espaços, corretor ("demo.teste"), só a parte antes do @ ou a matrícula
@@ -342,17 +341,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
   const logout = () => {
     setUserId(null); try { sessionStorage.removeItem(SESSAO); } catch { /* */ }
-    if (CONFIG.fonte === 'api') fetch(api('/sair'), { method: 'POST', credentials: 'include' }).catch(() => {});
+    // Com a API, encerra a sessão no servidor e recarrega para tirar os dados da memória do navegador.
+    if (CONFIG.fonte === 'api') fetch(api('/sair'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: '{}' }).catch(() => {}).finally(() => location.reload());
   };
-  // Volta do login da Microsoft: o servidor já abriu a sessão; aqui só descobrimos quem é.
+  // Volta do login da Microsoft: a sessão já veio do servidor (SESSAO_API); só limpa o endereço.
   useEffect(() => {
-    if (CONFIG.fonte !== 'api' || userId) return;
-    fetch(api('/eu'), { credentials: 'include', cache: 'no-store' }).then(r => r.ok ? r.json() : null).then(j => {
-      if (j?.profId && st.ds.profissionais.some(p => p.id === j.profId)) {
-        setUserId(j.profId); try { sessionStorage.setItem(SESSAO, j.profId); history.replaceState(null, '', location.pathname + '#painel'); } catch { /* */ }
-      }
-    }).catch(() => {});
-  }, []); // eslint-disable-line
+    if (CONFIG.fonte === 'api' && SESSAO_API && location.search) { try { history.replaceState(null, '', location.pathname + '#painel'); } catch { /* */ } }
+  }, []);
+  // O servidor recusou um evento: avisa e recarrega para mostrar o estado verdadeiro.
+  useEffect(() => {
+    const f = (e: Event) => { toast(String((e as CustomEvent).detail), 'erro'); setTimeout(() => location.reload(), 2500); };
+    window.addEventListener('cgp-recusado', f);
+    return () => window.removeEventListener('cgp-recusado', f);
+  }, [toast]);
 
   const pendentesSync = useMemo(() => {
     const d = st.ds;
@@ -491,7 +492,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // Fotos das cargas: no simulador, cada sincronização; com a API, cada leitura registrada pelo servidor (com hash).
   const [fotosApi, setFotosApi] = useState<Foto[]>([]);
   useEffect(() => {
-    if (CONFIG.fonte !== 'api') return;
+    if (CONFIG.fonte !== 'api' || user?.cargo !== 'admin') return;
     fetch(api('/cargas'), { credentials: 'include', cache: 'no-store' }).then(r => r.ok ? r.json() : []).then((l: any[]) => setFotosApi(l.map(x => ({ id: String(x.id), data: new Date(x.lida_em).toISOString(), origem: 'Leitura do banco', registros: Number(x.linhas), hash: x.hash })))).catch(() => {});
   }, [pulso]);
   const fotos = useMemo<Foto[]>(() => {

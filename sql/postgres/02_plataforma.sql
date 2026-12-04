@@ -10,9 +10,18 @@ create table if not exists plataforma.eventos (
   tipo varchar(40) not null,
   dados jsonb not null default '{}'::jsonb,
   autor varchar(20),
-  criado_em timestamp not null default now()
+  criado_em timestamptz not null default now()
 );
 create index if not exists eventos_sala_id on plataforma.eventos (sala, id);
+
+-- Trilha de auditoria: eventos nunca são alterados nem apagados (só inseridos).
+create or replace function plataforma.eventos_somente_inclusao() returns trigger language plpgsql as $$
+begin
+  raise exception 'plataforma.eventos é somente inclusão (trilha de auditoria)';
+end $$;
+drop trigger if exists eventos_somente_inclusao on plataforma.eventos;
+create trigger eventos_somente_inclusao before update or delete on plataforma.eventos
+  for each row execute function plataforma.eventos_somente_inclusao();
 
 -- Cada leitura do schema entrada fica registrada com hash (permite saber com qual carga cada fechamento foi feito).
 create table if not exists plataforma.cargas (
@@ -20,7 +29,7 @@ create table if not exists plataforma.cargas (
   hash varchar(64) not null,
   linhas integer not null,
   dados text not null,
-  lida_em timestamp not null default now()
+  lida_em timestamptz not null default now()
 );
 
 -- Somente para o servidor de referência (login local). Em produção use o AD / Microsoft Entra.
@@ -28,5 +37,5 @@ create table if not exists plataforma.usuarios (
   matricula varchar(20) primary key,
   login varchar(120) not null unique,
   senha_hash varchar(200) not null,
-  atualizado_em timestamp not null default now()
+  atualizado_em timestamptz not null default now()
 );

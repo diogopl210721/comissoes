@@ -113,7 +113,12 @@ export async function transporteApi(sala: string): Promise<Transporte | null> {
       return i >= 0 ? evs.slice(i + 1) : evs;
     },
     async publicar(e) {
-      await fetch(api('/eventos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ sala, ...e }) }).catch(() => {});
+      const r = await fetch(api('/eventos'), { method: 'POST', headers: { 'Content-Type': 'application/json' }, credentials: 'include', body: JSON.stringify({ sala, ...e }) }).catch(() => null);
+      if (!r || !r.ok) {
+        // O servidor recusou (sem permissão, sessão vencida) ou não respondeu: avisa e recarrega o estado verdadeiro.
+        const j = r ? await r.json().catch(() => ({})) : {};
+        window.dispatchEvent(new CustomEvent('cgp-recusado', { detail: j.erro ?? (r ? `O servidor recusou (${r.status})` : 'Sem conexão com o servidor') }));
+      }
     },
     assinar(cb) {
       const t = setInterval(async () => { try { (await buscar()).map(conv).forEach(cb); } catch { /* tenta de novo no próximo ciclo */ } }, Math.max(2, CONFIG.intervaloSegundos) * 1000);

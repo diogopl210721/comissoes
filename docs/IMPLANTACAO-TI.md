@@ -149,16 +149,35 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 **Outras formas (contingência ou homologação):**
 
 - **Senha local:** `node server/criar-usuario.js <matrícula> <login> <senha>` grava em `plataforma.usuarios` com hash scrypt. Serve para homologação.
-- **SSO por cabeçalho:** com o site atrás do IIS (autenticação Windows), do Azure App Service ou de um proxy de SSO, defina `CABECALHO_SSO` com o nome do cabeçalho que traz o e-mail. A plataforma encontra a matrícula pelo e-mail em `entrada.profissionais`.
+- **SSO por cabeçalho:** com o site atrás do IIS (autenticação Windows), do Azure App Service ou de um proxy de SSO, defina `CABECALHO_SSO` com o nome do cabeçalho que traz o e-mail. A plataforma encontra a matrícula pelo e-mail no cadastro (`profissionais`, conforme o `ligacao.json`). **Atenção:** só use com o servidor acessível exclusivamente pelo proxy, que deve sobrescrever esse cabeçalho; se alguém chegar direto ao servidor, poderia enviá-lo por conta própria.
 - **Perfis:** saem do campo `cargo` de `entrada.profissionais` (consultor, supervisor, regional, gg, presidente, admin). As telas e os menus de cada perfil já estão prontos.
-- **Sessão:** cookie HttpOnly assinado, com validade de 12 horas. A gravação de eventos exige sessão, e o autor gravado é sempre a matrícula da sessão.
+- **Sessão:** cookie HttpOnly e SameSite assinado (HMAC-SHA256), com validade de 12 horas conferida no servidor. `SEGREDO_SESSAO` é obrigatório em produção (32+ caracteres aleatórios).
+- **Acesso à API:** tudo em `/api` exige sessão, menos `/saude`, `/login` e o login Microsoft. Profissional desligado no cadastro perde o acesso na hora, mesmo com sessão aberta.
+- **Quem pode o quê (conferido no servidor, em `server/permissoes.js`):**
+
+| Ação | Quem pode |
+|---|---|
+| Contestar lançamento | O próprio consultor (só os seus) e gestores |
+| Aprovar etapa supervisor | Só o supervisor da equipe |
+| Aprovar etapa regional / devolver | Só o gerente regional da equipe |
+| Aprovar etapa geral / devolver | Só o gerente geral do módulo |
+| Informar % de ocorrências | Supervisor da equipe, regional, GG |
+| Responder contestação, lançar ajuste | Supervisor, regional, GG, ADM |
+| Enviar ao RH, confirmar pagamento | GG e ADM |
+| Reabrir fechamento, mudar regras, importar arquivo | Só ADM |
+| Ver e abrir as fotos das cargas | Só ADM |
+
+  O autor de cada evento é gravado a partir da sessão, nunca do que o navegador envia. A tabela `plataforma.eventos` tem gatilho que impede alteração e exclusão (trilha de auditoria).
+- **Outras proteções já prontas:** limite de tentativas de login (10 por usuário e 50 por IP a cada 15 minutos), POST só com JSON e da mesma origem (contra requisição forjada), cabeçalhos de segurança (`X-Frame-Options`, `CSP frame-ancestors`, `nosniff`, `Referrer-Policy`), mensagens de erro sem detalhes internos.
 
 ## 6. Segurança: o que ainda falta para produção
 
 | Item | Situação |
 |---|---|
 | Rede | Manter a plataforma na rede interna ou atrás do SSO corporativo |
-| Filtro no servidor | Hoje `/dataset` entrega a base inteira e o site filtra pelo perfil. Para produção, o servidor deve filtrar pelo escopo da sessão: o consultor recebe só os dados dele, o supervisor só os da equipe. É o próximo item do roadmap |
+| Filtro no servidor | `/dataset` já exige sessão e as ações são conferidas no servidor, mas a base vai inteira para quem está logado e o site filtra pelo perfil. Antes de liberar para todos, o servidor deve recortar os dados pelo escopo da sessão: o consultor recebe só os dele, o supervisor só os da equipe |
+| Encerrar sessão no servidor | Sair apaga o cookie; um cookie copiado continua valendo até as 12 horas. Se a TI exigir revogação imediata, guardar as sessões numa tabela |
+| Proxy reverso | Se houver balanceador, configurar `x-forwarded-for` e `x-forwarded-proto` (limite por IP e cookie Secure dependem deles) |
 | HTTPS | Obrigatório. O cookie recebe o atributo Secure quando o proxy informa `x-forwarded-proto: https` |
 | LGPD | CPF de pessoa física e remuneração: definir mascaramento e retenção junto com a TI |
 

@@ -35,6 +35,8 @@ export const CONFIG: Config = {
 };
 
 export let DATASET_EXTERNO: Dataset | null = null;
+/** Com a API: matrícula da sessão aberta no servidor (null = precisa entrar). O servidor é quem diz quem é o usuário. */
+export let SESSAO_API: string | null = null;
 
 export async function carregarConfig(): Promise<Config> {
   try {
@@ -51,7 +53,11 @@ export const api = (caminho: string) => CONFIG.apiUrl.replace(/\/$/, '') + camin
 
 export async function carregarFonte() {
   if (CONFIG.fonte !== 'api') return;
+  const eu = await fetch(api('/eu'), { cache: 'no-store', credentials: 'include' }).then(r => r.ok ? r.json() : null).catch(() => null);
+  SESSAO_API = eu?.profId ? String(eu.profId) : null;
+  if (!SESSAO_API) return; // sem sessão: mostra a tela de entrada; os dados só vêm depois do login
   const r = await fetch(api('/dataset'), { cache: 'no-store', credentials: 'include' });
+  if (r.status === 401 || r.status === 403) { SESSAO_API = null; return; }
   if (!r.ok) throw new Error(`A API respondeu ${r.status} em /dataset`);
   const ds = await r.json() as Dataset;
   for (const k of ['metasPV', 'ocorrenciasSup'] as const) (ds as any)[k] ??= {};

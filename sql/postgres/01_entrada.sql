@@ -1,5 +1,5 @@
 -- Consigaz Comissões · contrato de dados (tabelas de entrada)
--- Gerado em 03/12/2026 a partir de integracao/contrato.py. Não edite à mão.
+-- Gerado em 04/12/2026 a partir de integracao/contrato.py. Não edite à mão.
 -- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).
 -- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.
 create schema if not exists entrada;
@@ -8,7 +8,7 @@ create schema if not exists entrada;
 create table if not exists entrada.regionais (
   id varchar(20) not null,
   nome varchar(80) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.regionais.id is 'Código da regional';
@@ -20,7 +20,7 @@ create table if not exists entrada.bases (
   nome varchar(80) not null,
   uf varchar(2) not null,
   regional_id varchar(20) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.bases.id is 'Código da filial';
@@ -37,7 +37,7 @@ create table if not exists entrada.equipes (
   regional_id varchar(20) not null,
   supervisor_matricula varchar(20) not null,
   posicoes integer not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.equipes.id is 'Código da equipe';
@@ -64,7 +64,7 @@ create table if not exists entrada.profissionais (
   email varchar(120) not null,
   ativo boolean not null,
   data_desligamento date,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (matricula)
 );
 comment on column entrada.profissionais.matricula is 'Matrícula na folha (identificador único na plataforma)';
@@ -94,7 +94,7 @@ create table if not exists entrada.contas (
   cep varchar(9) not null,
   cidade varchar(80) not null,
   base_id varchar(20) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.contas.id is 'Id da conta no Salesforce';
@@ -123,7 +123,7 @@ create table if not exists entrada.captacoes (
   assinado boolean not null,
   data_assinatura date,
   criado_em date not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.captacoes.id is 'Id da captação no Salesforce';
@@ -154,7 +154,7 @@ create table if not exists entrada.ordens_servico (
   endereco_entrega varchar(200),
   cep varchar(9),
   qt_retorno integer,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (numero)
 );
 comment on column entrada.ordens_servico.numero is 'Número da OS';
@@ -181,7 +181,7 @@ create table if not exists entrada.acordos (
   parcelas integer,
   desconto_pct numeric(14,4),
   os_numero varchar(20),
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (numero)
 );
 comment on column entrada.acordos.numero is 'Número do acordo (vira o Nº da proposta)';
@@ -201,7 +201,7 @@ create table if not exists entrada.representantes (
   ativo boolean not null,
   departamento varchar(20) not null,
   codigo_supervisor varchar(20),
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (codigo)
 );
 comment on column entrada.representantes.codigo is 'Código do representante';
@@ -222,7 +222,7 @@ create table if not exists entrada.oportunidades_pecas (
   proposta varchar(40) not null,
   data_fechamento date not null,
   os_numero varchar(20),
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.oportunidades_pecas.id is 'Id da oportunidade';
@@ -253,7 +253,7 @@ create table if not exists entrada.ocorrencias (
   valor numeric(14,4),
   consumo_kg_mes numeric(14,4),
   cliente_original varchar(160),
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (id)
 );
 comment on column entrada.ocorrencias.id is 'Id do Case';
@@ -277,7 +277,7 @@ create table if not exists entrada.ocorrencias_equipe (
   equipe_id varchar(20) not null,
   competencia varchar(7) not null,
   pct_no_prazo numeric(14,4) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (equipe_id, competencia)
 );
 comment on column entrada.ocorrencias_equipe.equipe_id is 'Equipe (equipes.id)';
@@ -289,7 +289,7 @@ create table if not exists entrada.dsr_localidade (
   localidade varchar(60) not null,
   competencia varchar(7) not null,
   pct_dsr numeric(14,4) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (localidade, competencia)
 );
 comment on column entrada.dsr_localidade.localidade is 'Localidade (igual a profissionais.localidade)';
@@ -301,7 +301,7 @@ create table if not exists entrada.posicoes_equipe (
   equipe_id varchar(20) not null,
   competencia varchar(7) not null,
   posicoes integer not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (equipe_id, competencia)
 );
 comment on column entrada.posicoes_equipe.equipe_id is 'Equipe';
@@ -315,7 +315,7 @@ create table if not exists entrada.transferencias_equipe (
   equipe_destino varchar(20) not null,
   vigencia varchar(7) not null,
   observacao varchar(200),
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (matricula, vigencia)
 );
 comment on column entrada.transferencias_equipe.matricula is 'Matrícula do consultor';
@@ -338,7 +338,7 @@ create table if not exists entrada.pagamentos_historicos (
   proposta varchar(40),
   os_numero varchar(20),
   acordo varchar(20),
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (tipo, chave_origem, parcela)
 );
 comment on column entrada.pagamentos_historicos.tipo is '''captacao'', ''transferido'', ''pecas'' ou ''acordo''';
@@ -358,7 +358,7 @@ comment on column entrada.pagamentos_historicos.acordo is 'Nº do acordo ESOS030
 create table if not exists entrada.recipientes (
   codigo varchar(20) not null,
   capacidade_kg numeric(14,4) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (codigo)
 );
 comment on column entrada.recipientes.codigo is 'Código do recipiente';
@@ -371,7 +371,7 @@ create table if not exists entrada.faturamento (
   kg numeric(14,4) not null,
   valor numeric(14,4) not null,
   custo numeric(14,4) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (codigo_representante, competencia)
 );
 comment on column entrada.faturamento.codigo_representante is 'Representante';
@@ -385,7 +385,7 @@ create table if not exists entrada.metas_pv (
   matricula varchar(20) not null,
   competencia varchar(7) not null,
   meta_lucro_bruto numeric(14,4) not null,
-  carregado_em timestamp not null default now(),
+  carregado_em timestamptz not null default now(),
   primary key (matricula, competencia)
 );
 comment on column entrada.metas_pv.matricula is 'Matrícula';

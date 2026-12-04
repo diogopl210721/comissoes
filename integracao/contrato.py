@@ -7,7 +7,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); RAIZ = os.path.dirname(AQUI)
 
 def T(n=120): return ('txt', n)
 INT=('int',); NUM=('num',); DATA=('data',); DH=('datahora',); BOOL=('bool',)
-PG = {'txt': lambda n: f'varchar({n})', 'int': lambda: 'integer', 'num': lambda: 'numeric(14,4)', 'data': lambda: 'date', 'datahora': lambda: 'timestamp', 'bool': lambda: 'boolean'}
+PG = {'txt': lambda n: f'varchar({n})', 'int': lambda: 'integer', 'num': lambda: 'numeric(14,4)', 'data': lambda: 'date', 'datahora': lambda: 'timestamptz', 'bool': lambda: 'boolean'}
 MS = {'txt': lambda n: f'nvarchar({n})', 'int': lambda: 'int', 'num': lambda: 'decimal(14,4)', 'data': lambda: 'date', 'datahora': lambda: 'datetime2', 'bool': lambda: 'bit'}
 TXT_TIPO = {'txt': lambda n: f'Texto ({n})', 'int': lambda: 'Inteiro', 'num': lambda: 'Decimal', 'data': lambda: 'Data', 'datahora': lambda: 'Data e hora', 'bool': lambda: 'Sim/Não'}
 
@@ -183,9 +183,18 @@ create table if not exists plataforma.eventos (
   tipo varchar(40) not null,
   dados jsonb not null default '{}'::jsonb,
   autor varchar(20),
-  criado_em timestamp not null default now()
+  criado_em timestamptz not null default now()
 );
 create index if not exists eventos_sala_id on plataforma.eventos (sala, id);
+
+-- Trilha de auditoria: eventos nunca são alterados nem apagados (só inseridos).
+create or replace function plataforma.eventos_somente_inclusao() returns trigger language plpgsql as $$
+begin
+  raise exception 'plataforma.eventos é somente inclusão (trilha de auditoria)';
+end $$;
+drop trigger if exists eventos_somente_inclusao on plataforma.eventos;
+create trigger eventos_somente_inclusao before update or delete on plataforma.eventos
+  for each row execute function plataforma.eventos_somente_inclusao();
 
 -- Cada leitura do schema entrada fica registrada com hash (permite saber com qual carga cada fechamento foi feito).
 create table if not exists plataforma.cargas (
@@ -193,7 +202,7 @@ create table if not exists plataforma.cargas (
   hash varchar(64) not null,
   linhas integer not null,
   dados text not null,
-  lida_em timestamp not null default now()
+  lida_em timestamptz not null default now()
 );
 
 -- Somente para o servidor de referência (login local). Em produção use o AD / Microsoft Entra.
@@ -201,7 +210,7 @@ create table if not exists plataforma.usuarios (
   matricula varchar(20) primary key,
   login varchar(120) not null unique,
   senha_hash varchar(200) not null,
-  atualizado_em timestamp not null default now()
+  atualizado_em timestamptz not null default now()
 );
 """
 PLATAFORMA_MS = """-- Tabelas da própria plataforma (não vêm do Salesforce nem do TOTVS)
@@ -217,6 +226,16 @@ CREATE TABLE plataforma.eventos (
   autor nvarchar(20) NULL,
   criado_em datetime2 NOT NULL DEFAULT sysdatetime()
 );
+GO
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'eventos_sala_id' AND object_id = OBJECT_ID('plataforma.eventos'))
+CREATE INDEX eventos_sala_id ON plataforma.eventos (sala, id);
+GO
+-- Trilha de auditoria: eventos nunca são alterados nem apagados (só inseridos).
+CREATE OR ALTER TRIGGER plataforma.eventos_somente_inclusao ON plataforma.eventos
+INSTEAD OF UPDATE, DELETE AS
+BEGIN
+  THROW 50001, 'plataforma.eventos é somente inclusão (trilha de auditoria)', 1;
+END;
 GO
 IF OBJECT_ID('plataforma.cargas') IS NULL
 CREATE TABLE plataforma.cargas (
@@ -246,7 +265,7 @@ def ddl(dial):
         for c, t, obr, desc, *_ in cols:
             tipo = M[t[0]](*t[1:])
             linhas.append(f"  {c} {tipo}{' not null' if obr else ''}" if dial == 'pg' else f"  {c} {tipo} {'NOT NULL' if obr else 'NULL'}")
-        linhas.append(f"  {'carregado_em timestamp not null default now()' if dial == 'pg' else 'carregado_em datetime2 NOT NULL DEFAULT sysdatetime()'}")
+        linhas.append(f"  {'carregado_em timestamptz not null default now()' if dial == 'pg' else 'carregado_em datetime2 NOT NULL DEFAULT sysdatetime()'}")
         linhas.append(f"  {'primary key' if dial == 'pg' else 'PRIMARY KEY'} ({', '.join(pk)})")
         cab = f"\n-- {titulo} · origem: {origem} · {fase}\n"
         if dial == 'pg':
@@ -321,7 +340,7 @@ REG = [
  ('Exclusões', 'Registro cancelado na origem deve ser removido (ou não enviado). A plataforma não usa registros apagados.'),
  ('Chaves de ligação', 'contas.codigo_cliente_totvs = ordens_servico.codigo_cliente; profissionais.usuario_salesforce = captacoes.vendedor_salesforce; profissionais.codigo_representante = ordens_servico.codigo_representante; captacoes.recipiente = recipientes.codigo.'),
  ('Qualidade', 'Campos obrigatórios vazios não travam a carga: a plataforma marca o lançamento como "bloqueado" ou "atenção" e mostra o motivo na tela de Exceções.'),
- ('Somente leitura', 'O usuário de banco da plataforma precisa apenas de SELECT nas tabelas do schema entrada e de SELECT/INSERT em plataforma.eventos.'),
+ ('Permissões do banco', 'O usuário de banco da plataforma precisa de: SELECT nas tabelas e views do schema entrada (só leitura); SELECT e INSERT em plataforma.eventos (sem UPDATE/DELETE: é a trilha de auditoria); SELECT, INSERT e DELETE em plataforma.cargas (fotos das leituras, com retenção); SELECT em plataforma.usuarios (só no login de contingência).'),
 ]
 tab(ws, 8, [('Tema', 22), ('Regra', 120)], REG, 42)
 cab(ws, 'Regras de carga', 'Como alimentar as tabelas de entrada.', 2)
