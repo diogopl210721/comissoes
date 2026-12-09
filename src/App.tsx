@@ -8,6 +8,7 @@ import { Profissionais, Ficha } from './pages/Pessoas';
 import { Comissoes, Aprovacoes, Excecoes, Gratificacao, Relatorios } from './pages/Controle';
 import { Integracoes, SimSalesforce, SimTotvs } from './pages/Fontes';
 import { Comparativo, Administracao } from './pages/Gestao';
+import Revenda from './pages/Revenda';
 import { Card } from './ui/ui';
 
 function Rotas() {
@@ -23,6 +24,7 @@ function Rotas() {
     case 'vendas': pagina = <Vendas />; break;
     case 'comercial': pagina = <Comercial />; break;
     case 'posvendas': pagina = <PosVendas />; break;
+    case 'revenda': pagina = <Revenda />; break;
     case 'profissionais': pagina = <Profissionais />; break;
     case 'ficha': pagina = <Ficha id={param} key={param} />; break;
     case 'comissoes': pagina = <Comissoes />; break;

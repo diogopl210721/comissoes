@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import {
   LayoutDashboard, Briefcase, Headphones, Users, BookOpen, Gift, CheckCircle2, AlertTriangle, PlugZap, Cloud, Database,
-  Scale, FileText, Settings, LogOut, Search, Menu, RefreshCw, MoreHorizontal, X, ShieldCheck, Route, Tv, CalendarRange, Wifi, Monitor,
+  Scale, Store, FileText, Settings, LogOut, Search, Menu, RefreshCw, MoreHorizontal, X, ShieldCheck, Route, Tv, CalendarRange, Wifi, Monitor,
 } from 'lucide-react';
 import { useApp, type TipoPeriodo } from '../store';
 import { cx, Avatar } from './ui';
@@ -35,6 +35,7 @@ export function useMenu(): ItemMenu[] {
     adm && { id: 'tv', t: 'Modo TV ao vivo', icone: Tv },
     verCom && { id: 'comercial', t: 'Comercial', icone: Briefcase },
     verPV && { id: 'posvendas', t: 'Pós-Vendas', icone: Headphones },
+    (c === 'presidente' || c === 'admin' || c === 'regional') && { id: 'revenda', t: 'Revenda', icone: Store },
     { id: 'profissionais', t: 'Profissionais', icone: Users, mob: diretoria },
     { id: 'comissoes', t: 'Comissões', icone: BookOpen, mob: true },
     !diretoria && { id: 'aprovacoes', t: 'Aprovações', icone: CheckCircle2, mob: true },
