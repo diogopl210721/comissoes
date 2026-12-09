@@ -10,18 +10,20 @@ import { CADASTROS, consultaVendasRevenda } from './consultas.mjs';
 import { transformarCadastros, transformarVendasRevenda } from './transformar.mjs';
 import { fonteArquivo, fonteOdbc } from './fontes.mjs';
 import { gravar, limpezaVendasRevenda } from './carregar.mjs';
-import { lerListaRh } from './rh.mjs';
+import { lerListaRhArquivo } from './rh.mjs';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const arg = n => { const i = process.argv.indexOf(`--${n}`); return i < 0 ? null : (process.argv[i + 1]?.startsWith('--') || i + 1 >= process.argv.length ? true : process.argv[i + 1]); };
 
-export async function executar({ fonte, mes, simular, cfg, rh = null }) {
+export async function executar({ fonte, mes, simular, cfg, rh = null, soVendas = false }) {
   const avisos = []; const tabelas = {};
-  const dados = {};
-  for (const [nome, q] of Object.entries(CADASTROS)) dados[nome] = await fonte.consultar({ ...q, nome });
-  if (rh) avisos.push(...rh.avisos);
-  const cad = transformarCadastros(dados, cfg, new Date(), rh);
-  Object.assign(tabelas, cad.tabelas); avisos.push(...cad.avisos);
+  if (!soVendas) {
+    const dados = {};
+    for (const [nome, q] of Object.entries(CADASTROS)) dados[nome] = await fonte.consultar({ ...q, nome });
+    if (rh) avisos.push(...rh.avisos);
+    const cad = transformarCadastros(dados, cfg, new Date(), rh);
+    Object.assign(tabelas, cad.tabelas); avisos.push(...cad.avisos);
+  }
 
   const limpezas = [];
   const estabs = cfg.revenda?.estabelecimentos ?? [];
@@ -44,10 +46,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const fonte = tipo === 'arquivo' ? fonteArquivo(path.resolve(arg('pasta') || '.')) : fonteOdbc();
   const mes = arg('mes') === true ? null : arg('mes');
   const arqRh = arg('rh');
-  const rh = typeof arqRh === 'string' ? lerListaRh(fs.readFileSync(path.resolve(arqRh), 'utf8')) : null;
+  const rhP = typeof arqRh === 'string' ? lerListaRhArquivo(path.resolve(arqRh)) : Promise.resolve(null);
+  rhP.then(rh => {
   if (!rh) console.log('AVISO: sem --rh, todos os representantes do Datasul entram como ATIVOS e sem e-mail pessoal.');
-  executar({ fonte, mes, simular: !!arg('simular'), cfg, rh }).then(r => {
+  return executar({ fonte, mes, simular: !!arg('simular'), cfg, rh }).then(r => {
     console.log(r.gravado ? 'Gravado:' : 'Simulação (nada foi gravado):', r.resumo);
     for (const a of r.avisos) console.log('AVISO:', a);
-  }).catch(e => { console.error('Falhou:', e.message); process.exit(1); });
+  }); }).catch(e => { console.error('Falhou:', e.message); process.exit(1); });
 }

@@ -87,6 +87,18 @@ export interface Dataset {
   ocorrenciasSup: Record<string, Record<string, number>>; // equipeId -> comp -> % no prazo
   /** Licitações: parâmetros do mês e contratos (entrada.licitacao_mes / licitacao_contratos) */
   licitacaoMes?: { competencia: string; tabela: number; objetivoKg: number }[];
+  /** Licitações: quem recebe como analista, assistente ou supervisora (entrada.licitacao_equipe) */
+  licitacaoEquipe?: { matricula: string; nome: string; papel: 'analista' | 'assistente' | 'supervisora'; localidade?: string | null; ativo?: boolean }[];
+  /** Revenda: linhas do ESFT0015 (entrada.vendas_revenda) */
+  vendasRevenda?: import('./revenda').LinhaVendaRev[];
+  /** Revenda: equipe por base (entrada.revenda_equipe) */
+  revendaEquipe?: { codEstabel: string; codRep: string; funcao: import('./revenda').FuncaoRev; nome: string; matricula?: string | null; ativo?: boolean; chave: string }[];
+  /** Revenda: matriz de metas e margem da Controladoria (entrada.revenda_metas) */
+  revendaMetas?: { chave: string; competencia: string; codEstabel: string; metaP13: number; metaP20: number; metaP45: number; metaIndKg: number | null; lbOrcadoP13: number; lbOrcadoInd: number; margemRealP13: number | null; margemRealInd: number | null }[];
+  /** Revenda: meta individual dos consultores (entrada.revenda_metas_consultor) */
+  revendaMetasConsultor?: { chave: string; competencia: string; codRep: string; P13: number; P20: number; P45: number; P90: number }[];
+  /** Revenda: lançamentos manuais conferidos pelo supervisor (entrada.revenda_lancamentos) */
+  revendaLancamentos?: { chave: string; competencia: string; codRep: string; tipo: import('./revenda').TipoLancRev; seq: number; quantidade: number; valor: number; classe?: string | null; cliente?: string | null; observacao?: string | null }[];
   licitacaoContratos?: (import('./licitacao').LinhaContratoLic & { competencia: string; seq: number })[];
   recipientes?: Record<string, number>; // código -> capacidade em kg (quando vem da fonte real)
 }

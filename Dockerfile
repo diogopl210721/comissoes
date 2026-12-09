@@ -7,7 +7,7 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm test && npm run build
+RUN npm run typecheck && npm test && npm run build
 
 FROM node:20-alpine
 WORKDIR /srv/server
@@ -15,6 +15,7 @@ ENV NODE_ENV=production PORTA=8080 PASTA_SITE=/srv/site
 COPY server/package.json ./
 RUN npm install --omit=dev --no-audit --no-fund
 COPY server/ ./
+COPY sql/ /srv/sql/
 COPY --from=site /app/dist /srv/site
 EXPOSE 8080
 USER node

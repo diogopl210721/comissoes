@@ -1,5 +1,5 @@
 -- Consigaz Comissões · contrato de dados (tabelas de entrada)
--- Gerado em 04/12/2026 a partir de integracao/contrato.py. Não edite à mão.
+-- Gerado em 09/12/2026 a partir de integracao/contrato.py. Não edite à mão.
 -- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).
 -- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.
 create schema if not exists entrada;
@@ -416,30 +416,168 @@ comment on column entrada.vendas_revenda.item is 'Código do item (comparado em 
 comment on column entrada.vendas_revenda.quantidade is 'Quantidade faturada (primeira posição de qt-faturada), sem notas canceladas';
 comment on column entrada.vendas_revenda.valor is 'Valor total dos itens (R$)';
 
+-- Equipe da Revenda por base: quem é supervisor, vendedor interno ou consultor de expansão · origem: Comercial / RH (cadastro) · Fase 2
+create table if not exists entrada.revenda_equipe (
+  cod_estabel varchar(20) not null,
+  cod_rep varchar(20) not null,
+  funcao varchar(12) not null check (funcao in ('supervisor','interno','consultor')),
+  nome varchar(120) not null,
+  matricula varchar(20),
+  ativo boolean,
+  carregado_em timestamptz not null default now(),
+  primary key (cod_estabel, cod_rep)
+);
+comment on column entrada.revenda_equipe.cod_estabel is 'Estabelecimento (base) da Revenda';
+comment on column entrada.revenda_equipe.cod_rep is 'Código do representante no TOTVS (o mesmo do Representante 2 do ESFT0015 para consultores)';
+comment on column entrada.revenda_equipe.funcao is 'supervisor, interno (vendedor interno) ou consultor (consultor de expansão)';
+comment on column entrada.revenda_equipe.nome is 'Nome completo';
+comment on column entrada.revenda_equipe.matricula is 'Matrícula na folha (vai para o Quadro RH)';
+comment on column entrada.revenda_equipe.ativo is 'Ativo na equipe (vazio = ativo)';
+
+-- Matriz de metas da Revenda por base e mês, mais a margem realizada da Controladoria · origem: Matriz / Comercial (metas) e Controladoria (margem até o dia 10) · Fase 2
+create table if not exists entrada.revenda_metas (
+  competencia varchar(7) not null,
+  cod_estabel varchar(20) not null,
+  meta_p13 numeric(14,4) not null,
+  meta_p20 numeric(14,4),
+  meta_p45 numeric(14,4),
+  meta_ind_kg numeric(14,4),
+  lb_orcado_p13 numeric(14,4) not null,
+  lb_orcado_ind numeric(14,4) not null,
+  margem_real_p13 numeric(14,4),
+  margem_real_ind numeric(14,4),
+  carregado_em timestamptz not null default now(),
+  primary key (competencia, cod_estabel)
+);
+comment on column entrada.revenda_metas.competencia is 'Mês AAAA-MM';
+comment on column entrada.revenda_metas.cod_estabel is 'Estabelecimento (base)';
+comment on column entrada.revenda_metas.meta_p13 is 'Meta de volume de P13 da base (un)';
+comment on column entrada.revenda_metas.meta_p20 is 'Meta de volume de P20 da base (un)';
+comment on column entrada.revenda_metas.meta_p45 is 'Meta de volume de P45 da base (un)';
+comment on column entrada.revenda_metas.meta_ind_kg is 'Meta Industrial da base em kg (vazio = P20 × 20 + P45 × 45)';
+comment on column entrada.revenda_metas.lb_orcado_p13 is 'Lucro bruto orçado de P13 (R$)';
+comment on column entrada.revenda_metas.lb_orcado_ind is 'Lucro bruto orçado do Industrial (R$)';
+comment on column entrada.revenda_metas.margem_real_p13 is 'Margem realizada de P13 (R$/kg), da Controladoria até o dia 10';
+comment on column entrada.revenda_metas.margem_real_ind is 'Margem realizada do Industrial (R$/kg), da Controladoria até o dia 10';
+
+-- Meta individual de cada consultor de expansão por mês (un) · origem: Matriz / supervisor (meta da base × participação jan–ago) · Fase 2
+create table if not exists entrada.revenda_metas_consultor (
+  competencia varchar(7) not null,
+  cod_rep varchar(20) not null,
+  meta_p13 numeric(14,4) not null,
+  meta_p20 numeric(14,4),
+  meta_p45 numeric(14,4),
+  meta_p90 numeric(14,4),
+  carregado_em timestamptz not null default now(),
+  primary key (competencia, cod_rep)
+);
+comment on column entrada.revenda_metas_consultor.competencia is 'Mês AAAA-MM';
+comment on column entrada.revenda_metas_consultor.cod_rep is 'Código do representante (consultor)';
+comment on column entrada.revenda_metas_consultor.meta_p13 is 'Meta de P13 (un)';
+comment on column entrada.revenda_metas_consultor.meta_p20 is 'Meta de P20 (un)';
+comment on column entrada.revenda_metas_consultor.meta_p45 is 'Meta de P45 (un)';
+comment on column entrada.revenda_metas_consultor.meta_p90 is 'Meta de P90 (un)';
+
+-- Lançamentos manuais da Revenda conferidos pelo supervisor (vasilhame, padronização, expansão, N.N, Gasbom) · origem: Supervisor da Revenda (planilha de controle e book fotográfico) · Fase 2
+create table if not exists entrada.revenda_lancamentos (
+  competencia varchar(7) not null,
+  cod_rep varchar(20) not null,
+  tipo varchar(30) not null check (tipo in ('vasilhame','padronizacao_direto','padronizacao_terceiro','expansao','nn','gasbom')),
+  seq numeric(14,4) not null,
+  quantidade numeric(14,4),
+  valor numeric(14,4),
+  classe varchar(5) check (classe in ('I','II','III+')),
+  cliente varchar(120),
+  observacao varchar(300),
+  carregado_em timestamptz not null default now(),
+  primary key (competencia, cod_rep, tipo, seq)
+);
+comment on column entrada.revenda_lancamentos.competencia is 'Mês AAAA-MM';
+comment on column entrada.revenda_lancamentos.cod_rep is 'Quem recebe (código do representante)';
+comment on column entrada.revenda_lancamentos.tipo is 'vasilhame (valor), padronizacao_direto, padronizacao_terceiro, expansao (com classe), nn ou gasbom (quantidade de lojas)';
+comment on column entrada.revenda_lancamentos.seq is 'Número da linha (1, 2, 3...)';
+comment on column entrada.revenda_lancamentos.quantidade is 'Quantidade de lojas (padronização, expansão, N.N, Gasbom)';
+comment on column entrada.revenda_lancamentos.valor is 'Valor em R$ (vasilhame vendido, já pela faixa de preço)';
+comment on column entrada.revenda_lancamentos.classe is 'Expansão: classe do cliente (I, II ou III+)';
+comment on column entrada.revenda_lancamentos.cliente is 'Cliente ou loja (conferência)';
+comment on column entrada.revenda_lancamentos.observacao is 'Observação';
+
+-- Equipe de Licitações: quem recebe como Analista, Assistente ou Supervisora · origem: RH / Licitações · Fase 2
+create table if not exists entrada.licitacao_equipe (
+  matricula varchar(20) not null,
+  nome varchar(120) not null,
+  papel varchar(12) not null check (papel in ('analista','assistente','supervisora')),
+  localidade varchar(60),
+  ativo boolean,
+  carregado_em timestamptz not null default now(),
+  primary key (matricula)
+);
+comment on column entrada.licitacao_equipe.matricula is 'Matrícula na folha';
+comment on column entrada.licitacao_equipe.nome is 'Nome completo';
+comment on column entrada.licitacao_equipe.papel is 'analista, assistente ou supervisora';
+comment on column entrada.licitacao_equipe.localidade is 'Localidade para o DSR (como em dsr_localidade)';
+comment on column entrada.licitacao_equipe.ativo is 'Ativo (vazio = ativo)';
+
 -- Parâmetros do mês de Licitações (Tabela e objetivo) · origem: Licitações / Controladoria · Fase 2
 create table if not exists entrada.licitacao_mes (
-  competencia varchar(7) not null primary key,
+  competencia varchar(7) not null,
   tabela numeric(14,4) not null,
   objetivo_kg numeric(14,4) not null,
-  carregado_em timestamptz not null default now()
+  carregado_em timestamptz not null default now(),
+  primary key (competencia)
 );
+comment on column entrada.licitacao_mes.competencia is 'Mês AAAA-MM';
+comment on column entrada.licitacao_mes.tabela is 'Preço de Tabela (R$/kg); define a faixa de 55%';
+comment on column entrada.licitacao_mes.objetivo_kg is 'Objetivo de volume do mês (kg), informativo';
 
--- Contratos de Licitações do mês (uma linha por contrato e bloco) · origem: planilha de comissões de Licitações · Fase 2
+-- Contratos de Licitações do mês (uma linha por contrato e bloco) · origem: Licitações (planilha de comissões) · Fase 2
 create table if not exists entrada.licitacao_contratos (
   competencia varchar(7) not null,
   bloco varchar(12) not null check (bloco in ('novo','renovacao','dispensa','reajuste','pecas')),
-  seq integer not null,
+  seq numeric(14,4) not null,
   cod_cliente varchar(20),
   cliente varchar(120) not null,
   tipo varchar(10) check (tipo in ('granel','cilindros')),
   preco numeric(14,4),
-  b190 numeric(14,4), b500 numeric(14,4), b1000 numeric(14,4), b2000 numeric(14,4), b4000 numeric(14,4),
-  p13 numeric(14,4), p20 numeric(14,4), p45 numeric(14,4), p90 numeric(14,4),
+  b190 numeric(14,4),
+  b500 numeric(14,4),
+  b1000 numeric(14,4),
+  b2000 numeric(14,4),
+  b4000 numeric(14,4),
+  p13 numeric(14,4),
+  p20 numeric(14,4),
+  p45 numeric(14,4),
+  p90 numeric(14,4),
   vigencia_meses numeric(14,4),
-  preco_anterior numeric(14,4), preco_majorado numeric(14,4), consumo_restante_kg numeric(14,4),
-  valor numeric(14,4), nf varchar(30), descricao varchar(300),
+  preco_anterior numeric(14,4),
+  preco_majorado numeric(14,4),
+  consumo_restante_kg numeric(14,4),
+  valor numeric(14,4),
+  nf varchar(30),
+  descricao varchar(300),
   carregado_em timestamptz not null default now(),
   primary key (competencia, bloco, seq)
 );
+comment on column entrada.licitacao_contratos.competencia is 'Mês AAAA-MM';
 comment on column entrada.licitacao_contratos.bloco is 'novo, renovacao, dispensa, reajuste ou pecas';
-comment on column entrada.licitacao_contratos.vigencia_meses is 'Obrigatória para cilindros de novo e renovação; sem ela a linha não é calculada';
+comment on column entrada.licitacao_contratos.seq is 'Número da linha dentro do bloco';
+comment on column entrada.licitacao_contratos.cod_cliente is 'Código do cliente TOTVS';
+comment on column entrada.licitacao_contratos.cliente is 'Nome do cliente';
+comment on column entrada.licitacao_contratos.tipo is 'granel ou cilindros (novo, renovacao, dispensa)';
+comment on column entrada.licitacao_contratos.preco is 'Preço (R$/kg)';
+comment on column entrada.licitacao_contratos.b190 is 'Tanques de 190 kg';
+comment on column entrada.licitacao_contratos.b500 is 'Tanques de 500 kg';
+comment on column entrada.licitacao_contratos.b1000 is 'Tanques de 1000 kg';
+comment on column entrada.licitacao_contratos.b2000 is 'Tanques de 2000 kg';
+comment on column entrada.licitacao_contratos.b4000 is 'Tanques de 4000 kg';
+comment on column entrada.licitacao_contratos.p13 is 'Cilindros P13';
+comment on column entrada.licitacao_contratos.p20 is 'Cilindros P20';
+comment on column entrada.licitacao_contratos.p45 is 'Cilindros P45';
+comment on column entrada.licitacao_contratos.p90 is 'Cilindros P90';
+comment on column entrada.licitacao_contratos.vigencia_meses is 'Vigência do contrato (meses); obrigatória para cilindros de novo e renovação';
+comment on column entrada.licitacao_contratos.preco_anterior is 'Reajuste: preço anterior (R$/kg)';
+comment on column entrada.licitacao_contratos.preco_majorado is 'Reajuste: preço majorado (R$/kg)';
+comment on column entrada.licitacao_contratos.consumo_restante_kg is 'Reajuste: consumo restante no contrato (kg)';
+comment on column entrada.licitacao_contratos.valor is 'Peças e serviços: valor (R$)';
+comment on column entrada.licitacao_contratos.nf is 'Peças e serviços: nota fiscal';
+comment on column entrada.licitacao_contratos.descricao is 'Peças e serviços: descrição';

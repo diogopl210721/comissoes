@@ -38,6 +38,7 @@ export let DATASET_EXTERNO: Dataset | null = null;
 /** Com a API: matrícula da sessão aberta no servidor (null = precisa entrar). O servidor é quem diz quem é o usuário. */
 export let SESSAO_API: string | null = null;
 
+export function _definirSimulacao() { SIMULACAO = CONFIG.fonte !== 'api'; }
 export async function carregarConfig(): Promise<Config> {
   try {
     const r = await fetch('./config.json', { cache: 'no-store' });
@@ -46,6 +47,7 @@ export async function carregarConfig(): Promise<Config> {
       Object.assign(CONFIG, j, { supabase: { ...CONFIG.supabase, ...(j.supabase ?? {}) } });
     }
   } catch { /* sem config.json: usa o padrão (simulador) */ }
+  _definirSimulacao();
   return CONFIG;
 }
 
@@ -68,3 +70,6 @@ export function hojeISO() {
   if (CONFIG.hoje) return CONFIG.hoje;
   const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
+
+/** true no simulador (dados fictícios); false ligado ao banco real (fonte 'api'). Lido depois de carregarConfig(). */
+export let SIMULACAO = true;

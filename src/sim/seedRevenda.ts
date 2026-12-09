@@ -1,6 +1,6 @@
 // Dados FICTÍCIOS e determinísticos do ESFT0015 (Revenda), no formato da tabela entrada.vendas_revenda.
 // Nenhum cliente, representante ou código real: tudo gerado aqui a partir de uma semente fixa.
-import type { LinhaVendaRev } from '../engine/revenda';
+import type { DadosRevendaMes, LinhaVendaRev } from '../engine/revenda';
 
 export const COMPETENCIA_REV = '2026-10';
 export const ESTABELECIMENTO_REV = 'CAN';
@@ -69,4 +69,24 @@ export function gerarVendasRevenda(): LinhaVendaRev[] {
   }
   for (const prod of ['P13', 'P45'] as const) add(undefined, '908', CILINDRO[prod], prod, VASILHAME[prod]);
   return linhas;
+}
+
+/** Mês completo de demonstração no mesmo formato que vem do banco (tabelas entrada.vendas_revenda e revenda_*). */
+export function dadosRevendaDemo(): DadosRevendaMes {
+  return {
+    competencia: COMPETENCIA_REV, codEstabel: ESTABELECIMENTO_REV, nomeBase: 'Base de demonstração',
+    linhas: gerarVendasRevenda(),
+    equipe: [
+      { codRep: '7100', funcao: 'supervisor', nome: 'Supervisor da Revenda', matricula: '9101' },
+      { codRep: '7001', funcao: 'interno', nome: 'Vendedor interno', matricula: '9102' },
+      ...CONSULTORES_REV.map((c, i) => ({ codRep: c.cod, funcao: 'consultor' as const, nome: c.nome, matricula: String(9103 + i) })),
+    ],
+    metas: { metaP13: METAS_REV.p13, metaP20: 1300, metaP45: 1466, metaIndKg: METAS_REV.indKg, lbOrcadoP13: METAS_REV.lbP13, lbOrcadoInd: METAS_REV.lbInd, margemRealP13: 1.53, margemRealInd: 1.71 },
+    metasConsultor: Object.fromEntries(CONSULTORES_REV.map(c => [c.cod, { ...c.meta }])),
+    lancamentos: [
+      { codRep: '7001', tipo: 'vasilhame', quantidade: 0, valor: 440 },
+      { codRep: '91002', tipo: 'expansao', quantidade: 1, valor: 0, classe: 'III+' },
+    ],
+    dsrPct: 0.3043,
+  };
 }

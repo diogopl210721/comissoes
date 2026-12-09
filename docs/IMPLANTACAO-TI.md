@@ -2,6 +2,18 @@
 
 Este guia mostra como colocar a plataforma no banco e na hospedagem da Consigaz. Hoje ela roda como demonstração (GitHub Pages + Supabase, com simuladores). Nada do que segue depende desses serviços.
 
+## 0. Ligar em 4 passos
+
+1. **Instalar:** Docker (`docker build` com o `Dockerfile` do pacote) ou Node.js 20 (`cd server && npm ci && npm start`). O site já vem gerado.
+2. **Preencher as variáveis** do servidor (modelo em `server/.env.exemplo`): `DB_TIPO`, `DB_URL`, `SEGREDO_SESSAO` e, para o login sem senha, `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` e `URL_PUBLICA`.
+3. **Dizer onde está cada dado** em `server/ligacao.json` (seção 1b). Para o que vem do Datasul, ligar a carga automática (seção 1d): `ETL_AUTOMATICO=1` e as três conexões ODBC só de leitura.
+4. **Ligar o serviço.** Na partida o servidor:
+   - cria o que faltar das tabelas da plataforma (`PREPARAR_BANCO=1`, padrão; `completo` cria também as de entrada);
+   - começa a ler o Datasul de hora em hora e a carregar a planilha de Licitações que estiver na pasta combinada;
+   - mostra, em **Integrações** (login do administrador) ou em `GET /api/diagnostico`, a situação de cada tabela: ok, erro (com a mensagem do banco) ou não ligada.
+
+Uma tabela com problema não derruba as outras: ela aparece como erro no diagnóstico e o resto da plataforma funciona.
+
 ## 1. Como a plataforma é montada
 
 ```
@@ -18,7 +30,8 @@ Este guia mostra como colocar a plataforma no banco e na hospedagem da Consigaz.
 | API | Quatro rotas: `/saude`, `/dataset`, `/eventos` e `/login` | `docs/api.yaml` |
 | Servidor de referência | Implementação pronta da API em Node.js 20, compatível com PostgreSQL e SQL Server | `server/` |
 | Contrato de dados | Tabelas de entrada que a TI alimenta | `sql/postgres`, `sql/sqlserver`, `docs/Contrato de dados - Consigaz Comissões.xlsx` |
-| Motor de cálculo | Regras de comissão em TypeScript puro, com 36 testes | `src/engine/` |
+| Motor de cálculo | Regras de comissão em TypeScript puro (Comercial, Pós-Vendas, Revenda e Licitações), com testes automáticos e casos reais | `src/engine/` |
+| Carga do Datasul | Leitura só de leitura do TOTVS Datasul por ODBC, agendada dentro do servidor | `server/etl/` |
 
 O motor de cálculo não sabe de onde vêm os dados. Para trocar o simulador pelos dados reais, basta alimentar as tabelas de entrada e mudar o `config.json`. As regras, as telas e os relatórios continuam os mesmos.
 
@@ -37,6 +50,21 @@ O servidor lê cada informação do lugar indicado em **`server/ligacao.json`**.
 - Depois de trocar, reinicie o servidor. Não é preciso mudar nenhum código.
 
 Os nomes esperados de cada coluna estão no contrato de dados. A opção de criar as tabelas do schema `entrada` (item 2) continua valendo para quem preferir copiar os dados.
+
+## 1d. Carga automática do Datasul e das planilhas
+
+O servidor tem a carga embutida (`server/etl/`, detalhes em `server/etl/LEIA-ME.md`). Com `ETL_AUTOMATICO=1`:
+
+| O quê | De onde | Para onde | Quando |
+|---|---|---|---|
+| Pessoas, bases, equipes e representantes | Datasul `ext-repres`, `repres`, `estabelec` (ODBC, só leitura) | `entrada.profissionais`, `bases`, `equipes`, `representantes`, `regionais` | A cada `ETL_INTERVALO_MINUTOS` (padrão 60) |
+| Vendas da Revenda (relatório ESFT0015) | Datasul `it-nota-fisc` + `nota-fiscal` | `entrada.vendas_revenda` | Mês corrente a cada rodada; nos dias 1 a 10 também o mês anterior |
+| Quem está ativo, matrícula e e-mail | Quadro RH da folha (.xlsx) ou lista do RH (.csv) em `ETL_LISTA_RH` | entra na carga das pessoas | A cada rodada |
+| Contratos de Licitações | Planilha mensal (.xlsx) na pasta `ETL_PASTA_LICITACAO` | `entrada.licitacao_mes` e `licitacao_contratos` | Quando um arquivo novo ou alterado aparece na pasta |
+
+Requisitos: driver ODBC do OpenEdge (Progress/DataDirect) instalado no servidor, `npm i odbc` na pasta `server` e um DSN por banco lógico (`DATASUL_ODBC_MGCAD`, `DATASUL_ODBC_EMS2ESP`, `DATASUL_ODBC_EMS2MOV`) com usuário só de leitura. As consultas são somente SELECT (a carga recusa qualquer outro comando) e as colunas foram conferidas no catálogo do Datasul em 09/12/2026.
+
+O que o Datasul não tem e entra por tabela ou pela tela de importação do administrador: regionais (em `server/etl/config.json`), matriz de metas e margem da Controladoria da Revenda (`revenda_metas`), equipe da Revenda (`revenda_equipe`), metas individuais (`revenda_metas_consultor`), lançamentos do supervisor (`revenda_lancamentos`), equipe de Licitações (`licitacao_equipe`) e o DSR por localidade (`dsr_localidade`).
 
 ## 1c. A "foto" de cada leitura (staging imutável, especificação §3.2)
 
@@ -73,10 +101,12 @@ Os dados de origem mudam depois do fechamento: uma OS é corrigida, a data de um
 
 1. **Banco:** executar `sql/postgres/01_entrada.sql` e `02_plataforma.sql`, ou as versões em `sql/sqlserver/`.
 2. **Carga:** alimentar as tabelas do schema `entrada` a partir do Salesforce, do TOTVS e do RH, por view, ETL, API ou arquivo agendado. As regras de frequência, histórico e chaves de ligação estão na aba "Regras de carga" do contrato de dados. Para testar antes da carga real, use `sql/exemplo/03_carga_exemplo.sql` (só PostgreSQL) ou os CSV de `integracao/exemplo-csv/`, que têm dados fictícios.
-3. **Usuário de banco da plataforma:** só precisa de SELECT no schema `entrada` e de SELECT e INSERT em `plataforma.eventos`.
+3. **Usuário de banco da plataforma:** SELECT no schema `entrada`; SELECT e INSERT em `plataforma.eventos`; SELECT, INSERT e DELETE em `plataforma.cargas`; SELECT em `plataforma.usuarios`. Com a carga automática ligada, também INSERT, UPDATE e DELETE nas tabelas de `entrada` que ela grava. Com `PREPARAR_BANCO=1`, permissão de criar tabelas (ou a TI roda os scripts uma vez e usa `PREPARAR_BANCO=0`).
 4. **API e site:** escolher uma das opções abaixo.
 5. **Login:** escolher entre senha local, SSO por cabeçalho ou a integração da própria TI com AD / Microsoft Entra (seção 5).
-6. **Revenda (opcional, Fase 2):** alimentar `entrada.vendas_revenda` com o que o relatório ESFT0015 mostra, uma linha por mês, estabelecimento, cliente, Representante 1, canal e item. Detalhes em `docs/mapa-totvs-revenda.md`. Pontos que a TI precisa informar: a origem do Representante 2 (`cod_rep2`) e a classe do cliente. Sem a tabela, a plataforma funciona normalmente e só deixa a Revenda sem dados reais. Em `server/ligacao.json`, a chave `vendas_revenda` aponta para a tabela ou view.
+6. **Revenda:** as vendas (ESFT0015) já vêm pela carga automática do Datasul (seção 1d; mapa em `docs/mapa-totvs-revenda.md`). Falta a TI informar a origem do **Representante 2** (`cod_rep2`, a carteira do consultor) e da **classe do cliente**. Metas, margem, equipe e lançamentos manuais entram pelas tabelas `revenda_*` ou pela tela de importação. Sem esses dados, a tela da Revenda mostra avisos dizendo exatamente o que falta e não soma nada por palpite.
+7. **Licitações:** a área salva a planilha mensal de comissões em .xlsx na pasta `ETL_PASTA_LICITACAO`; o servidor carrega sozinho. Quem recebe (analista, assistente, supervisora) vem de `licitacao_equipe`.
+8. **Quadro RH:** todos os módulos geram o Quadro RH no mesmo layout da Folha (Empresa, Estab., Localidade, Matrícula, Nome, Admissão, Cargo, Centro de custo, Valor, % DSR, Valor DSR, Total a receber).
 
 ## 3. Opções de hospedagem
 
@@ -190,5 +220,3 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 4. Um supervisor aprova num aparelho e o painel do presidente atualiza em até `intervaloSegundos` segundos.
 
 Esse fluxo foi testado de ponta a ponta com PostgreSQL 16, o servidor de referência e a carga de exemplo. A variante SQL Server usa os mesmos comandos, adaptados para T-SQL, e deve ser validada na homologação da TI.
-
-7. **Licitações (opcional, Fase 2):** alimentar entrada.licitacao_mes (Tabela e objetivo do mês) e entrada.licitacao_contratos (uma linha por contrato e bloco: novo, renovacao, dispensa, reajuste, pecas). Hoje a origem é a planilha de comissões de Licitações; não há tabela equivalente mapeada no Datasul. Cilindros de novo e renovação exigem igencia_meses. Em server/ligacao.json as chaves licitacao_mes e licitacao_contratos apontam para as tabelas. Sem elas a plataforma funciona normalmente.

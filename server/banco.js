@@ -43,3 +43,13 @@ export async function inserirEvento(e) {
 }
 
 export const tipoBanco = TIPO;
+
+/** Executa um script SQL do projeto (PostgreSQL: o arquivo inteiro; SQL Server: blocos separados por GO).
+ *  Os scripts são idempotentes ("if not exists"), então rodar a cada partida não muda o que já existe. */
+export async function executarScript(texto) {
+  if (TIPO === 'sqlserver') {
+    for (const bloco of texto.split(/^\s*GO\s*$/im).map(b => b.trim()).filter(Boolean)) await msPool.request().batch(bloco);
+    return;
+  }
+  await pgPool.query(texto);
+}

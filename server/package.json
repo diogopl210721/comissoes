@@ -7,13 +7,22 @@
   "main": "index.js",
   "scripts": {
     "start": "node index.js",
-    "usuario": "node criar-usuario.js"
+    "usuario": "node criar-usuario.js",
+    "carga": "node etl/index.mjs",
+    "carga-licitacao": "node etl/licitacao.mjs"
   },
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "dependencies": {
-    "pg": "^8.13.0"
+    "pg": "^8.13.0",
+    "exceljs": "^4.4.0"
   },
   "optionalDependencies": {
     "mssql": "^11.0.0"
+  },
+  "overrides": {
+    "uuid": "^11.1.1",
+    "unzipper": "^0.12.5"
   }
 }

@@ -18,12 +18,29 @@ const n = v => (v === null || v === undefined || v === '' ? 0 : Number(v));
 const d = v => (v ? (v instanceof Date ? v.toISOString().slice(0, 10) : String(v).slice(0, 10)) : null);
 const s = v => (v === null || v === undefined ? null : String(v));
 
+/** Situação de cada tabela na última leitura (para a TI conferir a ligação na tela Integrações e em /api/diagnostico). */
+export let ultimoDiagnostico = { lidoEm: null, tabelas: [] };
+
 export async function montarDataset() {
   const lig = ligacao();
+  const diag = [];
+  // Uma tabela com problema (view ainda não criada, permissão, coluna) NÃO derruba as outras: vira linha no diagnóstico.
   const q = async t => {
     const origem = lig.tabelas?.[t] ?? `entrada.${t}`;
-    if (!origem) return [];                                   // ainda não existe: segue sem essa informação
-    if (!nomeSeguro(origem)) throw new Error(`Nome inválido em ligacao.json para ${t}: ${origem}`);
+    if (!origem) { diag.push({ tabela: t, origem: '', situacao: 'nao_ligada', linhas: 0 }); return []; }
+    try {
+      if (!nomeSeguro(origem)) throw new Error(`Nome inválido em ligacao.json: ${origem}`);
+      const r = await lerTabela(t, origem);
+      diag.push({ tabela: t, origem, situacao: 'ok', linhas: r.length });
+      return r;
+    } catch (e) {
+      const erro = String(e?.message ?? e).slice(0, 300);
+      diag.push({ tabela: t, origem, situacao: 'erro', linhas: 0, erro });
+      console.error(`ligação ${t} (${origem}):`, erro);
+      return [];
+    }
+  };
+  const lerTabela = async (t, origem) => {
     const linhas = await consultar(`select * from ${origem}`);
     const ren = lig.colunas?.[t] ?? {};                       // { nome_esperado: nome_na_base }
     const pares = Object.entries(ren).filter(([, v]) => v);
@@ -34,13 +51,16 @@ export async function montarDataset() {
       return o;
     });
   };
-  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos, posicoes, dsrLoc, transf, pagosH, licMes, licContratos, vendasRev] = await Promise.all([
+  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos, posicoes, dsrLoc, transf, pagosH, licMes, licContratos, vendasRev, revEquipe, revMetas, revMetasCons, revLanc, licEquipe] = await Promise.all([
     q('regionais'), q('bases'), q('equipes'), q('profissionais'), q('contas'), q('captacoes'), q('ordens_servico'),
     q('representantes'), q('oportunidades_pecas'), q('ocorrencias'), q('ocorrencias_equipe'), q('recipientes'), q('faturamento'), q('metas_pv'),
     q('acordos'), q('posicoes_equipe'), q('dsr_localidade'), q('transferencias_equipe'), q('pagamentos_historicos'),
-    q('licitacao_mes').catch(() => []), q('licitacao_contratos').catch(() => []),
-    q('vendas_revenda').catch(() => []),                    // módulo novo: bancos que ainda não têm a tabela seguem sem a Revenda
+    q('licitacao_mes'), q('licitacao_contratos'), q('vendas_revenda'),
+    q('revenda_equipe'), q('revenda_metas'), q('revenda_metas_consultor'), q('revenda_lancamentos'), q('licitacao_equipe'),
   ]);
+  ultimoDiagnostico = { lidoEm: new Date().toISOString(), tabelas: diag.sort((a, b) => a.tabela.localeCompare(b.tabela)) };
+  // Banco fora do ar (nenhuma tabela lida): erro de verdade, para não entregar nem fotografar uma base vazia.
+  if (!diag.some(x => x.situacao === 'ok')) throw new Error('Sem acesso ao banco: nenhuma tabela de entrada pôde ser lida (veja /api/diagnostico)');
   const ocorrenciasSup = {};
   for (const r of ocEq) (ocorrenciasSup[r.equipe_id] ??= {})[r.competencia] = n(r.pct_no_prazo);
   const metasPV = {};
@@ -64,7 +84,12 @@ export async function montarDataset() {
     representantes: reps.map(r => ({ cod: s(r.codigo), nome: s(r.nome), ativo: b(r.ativo), departamento: s(r.departamento), supervisorCod: s(r.codigo_supervisor) })),
     faturamento: fat.map(r => ({ codRepres: s(r.codigo_representante), mes: s(r.competencia), kg: n(r.kg), valor: n(r.valor), custo: n(r.custo) })),
     recipientes: Object.fromEntries(recip.map(r => [s(r.codigo), n(r.capacidade_kg)])),
-    vendasRevenda: vendasRev.map(r => ({ competencia: s(r.competencia), codEstabel: s(r.cod_estabel), codCliente: s(r.cod_cliente), codRep: s(r.cod_rep), codRep2: s(r.cod_rep2) ?? undefined, codCanal: s(r.cod_canal), item: s(r.item), quantidade: n(r.quantidade), valor: n(r.valor) })),
+    vendasRevenda: vendasRev.map(r => ({ chave: [r.competencia, r.cod_estabel, r.cod_cliente, r.cod_rep, r.cod_canal, String(r.item ?? '').toUpperCase()].map(s).join('|'), competencia: s(r.competencia), codEstabel: s(r.cod_estabel), codCliente: s(r.cod_cliente), codRep: s(r.cod_rep), codRep2: s(r.cod_rep2) ?? undefined, codCanal: s(r.cod_canal), item: s(r.item), quantidade: n(r.quantidade), valor: n(r.valor) })),
+    revendaEquipe: revEquipe.map(r => ({ chave: `${s(r.cod_estabel)}|${s(r.cod_rep)}`, codEstabel: s(r.cod_estabel), codRep: s(r.cod_rep), funcao: s(r.funcao), nome: s(r.nome), matricula: s(r.matricula), ativo: r.ativo == null ? true : b(r.ativo) })),
+    revendaMetas: revMetas.map(r => ({ chave: `${s(r.competencia)}|${s(r.cod_estabel)}`, competencia: s(r.competencia), codEstabel: s(r.cod_estabel), metaP13: n(r.meta_p13), metaP20: n(r.meta_p20), metaP45: n(r.meta_p45), metaIndKg: r.meta_ind_kg == null ? null : n(r.meta_ind_kg), lbOrcadoP13: n(r.lb_orcado_p13), lbOrcadoInd: n(r.lb_orcado_ind), margemRealP13: r.margem_real_p13 == null ? null : n(r.margem_real_p13), margemRealInd: r.margem_real_ind == null ? null : n(r.margem_real_ind) })),
+    revendaMetasConsultor: revMetasCons.map(r => ({ chave: `${s(r.competencia)}|${s(r.cod_rep)}`, competencia: s(r.competencia), codRep: s(r.cod_rep), P13: n(r.meta_p13), P20: n(r.meta_p20), P45: n(r.meta_p45), P90: n(r.meta_p90) })),
+    revendaLancamentos: revLanc.map(r => ({ chave: `${s(r.competencia)}|${s(r.cod_rep)}|${s(r.tipo)}|${n(r.seq)}`, competencia: s(r.competencia), codRep: s(r.cod_rep), tipo: s(r.tipo), seq: n(r.seq), quantidade: n(r.quantidade), valor: n(r.valor), classe: s(r.classe), cliente: s(r.cliente), observacao: s(r.observacao) })),
+    licitacaoEquipe: licEquipe.map(r => ({ matricula: s(r.matricula), nome: s(r.nome), papel: s(r.papel), localidade: s(r.localidade), ativo: r.ativo == null ? true : b(r.ativo) })),
     licitacaoMes: licMes.map(r => ({ competencia: s(r.competencia), tabela: n(r.tabela), objetivoKg: n(r.objetivo_kg) })),
     licitacaoContratos: licContratos.map(r => ({
       competencia: s(r.competencia), bloco: s(r.bloco), seq: n(r.seq), codCliente: s(r.cod_cliente) ?? undefined, cliente: s(r.cliente), tipo: s(r.tipo) ?? undefined,

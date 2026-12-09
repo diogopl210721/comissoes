@@ -92,3 +92,88 @@ describe('Revenda · regras', () => {
     expect(comissaoVasilhameP13Vendedor(130)).toBe(1);
   });
 });
+
+// ---------- material de 09/12/2026: planilha do supervisor (Tiago, out/2026) e processo de Canoas ----------
+import { apurarRevendaMes, faixasDaBase, vasilhameSupervisor, montarDadosRevenda, dsrDaBase, mesSeguinte, type DadosRevendaMes } from './revenda';
+import { dadosRevendaDemo } from '../sim/seedRevenda';
+
+describe('Revenda · vasilhame', () => {
+  const linha = (o: Partial<Parameters<typeof apurarVolumes>[0][0]>) => ({ competencia: '2026-10', codEstabel: 'CAN', codCliente: '1', codRep: '7', codRep2: '9', codCanal: '902', item: 'GC0013', quantidade: 10, valor: 0, ...o });
+  it('P0013.000 é cilindro vazio de P13 (planilha de vasilhame) e item de cilindro é vasilhame em qualquer canal', () => {
+    const r = apurarVolumes([linha({ item: 'P0013.000 ', codCanal: '903', quantidade: 150, valor: 14788.8 })]);
+    expect(r.vasilhame.P13).toBe(150); expect(r.base.P13).toBeUndefined();
+    expect(r.vasilhameLinhas[0].precoUnit).toBeCloseTo(98.592, 3);
+  });
+  it('supervisor: tabela por faixa de preço da nota (P13 abaixo de R$ 120 = R$ 0,20; P45 até R$ 420 = R$ 1,20)', () => {
+    const v = vasilhameSupervisor([
+      { codRep: '1', codCliente: 'a', produto: 'P13', quantidade: 150, precoUnit: 98.59 },
+      { codRep: '1', codCliente: 'b', produto: 'P45', quantidade: 100, precoUnit: 338.03 },
+      { codRep: '1', codCliente: 'c', produto: 'P13', quantidade: 10, precoUnit: null },
+    ]);
+    expect(v.total).toBe(150); // 150 × 0,20 + 100 × 1,20
+    expect(v.semPreco).toBe(10);
+  });
+});
+
+describe('Revenda · faixa por indicador (planilha do supervisor)', () => {
+  it('P13 e Industrial escolhem a faixa cada um pelo seu volume', () => {
+    expect(faixasDaBase(79212, 116435)).toEqual({ p13: 1, ind: 1 });      // Canoas
+    expect(faixasDaBase(190000, 150000)).toEqual({ p13: 2, ind: 1 });
+    expect(faixasDaBase(180000, 200000)).toEqual({ p13: 1, ind: 1 });     // "até" = inclusive
+  });
+  it('Tiago (base com 40.587 un de P13 e 144.385 kg): R$ 896 + R$ 1.230 no volume e no lucro bruto', () => {
+    const d: DadosRevendaMes = {
+      competencia: '2026-09', codEstabel: 'X', nomeBase: 'X', dsrPct: 0.24,
+      linhas: [
+        { competencia: '2026-09', codEstabel: 'X', codCliente: '1', codRep: '1', codCanal: '903', item: 'GC0013', quantidade: 40587, valor: 0 },
+        { competencia: '2026-09', codEstabel: 'X', codCliente: '1', codRep: '1', codCanal: '903', item: 'GC0045', quantidade: 3208, valor: 0 },
+        { competencia: '2026-09', codEstabel: 'X', codCliente: '1', codRep: '1', codCanal: '903', item: 'GC0020', quantidade: 0, valor: 0 },
+      ].filter(l => l.quantidade > 0),
+      equipe: [{ codRep: 'S', funcao: 'supervisor', nome: 'Supervisor' }],
+      metas: { metaP13: 75000, metaP20: 0, metaP45: 0, metaIndKg: 62075, lbOrcadoP13: 75000 * 13 * 1.3042, lbOrcadoInd: 62075 * 1.6142, margemRealP13: 1.5303, margemRealInd: 2.0971 },
+      metasConsultor: {}, lancamentos: [],
+    };
+    const r = apurarRevendaMes(d);
+    const s = r.pessoas[0];
+    expect(s.categorias['Volume P13']).toBe(896);
+    expect(s.categorias['Volume Industrial']).toBe(1230);
+    expect(s.categorias['Lucro bruto P13']).toBe(896);
+    expect(s.categorias['Lucro bruto Industrial']).toBe(1230);
+  });
+});
+
+describe('Revenda · apuração completa do mês', () => {
+  it('demonstração: supervisor, interno e 3 consultores, com plano de expansão e 60% ao supervisor', () => {
+    const r = apurarRevendaMes(dadosRevendaDemo());
+    expect(r.pessoas.map(p => p.funcao)).toEqual(['supervisor', 'interno', 'consultor', 'consultor', 'consultor']);
+    const b = r.pessoas.find(p => p.codRep === '91002')!;
+    expect(b.categorias['Expansão da rede']).toBe(1700);
+    const sup = r.pessoas[0];
+    expect(sup.categorias['Plano de expansão']).toBe(1020);
+    for (const p of r.pessoas) expect(p.total).toBeCloseTo(Math.round(p.totalSemDSR * 1.3043 * 100) / 100, 2);
+  });
+  it('avisa o que falta em vez de inventar: sem metas, sem margem, sem DSR, sem Representante 2', () => {
+    const d = { ...dadosRevendaDemo(), metas: undefined, dsrPct: null, metasConsultor: {} };
+    const r = apurarRevendaMes(d);
+    const t = r.avisos.join(' | ');
+    expect(t).toMatch(/Matriz de metas/); expect(t).toMatch(/DSR/); expect(t).toMatch(/sem meta individual/); expect(t).toMatch(/sem Representante 2/);
+    expect(r.pessoas.every(p => p.dsr === 0)).toBe(true);
+  });
+  it('monta o mês do banco: filtra base e mês, DSR da localidade no mês do pagamento', () => {
+    const demo = dadosRevendaDemo();
+    const ds = {
+      bases: [{ id: 'CAN', nome: 'Canoas', uf: 'RS', regionalId: 'R2' }],
+      dsrLocalidade: { 'Canoas-RS': { '2026-11': 0.3043 } },
+      vendasRevenda: [...demo.linhas, { ...demo.linhas[0], competencia: '2026-09' }],
+      revendaEquipe: demo.equipe.map(e => ({ ...e, codEstabel: 'CAN', chave: '' })),
+      revendaMetas: [{ chave: '', competencia: '2026-10', codEstabel: 'CAN', ...demo.metas!, metaIndKg: demo.metas!.metaIndKg ?? null, margemRealP13: 1.53, margemRealInd: 1.71 }],
+      revendaMetasConsultor: [], revendaLancamentos: [],
+    };
+    expect(mesSeguinte('2026-12')).toBe('2027-01');
+    expect(dsrDaBase(ds as any, 'CAN', '2026-10')).toBe(0.3043);
+    const d = montarDadosRevenda(ds as any, '2026-10', 'CAN');
+    expect(d.linhas.length).toBe(demo.linhas.length);
+    expect(d.dsrPct).toBe(0.3043);
+    expect(d.nomeBase).toBe('Canoas');
+  });
+});

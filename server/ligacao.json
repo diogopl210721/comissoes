@@ -22,7 +22,12 @@
     "pagamentos_historicos": "entrada.pagamentos_historicos",
     "vendas_revenda": "entrada.vendas_revenda",
     "licitacao_mes": "entrada.licitacao_mes",
-    "licitacao_contratos": "entrada.licitacao_contratos"
+    "licitacao_contratos": "entrada.licitacao_contratos",
+    "licitacao_equipe": "entrada.licitacao_equipe",
+    "revenda_equipe": "entrada.revenda_equipe",
+    "revenda_metas": "entrada.revenda_metas",
+    "revenda_metas_consultor": "entrada.revenda_metas_consultor",
+    "revenda_lancamentos": "entrada.revenda_lancamentos"
   },
   "colunas": {
     "captacoes": {}

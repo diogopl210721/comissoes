@@ -1,5 +1,5 @@
 -- Consigaz Comissões · contrato de dados (tabelas de entrada)
--- Gerado em 04/12/2026 a partir de integracao/contrato.py. Não edite à mão.
+-- Gerado em 09/12/2026 a partir de integracao/contrato.py. Não edite à mão.
 -- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).
 -- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.
 IF SCHEMA_ID('entrada') IS NULL EXEC('CREATE SCHEMA entrada');
@@ -311,31 +311,119 @@ CREATE TABLE entrada.vendas_revenda (
 );
 GO
 
--- Parâmetros do mês de Licitações (Tabela e objetivo) · Fase 2
-IF OBJECT_ID('entrada.licitacao_mes') IS NULL
-CREATE TABLE entrada.licitacao_mes (
-  competencia nvarchar(7) NOT NULL PRIMARY KEY,
-  tabela decimal(14,4) NOT NULL,
-  objetivo_kg decimal(14,4) NOT NULL,
-  carregado_em datetime2 NOT NULL DEFAULT sysdatetime()
+-- Equipe da Revenda por base: quem é supervisor, vendedor interno ou consultor de expansão · origem: Comercial / RH (cadastro) · Fase 2
+IF OBJECT_ID('entrada.revenda_equipe') IS NULL
+CREATE TABLE entrada.revenda_equipe (
+  cod_estabel nvarchar(20) NOT NULL,
+  cod_rep nvarchar(20) NOT NULL,
+  funcao nvarchar(12) NOT NULL CHECK (funcao IN ('supervisor','interno','consultor')),
+  nome nvarchar(120) NOT NULL,
+  matricula nvarchar(20) NULL,
+  ativo bit NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (cod_estabel, cod_rep)
 );
 GO
 
--- Contratos de Licitações do mês (uma linha por contrato e bloco) · Fase 2
+-- Matriz de metas da Revenda por base e mês, mais a margem realizada da Controladoria · origem: Matriz / Comercial (metas) e Controladoria (margem até o dia 10) · Fase 2
+IF OBJECT_ID('entrada.revenda_metas') IS NULL
+CREATE TABLE entrada.revenda_metas (
+  competencia nvarchar(7) NOT NULL,
+  cod_estabel nvarchar(20) NOT NULL,
+  meta_p13 decimal(14,4) NOT NULL,
+  meta_p20 decimal(14,4) NULL,
+  meta_p45 decimal(14,4) NULL,
+  meta_ind_kg decimal(14,4) NULL,
+  lb_orcado_p13 decimal(14,4) NOT NULL,
+  lb_orcado_ind decimal(14,4) NOT NULL,
+  margem_real_p13 decimal(14,4) NULL,
+  margem_real_ind decimal(14,4) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (competencia, cod_estabel)
+);
+GO
+
+-- Meta individual de cada consultor de expansão por mês (un) · origem: Matriz / supervisor (meta da base × participação jan–ago) · Fase 2
+IF OBJECT_ID('entrada.revenda_metas_consultor') IS NULL
+CREATE TABLE entrada.revenda_metas_consultor (
+  competencia nvarchar(7) NOT NULL,
+  cod_rep nvarchar(20) NOT NULL,
+  meta_p13 decimal(14,4) NOT NULL,
+  meta_p20 decimal(14,4) NULL,
+  meta_p45 decimal(14,4) NULL,
+  meta_p90 decimal(14,4) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (competencia, cod_rep)
+);
+GO
+
+-- Lançamentos manuais da Revenda conferidos pelo supervisor (vasilhame, padronização, expansão, N.N, Gasbom) · origem: Supervisor da Revenda (planilha de controle e book fotográfico) · Fase 2
+IF OBJECT_ID('entrada.revenda_lancamentos') IS NULL
+CREATE TABLE entrada.revenda_lancamentos (
+  competencia nvarchar(7) NOT NULL,
+  cod_rep nvarchar(20) NOT NULL,
+  tipo nvarchar(30) NOT NULL CHECK (tipo IN ('vasilhame','padronizacao_direto','padronizacao_terceiro','expansao','nn','gasbom')),
+  seq decimal(14,4) NOT NULL,
+  quantidade decimal(14,4) NULL,
+  valor decimal(14,4) NULL,
+  classe nvarchar(5) NULL CHECK (classe IN ('I','II','III+')),
+  cliente nvarchar(120) NULL,
+  observacao nvarchar(300) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (competencia, cod_rep, tipo, seq)
+);
+GO
+
+-- Equipe de Licitações: quem recebe como Analista, Assistente ou Supervisora · origem: RH / Licitações · Fase 2
+IF OBJECT_ID('entrada.licitacao_equipe') IS NULL
+CREATE TABLE entrada.licitacao_equipe (
+  matricula nvarchar(20) NOT NULL,
+  nome nvarchar(120) NOT NULL,
+  papel nvarchar(12) NOT NULL CHECK (papel IN ('analista','assistente','supervisora')),
+  localidade nvarchar(60) NULL,
+  ativo bit NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (matricula)
+);
+GO
+
+-- Parâmetros do mês de Licitações (Tabela e objetivo) · origem: Licitações / Controladoria · Fase 2
+IF OBJECT_ID('entrada.licitacao_mes') IS NULL
+CREATE TABLE entrada.licitacao_mes (
+  competencia nvarchar(7) NOT NULL,
+  tabela decimal(14,4) NOT NULL,
+  objetivo_kg decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (competencia)
+);
+GO
+
+-- Contratos de Licitações do mês (uma linha por contrato e bloco) · origem: Licitações (planilha de comissões) · Fase 2
 IF OBJECT_ID('entrada.licitacao_contratos') IS NULL
 CREATE TABLE entrada.licitacao_contratos (
   competencia nvarchar(7) NOT NULL,
   bloco nvarchar(12) NOT NULL CHECK (bloco IN ('novo','renovacao','dispensa','reajuste','pecas')),
-  seq int NOT NULL,
+  seq decimal(14,4) NOT NULL,
   cod_cliente nvarchar(20) NULL,
   cliente nvarchar(120) NOT NULL,
   tipo nvarchar(10) NULL CHECK (tipo IN ('granel','cilindros')),
   preco decimal(14,4) NULL,
-  b190 decimal(14,4) NULL, b500 decimal(14,4) NULL, b1000 decimal(14,4) NULL, b2000 decimal(14,4) NULL, b4000 decimal(14,4) NULL,
-  p13 decimal(14,4) NULL, p20 decimal(14,4) NULL, p45 decimal(14,4) NULL, p90 decimal(14,4) NULL,
+  b190 decimal(14,4) NULL,
+  b500 decimal(14,4) NULL,
+  b1000 decimal(14,4) NULL,
+  b2000 decimal(14,4) NULL,
+  b4000 decimal(14,4) NULL,
+  p13 decimal(14,4) NULL,
+  p20 decimal(14,4) NULL,
+  p45 decimal(14,4) NULL,
+  p90 decimal(14,4) NULL,
   vigencia_meses decimal(14,4) NULL,
-  preco_anterior decimal(14,4) NULL, preco_majorado decimal(14,4) NULL, consumo_restante_kg decimal(14,4) NULL,
-  valor decimal(14,4) NULL, nf nvarchar(30) NULL, descricao nvarchar(300) NULL,
+  preco_anterior decimal(14,4) NULL,
+  preco_majorado decimal(14,4) NULL,
+  consumo_restante_kg decimal(14,4) NULL,
+  valor decimal(14,4) NULL,
+  nf nvarchar(30) NULL,
+  descricao nvarchar(300) NULL,
   carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
   PRIMARY KEY (competencia, bloco, seq)
 );

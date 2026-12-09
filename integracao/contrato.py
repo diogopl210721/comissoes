@@ -179,6 +179,47 @@ TABELAS = [
    ('item', T(40), True, 'Código do item (comparado em maiúsculas)', 'TOTVS it-nota-fisc.it-codigo', 'GC0013'),
    ('quantidade', NUM, True, 'Quantidade faturada (primeira posição de qt-faturada), sem notas canceladas', 'TOTVS it-nota-fisc.qt-faturada', '480'),
    ('valor', NUM, True, 'Valor total dos itens (R$)', 'TOTVS it-nota-fisc.vl-tot-item', '56640.00')]),
+ ('revenda_equipe', 'Equipe da Revenda por base: quem é supervisor, vendedor interno ou consultor de expansão', 'Comercial / RH (cadastro)', 'Fase 2', ['cod_estabel', 'cod_rep'], [
+   ('cod_estabel', T(20), True, 'Estabelecimento (base) da Revenda', 'TOTVS cod-estabel', '006'),
+   ('cod_rep', T(20), True, 'Código do representante no TOTVS (o mesmo do Representante 2 do ESFT0015 para consultores)', 'TOTVS repres.cod-rep', '91001'),
+   ('funcao', T(12), True, "supervisor, interno (vendedor interno) ou consultor (consultor de expansão)", 'Comercial', 'consultor'),
+   ('nome', T(120), True, 'Nome completo', 'RH', 'Nome do consultor'),
+   ('matricula', T(20), False, 'Matrícula na folha (vai para o Quadro RH)', 'RH', '333'),
+   ('ativo', BOOL, False, 'Ativo na equipe (vazio = ativo)', 'RH', '1')]),
+ ('revenda_metas', 'Matriz de metas da Revenda por base e mês, mais a margem realizada da Controladoria', 'Matriz / Comercial (metas) e Controladoria (margem até o dia 10)', 'Fase 2', ['competencia', 'cod_estabel'], [
+   ('competencia', T(7), True, 'Mês AAAA-MM', 'Matriz', '2026-10'),
+   ('cod_estabel', T(20), True, 'Estabelecimento (base)', 'TOTVS', '006'),
+   ('meta_p13', NUM, True, 'Meta de volume de P13 da base (un)', 'Matriz', '89642'),
+   ('meta_p20', NUM, False, 'Meta de volume de P20 da base (un)', 'Matriz', '1300'),
+   ('meta_p45', NUM, False, 'Meta de volume de P45 da base (un)', 'Matriz', '1462'),
+   ('meta_ind_kg', NUM, False, 'Meta Industrial da base em kg (vazio = P20 × 20 + P45 × 45)', 'Matriz', '91790'),
+   ('lb_orcado_p13', NUM, True, 'Lucro bruto orçado de P13 (R$)', 'Matriz', '1794632.84'),
+   ('lb_orcado_ind', NUM, True, 'Lucro bruto orçado do Industrial (R$)', 'Matriz', '184497.90'),
+   ('margem_real_p13', NUM, False, 'Margem realizada de P13 (R$/kg), da Controladoria até o dia 10', 'Controladoria', '1.53'),
+   ('margem_real_ind', NUM, False, 'Margem realizada do Industrial (R$/kg), da Controladoria até o dia 10', 'Controladoria', '1.71')]),
+ ('revenda_metas_consultor', 'Meta individual de cada consultor de expansão por mês (un)', 'Matriz / supervisor (meta da base × participação jan–ago)', 'Fase 2', ['competencia', 'cod_rep'], [
+   ('competencia', T(7), True, 'Mês AAAA-MM', 'Comercial', '2026-10'),
+   ('cod_rep', T(20), True, 'Código do representante (consultor)', 'TOTVS', '91001'),
+   ('meta_p13', NUM, True, 'Meta de P13 (un)', 'Comercial', '29107'),
+   ('meta_p20', NUM, False, 'Meta de P20 (un)', 'Comercial', '364'),
+   ('meta_p45', NUM, False, 'Meta de P45 (un)', 'Comercial', '501'),
+   ('meta_p90', NUM, False, 'Meta de P90 (un)', 'Comercial', '0')]),
+ ('revenda_lancamentos', 'Lançamentos manuais da Revenda conferidos pelo supervisor (vasilhame, padronização, expansão, N.N, Gasbom)', 'Supervisor da Revenda (planilha de controle e book fotográfico)', 'Fase 2', ['competencia', 'cod_rep', 'tipo', 'seq'], [
+   ('competencia', T(7), True, 'Mês AAAA-MM', 'Supervisor', '2026-10'),
+   ('cod_rep', T(20), True, 'Quem recebe (código do representante)', 'Supervisor', '91002'),
+   ('tipo', T(30), True, "vasilhame (valor), padronizacao_direto, padronizacao_terceiro, expansao (com classe), nn ou gasbom (quantidade de lojas)", 'Supervisor', 'expansao'),
+   ('seq', NUM, True, 'Número da linha (1, 2, 3...)', 'Supervisor', '1'),
+   ('quantidade', NUM, False, 'Quantidade de lojas (padronização, expansão, N.N, Gasbom)', 'Supervisor', '1'),
+   ('valor', NUM, False, 'Valor em R$ (vasilhame vendido, já pela faixa de preço)', 'Supervisor', '444.40'),
+   ('classe', T(5), False, "Expansão: classe do cliente (I, II ou III+)", 'Supervisor', 'III+'),
+   ('cliente', T(120), False, 'Cliente ou loja (conferência)', 'Supervisor', 'Loja exemplo'),
+   ('observacao', T(300), False, 'Observação', 'Supervisor', 'Contrato assinado em 12/10')]),
+ ('licitacao_equipe', 'Equipe de Licitações: quem recebe como Analista, Assistente ou Supervisora', 'RH / Licitações', 'Fase 2', ['matricula'], [
+   ('matricula', T(20), True, 'Matrícula na folha', 'RH', '24'),
+   ('nome', T(120), True, 'Nome completo', 'RH', 'Nome da analista'),
+   ('papel', T(12), True, 'analista, assistente ou supervisora', 'Licitações', 'analista'),
+   ('localidade', T(60), False, 'Localidade para o DSR (como em dsr_localidade)', 'RH', 'Barueri-SP'),
+   ('ativo', BOOL, False, 'Ativo (vazio = ativo)', 'RH', '1')]),
  ('licitacao_mes', 'Parâmetros do mês de Licitações (Tabela e objetivo)', 'Licitações / Controladoria', 'Fase 2', ['competencia'], [
    ('competencia', T(7), True, 'Mês AAAA-MM', 'Licitações', '2026-11'),
    ('tabela', NUM, True, 'Preço de Tabela (R$/kg); define a faixa de 55%', 'Licitações', '25'),
@@ -294,6 +335,16 @@ CREATE TABLE plataforma.usuarios (
 GO
 """
 
+# Valores permitidos (viram CHECK no banco): evitam carga com texto fora do combinado.
+CHECKS = {
+    ('licitacao_contratos', 'bloco'): ['novo', 'renovacao', 'dispensa', 'reajuste', 'pecas'],
+    ('licitacao_contratos', 'tipo'): ['granel', 'cilindros'],
+    ('revenda_equipe', 'funcao'): ['supervisor', 'interno', 'consultor'],
+    ('revenda_lancamentos', 'tipo'): ['vasilhame', 'padronizacao_direto', 'padronizacao_terceiro', 'expansao', 'nn', 'gasbom'],
+    ('revenda_lancamentos', 'classe'): ['I', 'II', 'III+'],
+    ('licitacao_equipe', 'papel'): ['analista', 'assistente', 'supervisora'],
+}
+
 def ddl(dial):
     M = PG if dial == 'pg' else MS
     out = [f"-- Consigaz Comissões · contrato de dados (tabelas de entrada)\n-- Gerado em {datetime.date.today():%d/%m/%Y} a partir de integracao/contrato.py. Não edite à mão.\n-- A TI alimenta estas tabelas a partir do Salesforce, do TOTVS e do RH (view, ETL, API ou arquivo).\n-- A plataforma só lê. Carga completa ou incremental: as chaves primárias evitam duplicidade.\n"]
@@ -302,7 +353,10 @@ def ddl(dial):
         linhas = []
         for c, t, obr, desc, *_ in cols:
             tipo = M[t[0]](*t[1:])
-            linhas.append(f"  {c} {tipo}{' not null' if obr else ''}" if dial == 'pg' else f"  {c} {tipo} {'NOT NULL' if obr else 'NULL'}")
+            ck = CHECKS.get((nome, c))
+            lista = ','.join(f"'{v}'" for v in ck) if ck else ''
+            linhas.append((f"  {c} {tipo}{' not null' if obr else ''}" + (f" check ({c} in ({lista}))" if ck else '')) if dial == 'pg'
+                          else (f"  {c} {tipo} {'NOT NULL' if obr else 'NULL'}" + (f" CHECK ({c} IN ({lista}))" if ck else '')))
         linhas.append(f"  {'carregado_em timestamptz not null default now()' if dial == 'pg' else 'carregado_em datetime2 NOT NULL DEFAULT sysdatetime()'}")
         linhas.append(f"  {'primary key' if dial == 'pg' else 'PRIMARY KEY'} ({', '.join(pk)})")
         cab = f"\n-- {titulo} · origem: {origem} · {fase}\n"

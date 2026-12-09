@@ -59,6 +59,16 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
   - abas "Não considerados" e "Alertas" no fechamento.
 - **Testes:** 36 testes do motor.
 
+## 2e. Novidades da versão 1.9 (09/12/2026: pronto para ligar no real)
+
+- **Liga sozinho:** `PREPARAR_BANCO` cria as tabelas que faltam na partida; `ETL_AUTOMATICO` lê o Datasul de hora em hora dentro do servidor; `GET /api/diagnostico` e a tela Integrações mostram a situação de cada tabela. Uma tabela com erro não derruba as outras.
+- **Revenda real:** tabelas `revenda_equipe`, `revenda_metas`, `revenda_metas_consultor`, `revenda_lancamentos`; tela com seletor de mês e base; vasilhame do supervisor automático pelo preço unitário; faixa escolhida por indicador (R22); avisos do que falta em vez de palpite.
+- **Licitações real:** equipe em `licitacao_equipe`, DSR por pessoa, planilha mensal carregada de uma pasta.
+- **Quadro RH no layout da Folha** em todos os Excel (Valor, % DSR, Valor DSR, Total a receber).
+- **Quadro RH da folha como lista do RH** na carga do Datasul (ligação pelo nome; matrícula se repete entre empresas).
+- **Textos de simulação** só aparecem no simulador.
+- **Testes:** 90 (motor, Revenda, Licitações, carga do Datasul e agendador).
+
 ## 2d. Login
 
 O login é com a **conta Microsoft da empresa**, sem senha. A pessoa entra com o e-mail corporativo e a plataforma a encontra no cadastro do RH. Para ligar, a TI cadastra o aplicativo no Microsoft Entra (passo a passo em `docs/IMPLANTACAO-TI.md`, seção 5) e preenche 4 variáveis no servidor.

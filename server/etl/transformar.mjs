@@ -1,3 +1,4 @@
+import { buscarRh } from './rh.mjs';
 // Conversão pura (sem rede, sem banco) das linhas do Datasul nas tabelas entrada.* do contrato de dados.
 // Entrada: linhas com os nomes de coluna originais do Datasul ("cod-rep", "cod-estabel"...).
 // Saída: { tabelas, avisos }. Tudo o que não puder ser decidido vira aviso, nunca palpite.
@@ -63,7 +64,8 @@ export function transformarCadastros({ extRepres, repres, estabelec }, cfg, hoje
     if (!perfil) { const k = cargoOrig || '(vazio)'; ignorados.cargoIgnorado[k] = (ignorados.cargoIgnorado[k] ?? 0) + 1; continue; }
     const rep = nomes.get(cod);
     if (!rep || !txt(rep.nome)) { ignorados.semNome++; continue; }
-    const linhaRh = rh?.porCodigo.get(cod);
+    const linhaRh = buscarRh(rh, cod, rep.nome);
+    if (linhaRh) linhaRh._achado = true;
     const deslig = (rh ? linhaRh?.desligamento : null) ?? dia(rep['dt-deslig']);
     if (deslig && new Date(deslig) < limite) { ignorados.desligadoAntigo++; continue; }
     // Com lista do RH, ela decide quem está ativo; quem não consta nela entra como inativo.
@@ -108,8 +110,8 @@ export function transformarCadastros({ extRepres, repres, estabelec }, cfg, hoje
   });
   if (rh) {
     if (semRh) avisos.push(`${semRh} pessoa(s) do Datasul não constam na lista do RH: entraram como INATIVAS`);
-    const noDatasul = new Set(pessoas.map(p => p.cod));
-    const soRh = [...rh.porCodigo.entries()].filter(([c, v]) => v.ativo && !noDatasul.has(c)).map(([c]) => c);
+    const todos = rh.quadro ? [...rh.porMatricula.entries()] : [...rh.porCodigo.entries()];
+    const soRh = todos.filter(([, v]) => v.ativo && !v._achado && (!rh.quadro || /consultor|vendedor|supervisor/i.test(v.cargo ?? ''))).map(([c, v]) => (rh.quadro ? `${c} ${v.cargo ? `(${v.cargo})` : ''}`.trim() : c));
     if (soRh.length) avisos.push(`${soRh.length} pessoa(s) ativas na lista do RH não foram achadas no Datasul (base, cargo ou código): ${soRh.slice(0, 15).join(', ')}${soRh.length > 15 ? '…' : ''}`);
   }
   const semEmail = tabProf.filter(p => p.email.endsWith('@sem-email.consigaz.invalid')).length;

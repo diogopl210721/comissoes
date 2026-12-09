@@ -5,6 +5,7 @@
 //   GET  /api/eventos?sala&desde   eventos (aprovações, regras, auditoria) a partir de um id
 //   POST /api/eventos          grava um evento (exige sessão)
 //   POST /api/login            login local (plataforma.usuarios) ou por cabeçalho do SSO
+//   GET  /api/diagnostico      (ADM) situação de cada tabela ligada e da carga automática
 // Tudo em /api exige sessão, menos /saude, /login e o login Microsoft.
 // Configuração por variáveis de ambiente: ver .env.exemplo
 import http from 'node:http';
@@ -12,8 +13,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
-import { conectar, consultar, inserirEvento, tipoBanco } from './banco.js';
-import { montarDataset } from './dataset.js';
+import { conectar, consultar, inserirEvento, tipoBanco, executarScript } from './banco.js';
+import { montarDataset, ultimoDiagnostico } from './dataset.js';
+import { iniciarAgendador, situacaoEtl } from './etl/agendador.mjs';
 import { microsoftAtivo, inicioLogin, concluirLogin } from './microsoft.js';
 import { autorizarEvento, carimbarAutor } from './permissoes.js';
 
@@ -140,6 +142,21 @@ async function dataset() {
 
 const url_sem_query = u => String(u).split('?')[0];
 
+/** Na partida, cria o que faltar das tabelas da plataforma (scripts idempotentes). PREPARAR_BANCO=0 desliga;
+ *  PREPARAR_BANCO=completo cria também as tabelas de entrada (quando a TI não usa views próprias). */
+async function prepararBanco() {
+  const modo = String(process.env.PREPARAR_BANCO ?? '1').toLowerCase();
+  if (['0', 'nao', 'não', 'false'].includes(modo)) return;
+  const pasta = process.env.PASTA_SQL || path.join(AQUI, '..', 'sql', tipoBanco === 'sqlserver' ? 'sqlserver' : 'postgres');
+  const arquivos = modo === 'completo' ? ['01_entrada.sql', '02_plataforma.sql'] : ['02_plataforma.sql'];
+  for (const a of arquivos) {
+    const arq = path.join(pasta, a);
+    if (!fs.existsSync(arq)) { console.warn(`Preparar banco: ${arq} não encontrado`); continue; }
+    try { await executarScript(fs.readFileSync(arq, 'utf8')); console.log(`Banco preparado: ${a}`); }
+    catch (e) { console.warn(`Preparar banco (${a}): ${e.message}. Se o usuário não pode criar tabelas, a TI roda o script uma vez.`); }
+  }
+}
+
 const servidor = http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname.replace(/^.*?\/api\//, '/api/');
@@ -231,6 +248,11 @@ const servidor = http.createServer(async (req, res) => {
       const pEu = m ? await profissional(m) : null;
       return pEu && !pEu.desligado ? json(res, 200, { profId: m }) : json(res, 401, { erro: 'Sem sessão' });
     }
+    if (p === '/api/diagnostico' && req.method === 'GET') {
+      if (quem.cargo !== 'admin') return json(res, 403, { erro: 'Somente o administrador' });
+      await dataset().catch(() => null);
+      return json(res, 200, { banco: tipoBanco, ligacao: ultimoDiagnostico, cargaAutomatica: situacaoEtl, microsoft: microsoftAtivo() });
+    }
     if (p === '/api/sair' && req.method === 'POST') return json(res, 200, { ok: true }, { 'Set-Cookie': `cgp_sessao=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${https(req) ? '; Secure' : ''}` });
     if (p.startsWith('/api/')) return json(res, 404, { erro: 'Rota não encontrada' });
 
@@ -251,6 +273,8 @@ const servidor = http.createServer(async (req, res) => {
   }
 });
 
-conectar().then(b => {
+conectar().then(async b => {
+  await prepararBanco();
+  iniciarAgendador({ aoTerminar: () => { cache = { em: 0, dados: null }; } });
   servidor.listen(PORTA, () => console.log(`Consigaz Comissões · porta ${PORTA} · banco ${b} · site em ${SITE}`));
 }).catch(e => { console.error('Não foi possível conectar ao banco:', e.message); process.exit(1); });

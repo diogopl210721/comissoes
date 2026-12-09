@@ -16,8 +16,9 @@ const pct = (v: number, d = 1) => (v * 100).toLocaleString('pt-BR', { minimumFra
 export const ITEM_PRODUTO: Record<string, ProdutoRev> = {
   'GC0013': 'P13', 'GC0020': 'P20', 'GC0045': 'P45',
 };
-/** Cilindro vazio: P13 = PI0008, P45 = P0045.000; os demais códigos estão na tabela de itens (a obter da TI). */
-export const ITENS_VASILHAME: Record<string, ProdutoRev> = { 'PI0008': 'P13', 'P0045.000': 'P45' };
+/** Cilindro vazio: P13 = PI0008 (documento do Fábio) e P0013.000 (planilha de vasilhame do supervisor Tiago, out/2026);
+ *  P45 = P0045.000. Os demais códigos (P20, P90) estão na tabela de itens do TOTVS e ainda não foram informados. */
+export const ITENS_VASILHAME: Record<string, ProdutoRev> = { 'PI0008': 'P13', 'P0013.000': 'P13', 'P0045.000': 'P45' };
 
 /** Mesmo produto para fins de pagamento: P2 e P5 pagam como P13. */
 export const comoP13 = (p: ProdutoRev): ProdutoRev => (p === 'P2' || p === 'P5' ? 'P13' : p);
@@ -38,22 +39,27 @@ export interface ApuracaoVolumes {
   base: Partial<Record<ProdutoRev, number>>;
   /** volume da carteira de cada Representante 2, por produto e tipo de loja */
   porRep2: Record<string, Partial<Record<ProdutoRev, { pad: number; nao: number }>>>;
-  /** vasilhame vendido (canal 908), por produto de cilindro */
+  /** vasilhame vendido (canal 908 ou item de cilindro vazio), por produto de cilindro */
   vasilhame: Partial<Record<ProdutoRev, number>>;
+  /** linhas de vasilhame com o preço unitário da nota: base da comissão do supervisor por faixa de preço */
+  vasilhameLinhas: { codRep: string; codRep2?: string; codCliente: string; produto: ProdutoRev; quantidade: number; precoUnit: number | null }[];
   /** o que não pôde ser classificado: nunca é somado por palpite */
   semClassificacao: { itens: Record<string, number>; canais: Record<string, number>; semRep2: number };
 }
 
 /** Transforma as linhas do ESFT0015 nos volumes que o cálculo usa. Item comparado em UPPER. */
 export function apurarVolumes(linhas: LinhaVendaRev[]): ApuracaoVolumes {
-  const out: ApuracaoVolumes = { base: {}, porRep2: {}, vasilhame: {}, semClassificacao: { itens: {}, canais: {}, semRep2: 0 } };
+  const out: ApuracaoVolumes = { base: {}, porRep2: {}, vasilhame: {}, vasilhameLinhas: [], semClassificacao: { itens: {}, canais: {}, semRep2: 0 } };
   for (const l of linhas) {
-    const item = l.item.toUpperCase();
+    const item = l.item.trim().toUpperCase();
     const tipo = CANAL_TIPO[l.codCanal];
-    if (tipo === 'vasilhame') {
+    // Vasilhame = item de cilindro vazio OU canal de venda de vasilhame (documento do Fábio, etapa 1).
+    if (tipo === 'vasilhame' || ITENS_VASILHAME[item]) {
       const prod = ITENS_VASILHAME[item] ?? ITEM_PRODUTO[item];
       if (!prod) { out.semClassificacao.itens[item] = (out.semClassificacao.itens[item] ?? 0) + l.quantidade; continue; }
-      out.vasilhame[prod] = (out.vasilhame[prod] ?? 0) + l.quantidade; continue;
+      out.vasilhame[prod] = (out.vasilhame[prod] ?? 0) + l.quantidade;
+      out.vasilhameLinhas.push({ codRep: l.codRep, codRep2: l.codRep2, codCliente: l.codCliente, produto: prod, quantidade: l.quantidade, precoUnit: l.quantidade > 0 && l.valor > 0 ? l.valor / l.quantidade : null });
+      continue;
     }
     const prod = ITEM_PRODUTO[item];
     if (!prod) { out.semClassificacao.itens[item] = (out.semClassificacao.itens[item] ?? 0) + l.quantidade; continue; }
@@ -74,6 +80,10 @@ export interface ParamsRev {
   /** consultor: R$ por unidade [padronizada, não atingida / superada], [não padronizada, não atingida / superada] */
   consultorPorUn: Record<'P13' | 'P20' | 'P45' | 'P90', { pad: [number, number]; nao: [number, number] }>;
   expansaoClasseIII: number; expansaoClasseI_II: number; nnPorLoja: number; nnDias: number;
+  /** reativação Gasbom (lojas fechadas e troca de operador): por loja, ao consultor */
+  gasbomPorLoja: number;
+  /** o supervisor recebe este percentual do que os consultores receberam no plano de expansão e no Gasbom */
+  supPctCampanhas: number;
   /** supervisor: faixas 1 e 2; cada linha = [<90, 90–100, 100–110, >110] */
   supervisor: {
     faixa1: { p13: number[]; ind: number[] }; faixa2: { p13: number[]; ind: number[] };
@@ -92,6 +102,7 @@ export const PARAMS_REV: ParamsRev = {
     P90: { pad: [0.38, 0.38], nao: [0.23, 0.23] },
   },
   expansaoClasseIII: 1700, expansaoClasseI_II: 800, nnPorLoja: 1000, nnDias: 180,
+  gasbomPorLoja: 1000, supPctCampanhas: 0.6,
   supervisor: {
     faixa1: { p13: [896, 1680, 2350, 2570], ind: [224, 670, 1000, 1230] },
     faixa2: { p13: [1000, 1880, 2630, 2880], ind: [250, 750, 1120, 1380] },
@@ -109,6 +120,8 @@ export const PENDENCIAS_REV: { id: string; tema: string; entendimento: string; c
   { id: 'R18', tema: 'Tabelas de vasilhame (vigência 08/2023) ainda valem', entendimento: 'Valem como na planilha', com: 'Andressa' },
   { id: 'R19', tema: 'Plano de expansão: R$ 2.800/1.500 da planilha ou R$ 1.700/800 do e-mail', entendimento: 'E-mail de 07/12', com: 'Andressa' },
   { id: 'R20', tema: 'Supervisor 60% do plano de expansão e do Gasbom', entendimento: '60% do que cada consultor recebeu no mês', com: 'Andressa' },
+  { id: 'R22', tema: 'Faixa do supervisor por indicador', entendimento: 'P13 pela faixa do volume de P13 (até 180.000 un) e Industrial pela do volume Industrial (até 200.000 kg), como na planilha do supervisor; Canoas cai na Faixa 1 nos dois', com: 'Andressa' },
+  { id: 'R23', tema: 'Comissão de vasilhame pelo preço unitário da nota', entendimento: 'Tabela de faixas de preço (vigência 08/2023) aplicada ao Vl.Unit da NF; a planilha de out/2026 tem valores unitários digitados que não seguem a tabela', com: 'Andressa' },
   { id: 'R21', tema: 'Canais 902 (vinculado PAD) e 903 (independente) são padronizada e não padronizada', entendimento: '902 = padronizada, 903 = não padronizada, 908 = vasilhame', com: 'Fábio' },
 ];
 
@@ -153,6 +166,10 @@ export interface EntradaConsultor {
   meta: Partial<Record<'P13' | 'P20' | 'P45' | 'P90', number>>;
   expansoes: { classe: 'I' | 'II' | 'III+' }[];
   nnLojas: number;
+  /** lojas de reativação Gasbom (R$ 1.000 por loja) */
+  gasbomLojas?: number;
+  /** comissão de vasilhame vendido pelo consultor (planilha de controle, por faixa de preço) */
+  vasilhame?: number;
 }
 export function calcConsultor(e: EntradaConsultor, p: ParamsRev = PARAMS_REV) {
   const passos: string[] = []; const cat: Record<string, number> = {}; const superada: Record<string, boolean> = {};
@@ -175,6 +192,9 @@ export function calcConsultor(e: EntradaConsultor, p: ParamsRev = PARAMS_REV) {
   cat['Expansão da rede'] = exp; cat['Novos negócios (grupo N.N)'] = e.nnLojas * p.nnPorLoja;
   if (exp) passos.push(`Expansão: ${e.expansoes.length} loja(s) = ${brl(exp)}`);
   if (e.nnLojas) passos.push(`N.N: ${e.nnLojas} × ${brl(p.nnPorLoja)} = ${brl(e.nnLojas * p.nnPorLoja)}`);
+  const gas = (e.gasbomLojas ?? 0) * p.gasbomPorLoja;
+  if (gas) { cat['Reativação Gasbom'] = gas; passos.push(`Gasbom: ${e.gasbomLojas} loja(s) × ${brl(p.gasbomPorLoja)} = ${brl(gas)}`); }
+  if (e.vasilhame) { cat['Vasilhame vendido'] = r2(e.vasilhame); passos.push(`Vasilhame vendido (planilha de controle): ${brl(e.vasilhame)}`); }
   const total = r2(Object.values(cat).reduce((a, b) => a + b, 0));
   return { categorias: cat, totalSemDSR: total, superada, passos };
 }
@@ -196,8 +216,13 @@ export const indiceFaixa = (ating: number) => (ating < 0.9 ? 0 : ating < 1 ? 1 :
 export function faixaDaBase(volP13Mes: number, kgIndMes: number, p: ParamsRev = PARAMS_REV): 1 | 2 {
   return volP13Mes > p.supervisor.limiteP13 && kgIndMes > p.supervisor.limiteIndKg ? 2 : 1;
 }
+/** Faixa de cada indicador, como na planilha do supervisor: P13 pelo volume de P13, Industrial pelo volume Industrial. */
+export function faixasDaBase(volP13Mes: number, kgIndMes: number, p: ParamsRev = PARAMS_REV): { p13: 1 | 2; ind: 1 | 2 } {
+  return { p13: volP13Mes <= p.supervisor.limiteP13 ? 1 : 2, ind: kgIndMes <= p.supervisor.limiteIndKg ? 1 : 2 };
+}
 export interface EntradaSupervisor {
-  faixa: 1 | 2;
+  /** 1 ou 2 para os dois indicadores, ou a faixa de cada um */
+  faixa: 1 | 2 | { p13: 1 | 2; ind: 1 | 2 };
   metaVolP13: number; realVolP13: number; metaVolIndKg: number; realVolIndKg: number;
   /** lucro bruto: P13 = un × 13 kg × margem/kg; Industrial = kg × margem/kg (margem vem da Controladoria até o dia 10) */
   metaLbP13: number; realLbP13: number; metaLbInd: number; realLbInd: number;
@@ -206,7 +231,9 @@ export interface EntradaSupervisor {
 export function lucroBrutoP13(un: number, margemKg: number) { return r2(un * 13 * margemKg); }
 export function lucroBrutoInd(kg: number, margemKg: number) { return r2(kg * margemKg); }
 export function calcSupervisor(e: EntradaSupervisor, p: ParamsRev = PARAMS_REV) {
-  const f = e.faixa === 1 ? p.supervisor.faixa1 : p.supervisor.faixa2;
+  const fx = typeof e.faixa === 'number' ? { p13: e.faixa, ind: e.faixa } : e.faixa;
+  const tab = (n: 1 | 2) => (n === 1 ? p.supervisor.faixa1 : p.supervisor.faixa2);
+  const f = { p13: tab(fx.p13).p13, ind: tab(fx.ind).ind };
   const itens: { nome: string; ating: number; valor: number }[] = [];
   const mk = (nome: string, real: number, meta: number, tab: number[]) => {
     const ating = meta > 0 ? real / meta : 0; const valor = tab[indiceFaixa(ating)];
@@ -220,7 +247,7 @@ export function calcSupervisor(e: EntradaSupervisor, p: ParamsRev = PARAMS_REV) 
   for (const i of itens) cat[i.nome] = i.valor;
   cat['Venda de vasilhame'] = e.vasilhame; cat['Plano de expansão'] = e.planoExpansao; cat['Reativação Gasbom'] = e.gasbom;
   const total = r2(Object.values(cat).reduce((a, b) => a + b, 0));
-  const passos = [`Faixa ${e.faixa} da base`, ...itens.map(i => `${i.nome}: atingimento ${pct(i.ating)} → ${brl(i.valor)}`)];
+  const passos = [fx.p13 === fx.ind ? `Faixa ${fx.p13} da base` : `Faixa ${fx.p13} no P13 e Faixa ${fx.ind} no Industrial`, ...itens.map(i => `${i.nome}: atingimento ${pct(i.ating)} → ${brl(i.valor)}`)];
   return { categorias: cat, totalSemDSR: total, itens, passos };
 }
 
@@ -240,3 +267,142 @@ export function comissaoVasilhameP13Supervisor(preco: number) {
 }
 export function comissaoVasilhameP20(preco: number) { return preco < 601 ? 1.2 : preco < 635 ? 2.1 : 4; }
 export function comissaoVasilhameP45(preco: number) { return preco < 421 ? 1.2 : preco <= 450 ? 3.2 : 5; }
+
+/** Comissão de vasilhame do supervisor: sobre qualquer venda de vasilhame da base, pela tabela do supervisor
+ *  aplicada ao preço unitário da nota (R23, a confirmar). Linha sem preço não é paga: vira aviso. */
+export function vasilhameSupervisor(linhas: ApuracaoVolumes['vasilhameLinhas']) {
+  let total = 0; const passos: string[] = []; let semPreco = 0;
+  const unit = (prod: ProdutoRev, preco: number) => (prod === 'P20' ? comissaoVasilhameP20(preco) : prod === 'P45' ? comissaoVasilhameP45(preco) : prod === 'P13' ? comissaoVasilhameP13Supervisor(preco) : 0);
+  const acc: Record<string, { q: number; v: number }> = {};
+  for (const l of linhas) {
+    if (l.precoUnit == null) { semPreco += l.quantidade; continue; }
+    const u = unit(l.produto, l.precoUnit); const v = l.quantidade * u; total += v;
+    const k = `${l.produto} a ${brl(u)}/un`; (acc[k] ??= { q: 0, v: 0 }); acc[k].q += l.quantidade; acc[k].v += v;
+  }
+  for (const [k, x] of Object.entries(acc)) passos.push(`Vasilhame ${k}: ${num(x.q)} un = ${brl(x.v)}`);
+  if (semPreco) passos.push(`${num(semPreco)} un de vasilhame sem preço na nota: não pagas`);
+  return { total: r2(total), passos, semPreco };
+}
+
+// ---------- apuração completa do mês (dados do banco ou da demonstração) ----------
+export type FuncaoRev = 'interno' | 'consultor' | 'supervisor';
+export type TipoLancRev = 'vasilhame' | 'padronizacao_direto' | 'padronizacao_terceiro' | 'expansao' | 'nn' | 'gasbom';
+export interface DadosRevendaMes {
+  competencia: string; codEstabel: string; nomeBase: string;
+  linhas: LinhaVendaRev[];
+  equipe: { codRep: string; funcao: FuncaoRev; nome: string; matricula?: string }[];
+  /** matriz de metas da base (início do mês) + margem realizada da Controladoria (até o dia 10) */
+  metas?: { metaP13: number; metaP20: number; metaP45: number; metaIndKg?: number | null; lbOrcadoP13: number; lbOrcadoInd: number; margemRealP13?: number | null; margemRealInd?: number | null };
+  metasConsultor: Record<string, Partial<Record<'P13' | 'P20' | 'P45' | 'P90', number>>>;
+  lancamentos: { codRep: string; tipo: TipoLancRev; quantidade: number; valor: number; classe?: string | null }[];
+  /** DSR da localidade no mês do pagamento (fração); null = ainda não informado */
+  dsrPct: number | null;
+}
+export interface PessoaRev { codRep: string; nome: string; funcao: FuncaoRev; matricula?: string; categorias: Record<string, number>; totalSemDSR: number; dsr: number; total: number; passos: string[] }
+
+export function apurarRevendaMes(d: DadosRevendaMes, p: ParamsRev = PARAMS_REV) {
+  const avisos: string[] = [];
+  const vol = apurarVolumes(d.linhas);
+  const base = vol.base;
+  const volP13 = (base.P2 ?? 0) + (base.P5 ?? 0) + (base.P13 ?? 0);
+  const kgInd = (base.P20 ?? 0) * 20 + (base.P45 ?? 0) * 45;
+  const faixa = faixasDaBase(volP13, kgInd, p);
+  const dsrPct = d.dsrPct ?? 0;
+  if (d.dsrPct == null) avisos.push('DSR da localidade no mês do pagamento não informado (tabela dsr_localidade): totais sem DSR');
+  const sc = vol.semClassificacao;
+  if (sc.semRep2) avisos.push(`${num(sc.semRep2)} un sem Representante 2: contam no volume da base, mas não vão para nenhum consultor`);
+  for (const [c, q] of Object.entries(sc.canais)) avisos.push(`${num(q)} un no canal ${c}, que não está na tabela de canais: fora da carteira dos consultores`);
+  for (const [i, q] of Object.entries(sc.itens)) avisos.push(`${num(q)} un do item ${i}, sem produto definido: fora do cálculo`);
+  const m = d.metas;
+  if (!m) avisos.push('Matriz de metas da base não informada (tabela revenda_metas): bônus e faixas do supervisor ficam sem meta');
+  const metaIndKg = m ? (m.metaIndKg ?? m.metaP20 * 20 + m.metaP45 * 45) : 0;
+  const lanc = (cod: string, tipo: TipoLancRev) => d.lancamentos.filter(l => l.codRep === cod && l.tipo === tipo);
+  const soma = (xs: { quantidade: number; valor: number }[], campo: 'quantidade' | 'valor') => xs.reduce((s, x) => s + (Number(x[campo]) || 0), 0);
+  const fechar = (e: DadosRevendaMes['equipe'][number], r: { categorias: Record<string, number>; totalSemDSR: number; passos: string[] }): PessoaRev => {
+    const t = aplicarDSR(r.totalSemDSR, dsrPct);
+    return { codRep: e.codRep, nome: e.nome, funcao: e.funcao, matricula: e.matricula, categorias: r.categorias, totalSemDSR: r.totalSemDSR, dsr: t.dsr, total: t.total, passos: [...r.passos, ...(d.dsrPct == null ? [] : t.passos)] };
+  };
+  const pessoas: PessoaRev[] = [];
+  const consultores = d.equipe.filter(e => e.funcao === 'consultor');
+  const resCons = consultores.map(e => {
+    const meta = d.metasConsultor[e.codRep] ?? {};
+    if (!d.metasConsultor[e.codRep]) avisos.push(`${e.nome}: sem meta individual (tabela revenda_metas_consultor): paga como "meta não atingida"`);
+    const r = calcConsultor({
+      volume: vol.porRep2[e.codRep] ?? {}, meta,
+      expansoes: lanc(e.codRep, 'expansao').flatMap(l => Array.from({ length: Math.max(1, Math.round(l.quantidade || 1)) }, () => ({ classe: (l.classe === 'I' || l.classe === 'II' ? l.classe : 'III+') as 'I' | 'II' | 'III+' }))),
+      nnLojas: soma(lanc(e.codRep, 'nn'), 'quantidade'), gasbomLojas: soma(lanc(e.codRep, 'gasbom'), 'quantidade'),
+      vasilhame: soma(lanc(e.codRep, 'vasilhame'), 'valor'),
+    }, p);
+    pessoas.push(fechar(e, r));
+    return r;
+  });
+  for (const e of d.equipe.filter(x => x.funcao === 'interno')) {
+    const r = calcInterno({
+      volumeBase: base, metaBaseP13: m?.metaP13 ?? 0, metaBaseIndKg: metaIndKg,
+      vasilhame: { p13: soma(lanc(e.codRep, 'vasilhame'), 'valor'), p20p45: 0 },
+      padronizacoes: { direto: soma(lanc(e.codRep, 'padronizacao_direto'), 'quantidade'), terceiro: soma(lanc(e.codRep, 'padronizacao_terceiro'), 'quantidade') },
+    }, p);
+    pessoas.push(fechar(e, r));
+  }
+  for (const e of d.equipe.filter(x => x.funcao === 'supervisor')) {
+    const temMargem = m?.margemRealP13 != null && m?.margemRealInd != null;
+    if (m && !temMargem) avisos.push('Margem realizada da Controladoria ainda não informada (chega até o dia 10): o lucro bruto do supervisor fica sem atingimento');
+    const vas = vasilhameSupervisor(vol.vasilhameLinhas);
+    if (vas.semPreco) avisos.push(`${num(vas.semPreco)} un de vasilhame sem preço na nota: fora da comissão do supervisor`);
+    const campanhas = resCons.reduce((s, r) => s + (r.categorias['Expansão da rede'] ?? 0) + (r.categorias['Novos negócios (grupo N.N)'] ?? 0), 0);
+    const gasCons = resCons.reduce((s, r) => s + (r.categorias['Reativação Gasbom'] ?? 0), 0);
+    const r = calcSupervisor({
+      faixa, metaVolP13: m?.metaP13 ?? 0, realVolP13: volP13, metaVolIndKg: metaIndKg, realVolIndKg: kgInd,
+      metaLbP13: m?.lbOrcadoP13 ?? 0, realLbP13: temMargem ? lucroBrutoP13(volP13, m!.margemRealP13!) : 0,
+      metaLbInd: m?.lbOrcadoInd ?? 0, realLbInd: temMargem ? lucroBrutoInd(kgInd, m!.margemRealInd!) : 0,
+      vasilhame: vas.total, planoExpansao: r2(campanhas * p.supPctCampanhas), gasbom: r2(gasCons * p.supPctCampanhas),
+    }, p);
+    r.passos.push(...vas.passos);
+    if (campanhas) r.passos.push(`Plano de expansão: ${pct(p.supPctCampanhas, 0)} de ${brl(campanhas)} dos consultores`);
+    if (gasCons) r.passos.push(`Gasbom: ${pct(p.supPctCampanhas, 0)} de ${brl(gasCons)} dos consultores`);
+    pessoas.push(fechar(e, r));
+  }
+  if (!d.equipe.length) avisos.push('Nenhuma pessoa cadastrada na equipe da Revenda desta base (tabela revenda_equipe)');
+  const ordem: Record<FuncaoRev, number> = { supervisor: 0, interno: 1, consultor: 2 };
+  pessoas.sort((a, b) => ordem[a.funcao] - ordem[b.funcao] || a.nome.localeCompare(b.nome));
+  return { pessoas, avisos, volumes: vol, volP13, kgInd, faixa, metaIndKg };
+}
+
+// ---------- monta o mês a partir do conjunto de dados (banco ou importação) ----------
+type DsRev = Pick<import('./types').Dataset, 'vendasRevenda' | 'revendaEquipe' | 'revendaMetas' | 'revendaMetasConsultor' | 'revendaLancamentos' | 'bases' | 'dsrLocalidade'>;
+
+/** Mês seguinte (AAAA-MM): o DSR é o do mês do pagamento. */
+export const mesSeguinte = (comp: string) => { const [a, m] = comp.split('-').map(Number); return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`; };
+const semAc = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+/** DSR da localidade da base no mês do pagamento. Aceita a localidade como "Canoas-RS", "Canoas" ou o código da base. */
+export function dsrDaBase(ds: DsRev, codEstabel: string, competencia: string): number | null {
+  const tab = ds.dsrLocalidade ?? {}; const pag = mesSeguinte(competencia);
+  const b = ds.bases.find(x => x.id === codEstabel);
+  const candidatos = [b ? `${b.nome}-${b.uf}` : '', b?.nome ?? '', codEstabel].filter(Boolean).map(semAc);
+  for (const [loc, meses] of Object.entries(tab)) if (candidatos.includes(semAc(loc)) && meses[pag] != null) return meses[pag];
+  return null;
+}
+
+/** Meses e bases que têm vendas da Revenda carregadas (para os seletores da tela). */
+export function mesesRevenda(ds: DsRev) {
+  const m = new Map<string, Set<string>>();
+  for (const l of ds.vendasRevenda ?? []) (m.get(l.competencia) ?? m.set(l.competencia, new Set()).get(l.competencia)!).add(l.codEstabel);
+  return [...m.entries()].sort((a, b) => b[0].localeCompare(a[0])).map(([competencia, bases]) => ({ competencia, bases: [...bases].sort() }));
+}
+
+export function montarDadosRevenda(ds: DsRev, competencia: string, codEstabel: string): DadosRevendaMes {
+  const equipe = (ds.revendaEquipe ?? []).filter(e => e.codEstabel === codEstabel && e.ativo !== false);
+  const cods = new Set(equipe.map(e => e.codRep));
+  const mt = (ds.revendaMetas ?? []).find(x => x.competencia === competencia && x.codEstabel === codEstabel);
+  const b = ds.bases.find(x => x.id === codEstabel);
+  return {
+    competencia, codEstabel, nomeBase: b?.nome ?? codEstabel,
+    linhas: (ds.vendasRevenda ?? []).filter(l => l.competencia === competencia && l.codEstabel === codEstabel),
+    equipe: equipe.map(e => ({ codRep: e.codRep, funcao: e.funcao, nome: e.nome, matricula: e.matricula ?? undefined })),
+    metas: mt ? { metaP13: mt.metaP13, metaP20: mt.metaP20, metaP45: mt.metaP45, metaIndKg: mt.metaIndKg, lbOrcadoP13: mt.lbOrcadoP13, lbOrcadoInd: mt.lbOrcadoInd, margemRealP13: mt.margemRealP13, margemRealInd: mt.margemRealInd } : undefined,
+    metasConsultor: Object.fromEntries((ds.revendaMetasConsultor ?? []).filter(x => x.competencia === competencia && cods.has(x.codRep)).map(x => [x.codRep, { P13: x.P13, P20: x.P20, P45: x.P45, P90: x.P90 }])),
+    lancamentos: (ds.revendaLancamentos ?? []).filter(x => x.competencia === competencia && cods.has(x.codRep)).map(x => ({ codRep: x.codRep, tipo: x.tipo, quantidade: x.quantidade, valor: x.valor, classe: x.classe })),
+    dsrPct: dsrDaBase(ds, codEstabel, competencia),
+  };
+}

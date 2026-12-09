@@ -11,7 +11,22 @@ node etl/index.mjs --fonte odbc --mes 2026-10        # grava cadastros e as vend
 
 Variáveis (no servidor, nunca no projeto): `DB_TIPO`, `DB_URL` (mesmas do servidor) e uma por banco do Datasul com usuário **somente leitura**: `DATASUL_ODBC_MGCAD`, `DATASUL_ODBC_EMS2ESP`, `DATASUL_ODBC_EMS2MOV`. Requer o driver ODBC do OpenEdge e `npm i odbc`. A conexão ODBC **não foi testada** contra o Datasul real; as consultas e as colunas foram conferidas no catálogo do Gateway.
 
-Agende com o Agendador de Tarefas: cadastros a cada hora; vendas da Revenda a cada 15 minutos nos dias de fechamento.
+## Automático, dentro do servidor (recomendado)
+
+Não precisa de Agendador de Tarefas. Com estas variáveis o próprio servidor roda a carga ao ligar e depois a cada intervalo:
+
+| Variável | O que faz |
+|---|---|
+| `ETL_AUTOMATICO=1` | Liga a carga automática |
+| `ETL_INTERVALO_MINUTOS=60` | Intervalo entre rodadas (mínimo 5) |
+| `ETL_LISTA_RH=C:\comissoes\quadro-rh.xlsx` | Quadro RH da folha (.xlsx) ou lista do RH (.csv) |
+| `ETL_PASTA_LICITACAO=C:\comissoes\licitacoes` | Pasta onde a área salva a planilha mensal de Licitações (.xlsx) |
+
+Cada rodada carrega os cadastros e as vendas da Revenda do mês corrente; nos dias 1 a 10 também recarrega o mês anterior (fechamento). Depois de cada rodada o servidor limpa o cache e as telas já mostram os dados novos. A situação (última rodada, erro, avisos) aparece na tela **Integrações** e em `GET /api/diagnostico`. Uma rodada com erro não derruba o servidor: ele tenta de novo no próximo intervalo.
+
+## Quadro RH da folha como lista do RH
+
+O Quadro RH Geral (o .xlsx que a Folha já gera, com Empresa, Estab., Matrícula, Nome, Cargo) serve direto como lista do RH. A ligação é **pelo nome** (sem acento e sem diferença de maiúsculas); a matrícula só confirma quando o nome também bate, porque a mesma matrícula se repete entre empresas do grupo. Quem está no Quadro conta como ativo. O aviso "só no RH" considera apenas cargos de consultor, vendedor e supervisor.
 
 ## Lista do RH (quem está ativo, matrícula e e-mail)
 

@@ -1,3 +1,4 @@
+import { SIMULACAO } from '../config';
 import React from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ResponsiveContainer, AreaChart, Area, XAxis, YAxis, Tooltip, CartesianGrid, Legend } from 'recharts';
@@ -85,9 +86,10 @@ function useDadosGestor(geo: FiltroGeo = { regional: '', uf: '', base: '' }) {
   const bases = ds.bases.filter(b => escopo.tudo || equipesEsc.some(e => e.baseId === b.id || (e.modulo === 'PV' && e.regionalId === b.regionalId))).map(b => {
     const f = (l: Lancamento) => l.classificacao !== 'bloqueado' && (ds.profissionais.find(p => p.id === l.profId)?.baseId ?? ds.equipes.find(e => e.id === l.equipeId)?.baseId) === b.id;
     const r = resumoPeriodo(periodo, per, (eq, p) => noEscopo(eq, p) && (ds.profissionais.find(x => x.id === p)?.baseId ?? ds.equipes.find(e => e.id === eq)?.baseId) === b.id);
-    const eqCom = ds.equipes.find(e => e.modulo === 'COM' && e.baseId === b.id)!;
-    const meta = eqCom.posicoes * 3000 * (per.oficial ? per.comps.length : 1);
-    return { id: b.id, nome: b.nome, total: r.total, kg: r.kg, meta, pctMeta: r.kg / meta, lancs: lsPer.filter(f).length };
+    // Na base real pode haver várias equipes do Comercial (uma por supervisor) ou nenhuma (ex.: base só de Revenda).
+    const posicoes = ds.equipes.filter(e => e.modulo === 'COM' && e.baseId === b.id).reduce((s, e) => s + (e.posicoes || 0), 0);
+    const meta = posicoes * 3000 * (per.oficial ? per.comps.length : 1);
+    return { id: b.id, nome: b.nome, total: r.total, kg: r.kg, meta, pctMeta: meta > 0 ? r.kg / meta : 0, lancs: lsPer.filter(f).length };
   }).sort((a, b) => b.total - a.total);
   const statusLista = equipesEsc.map(e => ({ e, ...statusEquipe(per.comps[per.comps.length - 1], e.id) }));
   return { ds, res, temCom, temPV, metaKg, serie, spark, sparkKg, bases, statusLista, noEscopo, dias, lsPer, equipesEsc, escopo };
@@ -433,7 +435,7 @@ export function ModoTV() {
     <div className="fixed inset-0 z-[55] bg-[radial-gradient(ellipse_at_top_left,#0b2a5c_0%,#050b1a_60%)] text-white overflow-y-auto">
       <div className="max-w-[1700px] mx-auto p-4 sm:p-6 lg:p-8 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0"><span className="text-xl sm:text-2xl font-black tracking-tight"><span className="text-flame">◆</span> CONSIGAZ <span className="font-light text-cg-200">Comissões</span></span><AoVivo escuro texto="Ao vivo" /><span className="text-sm text-slate-400">{per.rotulo} · simulação</span></div>
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 min-w-0"><span className="text-xl sm:text-2xl font-black tracking-tight"><span className="text-flame">◆</span> CONSIGAZ <span className="font-light text-cg-200">Comissões</span></span><AoVivo escuro texto="Ao vivo" /><span className="text-sm text-slate-400">{per.rotulo}{SIMULACAO ? ' · simulação' : ''}</span></div>
           <div className="flex gap-2"><button onClick={tela} className="rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-sm inline-flex items-center gap-2"><Maximize2 size={15} />Tela cheia</button><button onClick={() => { try { document.exitFullscreen?.(); } catch { /* */ } ir('painel'); }} className="rounded-xl bg-white/10 hover:bg-white/15 px-3 py-2 text-sm inline-flex items-center gap-2"><X size={15} />Sair</button></div>
         </div>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -476,7 +478,7 @@ export function ModoTV() {
           <div className="rounded-3xl bg-white/[.06] border border-white/10 p-5"><div className="font-semibold text-slate-200 mb-3">Top 5 consultores · kg</div>
             <div className="space-y-2.5">{top.map((t, i) => (<div key={t.p.id} onClick={() => sair(`ficha/${t.p.id}`)} className="flex items-center gap-3 cursor-pointer hover:opacity-80"><span className={cx('w-7 h-7 rounded-full text-xs font-bold flex items-center justify-center', i === 0 ? 'bg-amber-400 text-amber-950' : 'bg-white/10')}>{i + 1}</span><span className="flex-1 truncate">{t.p.nome}<span className="text-slate-400 text-xs"> · {nomeBase(st.ds, t.p.baseId)}</span></span><span className="font-semibold tabular-nums"><Contador valor={t.kg} formato={v => `${num(v)} kg`} /></span></div>))}</div></div>
         </div>
-        <div className="text-center text-xs text-slate-500">Ambiente de simulação · dados fictícios · {user?.nome}</div>
+        <div className="text-center text-xs text-slate-500">{SIMULACAO ? 'Ambiente de simulação · dados fictícios · ' : ''}{user?.nome}</div>
       </div>
     </div>
   );

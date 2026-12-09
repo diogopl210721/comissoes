@@ -179,3 +179,37 @@ describe('ETL · execução completa em simulação', () => {
     await expect(fonteOdbc({ DATASUL_ODBC_MGCAD: 'x' }).consultar({ banco: 'mgcad', sql: 'DELETE FROM pub."repres"' })).rejects.toThrow(/SELECT/);
   });
 });
+
+// ---------- Quadro RH da folha como lista do RH e agenda da carga automática ----------
+import { lerQuadroRh, buscarRh } from './rh.mjs';
+import { mesesParaRecarregar } from './agendador.mjs';
+
+describe('Quadro RH da folha', () => {
+  const linhas = [
+    ['', '', '', '', '', '', 'Período de: 01/10/2026 a 31/10/2026'],
+    ['Empresa', 'Estab.', 'Localidade', 'Matrícula', 'Nome', 'Admissão', 'Cargo Básico-Descrição', 'Centro Custo-Descrição'],
+    ['1', '006', 'CANOAS', '333', 'Ana Paula Souza', '2024-01-03', 'CONSULTOR EXP DE NEGOCIOS', 'REVENDA - (Canoas)'],
+    ['1', '001', 'BARUERI', '2616', 'Bruno Lima', '2018-08-13', 'CONSULTOR COMERCIAL SR', 'VENDAS - (Barueri)'],
+    ['8', '099', 'CORPORATIVO', '2616', 'Carla Dias', '2020-01-01', 'ANALISTA', 'ADM'],
+  ];
+  it('acha o cabeçalho, trata todos como ativos e não liga matrícula repetida entre empresas', () => {
+    const rh = lerQuadroRh(linhas);
+    expect(rh.porMatricula.has('333')).toBe(true);
+    expect(rh.porMatricula.has('2616')).toBe(false);
+    expect(rh.avisos.join(' ')).toMatch(/mais de uma empresa/);
+  });
+  it('liga pelo nome; pela matrícula só se o nome bater', () => {
+    const rh = lerQuadroRh(linhas);
+    expect(buscarRh(rh, '91001', 'ANA PAULA SOUZA')?.matricula).toBe('333');
+    expect(buscarRh(rh, '333', 'Ana Souza')?.matricula).toBe('333');
+    expect(buscarRh(rh, '333', 'Outra Pessoa')).toBeNull();
+  });
+});
+
+describe('carga automática', () => {
+  it('nos dias 1 a 10 recarrega o mês anterior também', () => {
+    expect(mesesParaRecarregar(new Date(2026, 11, 5))).toEqual(['2026-11', '2026-12']);
+    expect(mesesParaRecarregar(new Date(2026, 11, 15))).toEqual(['2026-12']);
+    expect(mesesParaRecarregar(new Date(2027, 0, 3))).toEqual(['2026-12', '2027-01']);
+  });
+});

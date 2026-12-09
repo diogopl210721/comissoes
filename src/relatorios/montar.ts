@@ -1,6 +1,7 @@
 // Monta os relatórios a partir dos resultados do motor, respeitando o escopo do usuário.
 import type { Dataset, Lancamento, ResultadoCompetencia } from '../engine/types';
 import { nomeComp } from '../engine/calendario';
+import { abaQuadroRH, periodoDoMes } from './quadroRH';
 import { gerarExcel, type Aba } from './excel';
 
 interface Ctx { ds: Dataset; periodo: Record<string, ResultadoCompetencia>; noEscopo: (equipeId: string) => boolean; usuario: string }
@@ -130,15 +131,19 @@ export async function relatorioExtrato(c: Ctx, comp: string) {
 }
 export async function relatorioRH(c: Ctx, comp: string) {
   const { ds, periodo } = c; const r = periodo[comp];
-  const [a, m] = comp.split('-').map(Number);
-  const ini = `${comp}-01`, fim = `${comp}-${String(new Date(a, m, 0).getDate()).padStart(2, '0')}`;
-  const abas: Aba[] = ds.bases.filter(b => ds.equipes.some(e => e.baseId === b.id && e.modulo === 'COM' && c.noEscopo(e.id))).map(b => ({
-    nome: b.nome, titulo: `Quadro para a folha · filial ${b.nome}`, subtitulo: `Período de ${ini.split('-').reverse().join('/')} a ${fim.split('-').reverse().join('/')} · somente quem recebe`,
-    colunas: [{ h: 'Matrícula', w: 11 }, { h: 'Nome', w: 28 }, { h: 'Cargo', w: 30 }, { h: 'Período de', tipo: 'data', w: 12 }, { h: 'Período até', tipo: 'data', w: 12 }, { h: 'Comissão', tipo: 'brl', w: 16, total: true }, { h: 'DSR', tipo: 'brl', w: 14, total: true }, { h: 'Total', tipo: 'brl', w: 16, total: true }],
-    linhas: r.resultados.filter(x => x.total > 0 && ds.profissionais.find(p => p.id === x.profId)?.baseId === b.id).map(x => { const p = ds.profissionais.find(q => q.id === x.profId)!; return [p.matricula ?? 'sem matrícula', p.nome, p.titulo, ini, fim, x.totalSemDSR, x.dsr, x.total]; }),
-    nota: 'Arquivo de demonstração: nesta fase nada é enviado ao RH. Aprovado não significa pago; o pagamento depende da confirmação da folha.',
-  }));
-  await gerarExcel(`Quadro RH por filial ${nomeComp(comp).replace('/', '-')}.xlsx`, abas, { geradoPor: c.usuario, periodo: nomeComp(comp, true) });
+  // Mesmo layout do "Quadro RH Geral" da Folha; uma aba por filial, Comercial e Pós-Vendas.
+  const abas: Aba[] = ds.bases.filter(b => ds.equipes.some(e => e.baseId === b.id && c.noEscopo(e.id))).map(b => abaQuadroRH(
+    b.nome, `Quadro RH · filial ${b.nome}`, periodoDoMes(comp),
+    r.resultados.filter(x => x.total > 0 && ds.profissionais.find(p => p.id === x.profId)?.baseId === b.id).map(x => {
+      const p = ds.profissionais.find(q => q.id === x.profId)!;
+      const eq = ds.equipes.find(e => e.id === p.equipeId);
+      return { estab: b.id, localidade: b.nome, matricula: p.matricula, nome: p.nome, cargo: p.titulo,
+        centroCusto: `${eq?.modulo === 'PV' || p.modulo === 'PV' ? 'POS VENDAS' : 'VENDAS'} - (${b.nome})`,
+        valor: x.totalSemDSR, dsrPct: x.dsrPct, dsr: x.dsr, total: x.total };
+    }),
+  )).filter(a => a.linhas.length);
+  if (!abas.length) abas.push(abaQuadroRH('Quadro RH', 'Quadro RH', periodoDoMes(comp), [], 'Nenhuma comissão a pagar no período para o seu escopo.'));
+  await gerarExcel(`Quadro RH ${nomeComp(comp).replace('/', '-')}.xlsx`, abas, { geradoPor: c.usuario, periodo: nomeComp(comp, true) });
 }
 export async function relatorioEquipe(c: Ctx, comp: string, equipeId: string) {
   const sub = { ...c, noEscopo: (e: string) => e === equipeId && c.noEscopo(e) };

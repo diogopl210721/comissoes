@@ -1,3 +1,4 @@
+import { CONFIG } from '../config';
 // Relatórios em Excel com identidade Consigaz: logo, cabeçalho, formatos de moeda,
 // totais por fórmula, filtros e painéis congelados.
 import logoUrl from '../assets/logo-consigaz.png';
@@ -49,7 +50,7 @@ export async function gerarExcel(arquivo: string, abas: Aba[], meta: { geradoPor
     ws.mergeCells(4, 1, 4, largura);
     const s = ws.getCell(4, 1); s.value = a.subtitulo ?? meta.periodo; s.font = { name: 'Arial', size: 10, color: { argb: SUAVE } }; s.alignment = { indent: 1 };
     ws.mergeCells(5, 1, 5, largura);
-    const g = ws.getCell(5, 1); g.value = `Gerado em ${new Date().toLocaleString('pt-BR')} por ${meta.geradoPor} · ambiente de simulação, dados fictícios`; g.font = { name: 'Arial', size: 8, italic: true, color: { argb: SUAVE } }; g.alignment = { indent: 1 };
+    const g = ws.getCell(5, 1); g.value = `Gerado em ${new Date().toLocaleString('pt-BR')} por ${meta.geradoPor}${CONFIG.fonte === 'api' ? '' : ' · ambiente de simulação, dados fictícios'}`; g.font = { name: 'Arial', size: 8, italic: true, color: { argb: SUAVE } }; g.alignment = { indent: 1 };
     for (let c = 1; c <= largura; c++) ws.getCell(6, c).border = { bottom: { style: 'medium', color: { argb: VERMELHO } } };
     // Destaques (KPIs) em cartões que ocupam grupos de colunas
     let linhaCab = 8;
@@ -123,7 +124,7 @@ export async function gerarExcel(arquivo: string, abas: Aba[], meta: { geradoPor
     }
     ws.pageSetup.printTitlesRow = `${linhaCab}:${linhaCab}`;
     ws.pageSetup.margins = { left: 0.4, right: 0.4, top: 0.5, bottom: 0.6, header: 0.2, footer: 0.3 };
-    ws.headerFooter.oddFooter = '&L&8Consigaz Comissões · simulação&R&8Página &P de &N';
+    ws.headerFooter.oddFooter = `&L&8Consigaz Comissões${CONFIG.fonte === 'api' ? '' : ' · simulação'}&R&8Página &P de &N`;
   }
   const buf = await wb.xlsx.writeBuffer();
   const a = document.createElement('a');

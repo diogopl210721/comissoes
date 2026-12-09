@@ -5,12 +5,70 @@ import type { Foto } from '../store';
 import { IMPORTACOES, lerArquivo, modeloCSV, type ResultadoLeitura } from '../importacao';
 import { Cloud, Database, RefreshCw, Plus, CheckCircle2, FileSignature, Search, Zap, AlertTriangle, ServerCog, Camera, ShieldCheck, Download, Upload } from 'lucide-react';
 import { useApp } from '../store';
+import { CONFIG, api } from '../config';
 import { Card, PageHeader, brl, num, Tabela, th, td, tdNum, Btn, Modal, Campo, inputCls, inputBase, Tag, dataBR, dataHoraBR, Segmentado, cx, Kpi } from '../ui/ui';
 import { nomeComp } from '../engine/calendario';
 import { nomeBase, nomeProf } from '../derivados';
 import type { Segmento, TipoOcorrencia } from '../engine/types';
 
+interface Diag { banco: string; microsoft: boolean; ligacao: { lidoEm: string | null; tabelas: { tabela: string; origem: string; situacao: 'ok' | 'erro' | 'nao_ligada'; linhas: number; erro?: string }[] }; cargaAutomatica: { ligado: boolean; rodando: boolean; ultimaRodada: string | null; proximaRodada: string | null; erro: string | null; resultado: unknown } }
+
+/** Modo real (API): situação de cada tabela do arquivo de ligação e da carga automática, lida do servidor. */
+function DiagnosticoLigacao() {
+  const [d, setD] = useState<Diag | null>(null); const [erro, setErro] = useState<string | null>(null); const [carregando, setCarregando] = useState(false);
+  const ler = () => { setCarregando(true); fetch(api('/diagnostico'), { credentials: 'include', cache: 'no-store' }).then(async r => { if (!r.ok) throw new Error((await r.json().catch(() => ({}))).erro ?? `HTTP ${r.status}`); return r.json(); }).then(j => { setD(j); setErro(null); }).catch(e => setErro(String(e.message ?? e))).finally(() => setCarregando(false)); };
+  useEffect(ler, []);
+  const tabs = d?.ligacao.tabelas ?? [];
+  const ok = tabs.filter(t => t.situacao === 'ok').length, ruins = tabs.filter(t => t.situacao === 'erro');
+  return (
+    <Card pad={false} className="mb-4">
+      <div className="px-4 sm:px-5 py-3 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+        <div className="min-w-0"><div className="font-semibold text-slate-900 flex items-center gap-2"><ServerCog size={16} /> Ligação com o banco da Consigaz</div>
+          <div className="text-xs text-slate-500">{d ? `Banco ${d.banco} · ${ok} de ${tabs.length} tabelas lidas · leitura em ${dataHoraBR(d.ligacao.lidoEm ?? undefined)}` : 'Lendo a situação no servidor…'}</div></div>
+        <Btn tam="sm" variante="secundario" onClick={ler} disabled={carregando}><RefreshCw size={14} className={carregando ? 'animate-spin' : ''} /> Atualizar</Btn>
+      </div>
+      {erro && <div className="px-4 py-3 text-sm text-red-700">{erro}</div>}
+      {d && (
+        <div className="px-4 sm:px-5 py-3 grid sm:grid-cols-3 gap-3 text-sm">
+          <div className="rounded-xl border border-slate-200 p-3"><div className="text-xs text-slate-500">Tabelas com problema</div><div className={cx('font-semibold', ruins.length ? 'text-red-700' : 'text-emerald-700')}>{ruins.length ? `${ruins.length} com erro` : 'Nenhuma'}</div></div>
+          <div className="rounded-xl border border-slate-200 p-3"><div className="text-xs text-slate-500">Carga automática do Datasul</div><div className="font-semibold">{d.cargaAutomatica.ligado ? (d.cargaAutomatica.erro ? 'Com erro' : d.cargaAutomatica.rodando ? 'Rodando agora' : 'Ligada') : 'Desligada'}</div><div className="text-xs text-slate-500">{d.cargaAutomatica.ultimaRodada ? `Última: ${dataHoraBR(d.cargaAutomatica.ultimaRodada)}` : ''}{d.cargaAutomatica.erro ? ` · ${d.cargaAutomatica.erro}` : ''}</div></div>
+          <div className="rounded-xl border border-slate-200 p-3"><div className="text-xs text-slate-500">Login Microsoft</div><div className="font-semibold">{d.microsoft ? 'Ligado' : 'Desligado (login de contingência)'}</div></div>
+        </div>
+      )}
+      {d && (
+        <Tabela>
+          <thead><tr><th className={th}>Informação</th><th className={th}>Onde está (ligacao.json)</th><th className={th}>Situação</th><th className={th + ' text-right'}>Linhas</th></tr></thead>
+          <tbody>{tabs.map(t => (
+            <tr key={t.tabela}>
+              <td className={td + ' font-medium'}>{t.tabela}</td>
+              <td className={td + ' font-mono text-xs'}>{t.origem || '—'}</td>
+              <td className={td}>{t.situacao === 'ok' ? <Tag cor="green">ok</Tag> : t.situacao === 'nao_ligada' ? <Tag cor="slate">não ligada</Tag> : <span><Tag cor="red">erro</Tag> <span className="text-xs text-red-700">{t.erro}</span></span>}</td>
+              <td className={tdNum}>{num(t.linhas)}</td>
+            </tr>))}</tbody>
+        </Tabela>
+      )}
+    </Card>
+  );
+}
+
 export function Integracoes() {
+  if (CONFIG.fonte === 'api') return <IntegracoesReal />;
+  return <IntegracoesSimuladas />;
+}
+
+function IntegracoesReal() {
+  const { user } = useApp();
+  return (
+    <div>
+      <PageHeader titulo="Integrações" sub="Dados lidos do banco da Consigaz pelo servidor da plataforma, somente leitura" />
+      {user?.cargo === 'admin' ? <DiagnosticoLigacao /> : <Card><div className="text-sm text-slate-600">A situação das integrações é acompanhada pelo administrador da plataforma.</div></Card>}
+      {user?.cargo === 'admin' && <ImportarArquivo />}
+      {user?.cargo === 'admin' && <FotosDasCargas />}
+    </div>
+  );
+}
+
+function IntegracoesSimuladas() {
   const { st, sincronizar, sync, pendentesSync, setAutoSync, periodo, comp, escopo, user, reiniciar, ir } = useApp();
   const ds = st.ds;
   const ultSF = st.cargas.find(c => c.fonte === 'Salesforce');

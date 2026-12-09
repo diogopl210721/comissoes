@@ -9,7 +9,8 @@ const d = (v?: string) => { const t = (v ?? '').trim(); if (!t) return null; con
 const s = (v?: string) => { const t = (v ?? '').trim(); return t || null; };
 
 export interface DefImport {
-  id: 'captacoes' | 'ordens_servico' | 'ocorrencias' | 'oportunidades_pecas' | 'acordos' | 'contas';
+  id: 'captacoes' | 'ordens_servico' | 'ocorrencias' | 'oportunidades_pecas' | 'acordos' | 'contas'
+    | 'vendas_revenda' | 'revenda_equipe' | 'revenda_metas' | 'revenda_metas_consultor' | 'revenda_lancamentos' | 'licitacao_equipe';
   nome: string; origem: string; obrigatorias: string[]; opcionais: string[]; exemplo: string[];
   campo: keyof Dataset; chave: string; mapear: (r: Linha) => any;
 }
@@ -45,6 +46,33 @@ export const IMPORTACOES: DefImport[] = [
     opcionais: ['codigo_cliente_totvs', 'tipo_registro'],
     exemplo: ['001CLI0001', 'Condomínio Residencial Mirante Sul', '12345678000190', 'Condomínio', 'Rua das Araucárias, 120', '83705-000', 'Araucária', 'ara', '30215', 'Coletivo'],
     mapear: r => ({ id: s(r.id), nome: s(r.nome), documento: s(r.documento), segmento: s(r.segmento), endereco: s(r.endereco), cep: s(r.cep), cidade: s(r.cidade), baseId: s(r.base_id), codTotvs: s(r.codigo_cliente_totvs), tipoRegistro: s(r.tipo_registro) ?? undefined }) },
+  // ---------- Revenda e Licitações (mesmo formato das tabelas do contrato de dados) ----------
+  { id: 'vendas_revenda', nome: 'Revenda · vendas do ESFT0015 (uma linha por cliente, canal e item)', origem: 'TOTVS', campo: 'vendasRevenda', chave: 'chave',
+    obrigatorias: ['competencia', 'cod_estabel', 'cod_cliente', 'cod_rep', 'cod_canal', 'item', 'quantidade'],
+    opcionais: ['cod_rep2', 'valor'],
+    exemplo: ['2026-10', '006', '30215', '7001', '902', 'GC0013', '480', '91001', '56640,00'],
+    mapear: r => { const o = { competencia: s(r.competencia), codEstabel: s(r.cod_estabel), codCliente: s(r.cod_cliente), codRep: s(r.cod_rep), codRep2: s(r.cod_rep2) ?? undefined, codCanal: s(r.cod_canal), item: (s(r.item) ?? '').toUpperCase(), quantidade: n(r.quantidade), valor: n(r.valor) }; return { ...o, chave: [o.competencia, o.codEstabel, o.codCliente, o.codRep, o.codCanal, o.item].join('|') }; } },
+  { id: 'revenda_equipe', nome: 'Revenda · equipe da base (supervisor, interno, consultores)', origem: 'Comercial / RH', campo: 'revendaEquipe', chave: 'chave',
+    obrigatorias: ['cod_estabel', 'cod_rep', 'funcao', 'nome'], opcionais: ['matricula', 'ativo'],
+    exemplo: ['006', '91001', 'consultor', 'Nome do consultor', '333', '1'],
+    mapear: r => ({ chave: `${s(r.cod_estabel)}|${s(r.cod_rep)}`, codEstabel: s(r.cod_estabel), codRep: s(r.cod_rep), funcao: (s(r.funcao) ?? '').toLowerCase(), nome: s(r.nome), matricula: s(r.matricula), ativo: (r.ativo ?? '').trim() === '' ? true : b(r.ativo) }) },
+  { id: 'revenda_metas', nome: 'Revenda · matriz de metas e margem da Controladoria', origem: 'Matriz / Controladoria', campo: 'revendaMetas', chave: 'chave',
+    obrigatorias: ['competencia', 'cod_estabel', 'meta_p13', 'lb_orcado_p13', 'lb_orcado_ind'],
+    opcionais: ['meta_p20', 'meta_p45', 'meta_ind_kg', 'margem_real_p13', 'margem_real_ind'],
+    exemplo: ['2026-10', '006', '89642', '1794632,84', '184497,90', '1300', '1462', '91790', '1,53', '1,71'],
+    mapear: r => ({ chave: `${s(r.competencia)}|${s(r.cod_estabel)}`, competencia: s(r.competencia), codEstabel: s(r.cod_estabel), metaP13: n(r.meta_p13), metaP20: n(r.meta_p20), metaP45: n(r.meta_p45), metaIndKg: (r.meta_ind_kg ?? '').trim() ? n(r.meta_ind_kg) : null, lbOrcadoP13: n(r.lb_orcado_p13), lbOrcadoInd: n(r.lb_orcado_ind), margemRealP13: (r.margem_real_p13 ?? '').trim() ? n(r.margem_real_p13) : null, margemRealInd: (r.margem_real_ind ?? '').trim() ? n(r.margem_real_ind) : null }) },
+  { id: 'revenda_metas_consultor', nome: 'Revenda · meta individual dos consultores', origem: 'Comercial', campo: 'revendaMetasConsultor', chave: 'chave',
+    obrigatorias: ['competencia', 'cod_rep', 'meta_p13'], opcionais: ['meta_p20', 'meta_p45', 'meta_p90'],
+    exemplo: ['2026-10', '91001', '29107', '364', '501', '0'],
+    mapear: r => ({ chave: `${s(r.competencia)}|${s(r.cod_rep)}`, competencia: s(r.competencia), codRep: s(r.cod_rep), P13: n(r.meta_p13), P20: n(r.meta_p20), P45: n(r.meta_p45), P90: n(r.meta_p90) }) },
+  { id: 'revenda_lancamentos', nome: 'Revenda · lançamentos do supervisor (vasilhame, padronização, expansão, N.N, Gasbom)', origem: 'Supervisor', campo: 'revendaLancamentos', chave: 'chave',
+    obrigatorias: ['competencia', 'cod_rep', 'tipo', 'seq'], opcionais: ['quantidade', 'valor', 'classe', 'cliente', 'observacao'],
+    exemplo: ['2026-10', '91002', 'expansao', '1', '1', '', 'III+', 'Loja exemplo', 'Contrato assinado em 12/10'],
+    mapear: r => ({ chave: `${s(r.competencia)}|${s(r.cod_rep)}|${s(r.tipo)}|${n(r.seq)}`, competencia: s(r.competencia), codRep: s(r.cod_rep), tipo: (s(r.tipo) ?? '').toLowerCase(), seq: n(r.seq), quantidade: n(r.quantidade), valor: n(r.valor), classe: s(r.classe), cliente: s(r.cliente), observacao: s(r.observacao) }) },
+  { id: 'licitacao_equipe', nome: 'Licitações · quem recebe (analista, assistente, supervisora)', origem: 'RH / Licitações', campo: 'licitacaoEquipe', chave: 'matricula',
+    obrigatorias: ['matricula', 'nome', 'papel'], opcionais: ['localidade', 'ativo'],
+    exemplo: ['24', 'Nome da analista', 'analista', 'Barueri-SP', '1'],
+    mapear: r => ({ matricula: s(r.matricula), nome: s(r.nome), papel: (s(r.papel) ?? '').toLowerCase(), localidade: s(r.localidade), ativo: (r.ativo ?? '').trim() === '' ? true : b(r.ativo) }) },
 ];
 
 const normCol = (h: string) => h.normalize('NFD').replace(/[̀-ͯ]/g, '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');

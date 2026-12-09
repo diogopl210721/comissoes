@@ -1,3 +1,4 @@
+import { SIMULACAO } from '../config';
 import React, { useMemo, useState } from 'react';
 import {
   LayoutDashboard, Briefcase, Headphones, Users, BookOpen, Gift, CheckCircle2, AlertTriangle, PlugZap, Cloud, Database,
@@ -178,7 +179,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
               <div className="hidden lg:block"><Conexao /></div>
               {user!.cargo === 'admin' && <button onClick={() => sincronizar('manual')} disabled={sync.rodando}
                 className={cx('inline-flex items-center gap-2 rounded-xl border px-2.5 sm:px-3 py-1.5 text-sm font-medium shrink-0', pendentesSync ? 'border-flame/30 text-flame bg-red-50' : 'border-slate-300 text-slate-700 bg-white hover:bg-slate-50')}
-                title="Sincronizar com Salesforce e TOTVS (simulação)">
+                title={SIMULACAO ? "Sincronizar com Salesforce e TOTVS (simulação)" : "Atualizar os dados"}>
                 <RefreshCw size={15} className={sync.rodando ? 'animate-spin' : ''} />
                 <span className="hidden sm:inline">{sync.rodando ? 'Sincronizando…' : pendentesSync ? `${pendentesSync} novo(s)` : 'Sincronizado'}</span>
               </button>}
@@ -219,7 +220,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       {sync.rodando && sync.fonte !== 'auto' && (
         <div className="fixed bottom-20 lg:bottom-6 right-4 z-50 w-[min(420px,calc(100vw-2rem))] bg-slate-900/95 text-slate-100 rounded-2xl shadow-2xl p-4 text-xs font-mono">
-          <div className="flex items-center gap-2 text-sm font-sans font-semibold mb-2"><RefreshCw size={14} className="animate-spin" />Sincronizando (simulação)</div>
+          <div className="flex items-center gap-2 text-sm font-sans font-semibold mb-2"><RefreshCw size={14} className="animate-spin" />{SIMULACAO ? "Sincronizando (simulação)" : "Atualizando"}</div>
           {sync.log.map((l, i) => <div key={i} className="py-0.5 text-slate-300 entrar">✓ {l}</div>)}
         </div>
       )}
