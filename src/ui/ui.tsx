@@ -12,7 +12,7 @@ export const dataHoraBR = (iso?: string | null) => iso ? `${dataBR(iso)} ${iso.s
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ');
 
 export function Card({ children, className, pad = true }: { children: React.ReactNode; className?: string; pad?: boolean }) {
-  return <div className={cx('bg-white rounded-xl border border-slate-200 shadow-card', pad && 'p-4 sm:p-5', className)}>{children}</div>;
+  return <div className={cx('bg-white rounded-[14px] border border-borda shadow-card', pad && 'p-4 sm:p-5', className)}>{children}</div>;
 }
 
 export function PageHeader({ titulo, sub, acoes }: { titulo: string; sub?: React.ReactNode; acoes?: React.ReactNode }) {
@@ -29,10 +29,10 @@ export function PageHeader({ titulo, sub, acoes }: { titulo: string; sub?: React
 
 export function Kpi({ rotulo, valor, sub, icone, destaque, onClick }: { rotulo: string; valor: React.ReactNode; sub?: React.ReactNode; icone?: React.ReactNode; destaque?: 'ok' | 'alerta' | 'erro'; onClick?: () => void }) {
   return (
-    <div onClick={onClick} className={cx('bg-white rounded-xl border border-slate-200 shadow-card p-4 flex flex-col gap-1 min-w-0', onClick && 'cursor-pointer hover:border-cg-200 transition')}>
+    <div onClick={onClick} className={cx('bg-white rounded-[14px] border border-borda shadow-card p-4 flex flex-col gap-1 min-w-0', onClick && 'cursor-pointer hover:border-crm-200 transition')}>
       <div className="flex items-center justify-between gap-2 text-[13px] text-slate-500">
         <span className="truncate">{rotulo}</span>
-        {icone && <span className={cx('shrink-0 rounded-lg p-1.5', destaque === 'erro' ? 'bg-red-50 text-flame' : destaque === 'alerta' ? 'bg-amber-50 text-amber-600' : 'bg-cg-50 text-cg')}>{icone}</span>}
+        {icone && <span className={cx('shrink-0 rounded-lg p-1.5', destaque === 'erro' ? 'bg-red-50 text-flame' : destaque === 'alerta' ? 'bg-amber-50 text-amber-600' : 'bg-crm-50 text-crm-700')}>{icone}</span>}
       </div>
       <div className="text-xl sm:text-2xl font-semibold text-slate-900 tabular-nums truncate">{valor}</div>
       {sub && <div className="text-xs text-slate-500 truncate">{sub}</div>}
@@ -45,10 +45,10 @@ export function Btn({ children, onClick, variante = 'primario', tam = 'md', disa
   disabled?: boolean; type?: 'button' | 'submit'; title?: string; className?: string;
 }) {
   const v = {
-    primario: 'bg-cg text-white hover:bg-cg-700 border-cg',
+    primario: 'bg-crm text-white hover:bg-crm-700 border-crm',
     secundario: 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50',
     perigo: 'bg-white text-red-700 border-red-200 hover:bg-red-50',
-    fantasma: 'bg-transparent text-cg border-transparent hover:bg-cg-50',
+    fantasma: 'bg-transparent text-crm-700 border-transparent hover:bg-crm-50',
     ok: 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700',
   }[variante];
   return (
@@ -86,7 +86,7 @@ export function StatusPill({ s }: { s: StatusAprov }) {
 }
 
 export function Tag({ children, cor = 'slate' }: { children: React.ReactNode; cor?: 'slate' | 'blue' | 'amber' | 'red' | 'green' | 'violet' }) {
-  const k = { slate: 'bg-slate-100 text-slate-600', blue: 'bg-cg-50 text-cg', amber: 'bg-amber-50 text-amber-700', red: 'bg-red-50 text-red-700', green: 'bg-emerald-50 text-emerald-700', violet: 'bg-violet-50 text-violet-700' }[cor];
+  const k = { slate: 'bg-slate-100 text-slate-600', blue: 'bg-crm-50 text-crm-700', amber: 'bg-amber-50 text-amber-700', red: 'bg-red-50 text-red-700', green: 'bg-emerald-50 text-emerald-700', violet: 'bg-violet-50 text-violet-700' }[cor];
   return <span className={cx('inline-flex items-center rounded-md px-1.5 py-0.5 text-[11px] font-medium max-w-full', k)}>{children}</span>;
 }
 
@@ -126,7 +126,7 @@ export function Modal({ aberto, onClose, titulo, children, rodape }: { aberto: b
 export function Campo({ rotulo, children, dica }: { rotulo: string; children: React.ReactNode; dica?: string }) {
   return <label className="block"><span className="block text-xs font-medium text-slate-600 mb-1">{rotulo}</span>{children}{dica && <span className="block text-[11px] text-slate-400 mt-1">{dica}</span>}</label>;
 }
-export const inputBase = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-cg-200 focus:border-cg-500';
+export const inputBase = 'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-crm-100 focus:border-crm';
 export const inputCls = 'w-full ' + inputBase;
 
 /** Copia o título de cada coluna para as células (data-label): no celular a tabela vira cartões e nada sai da tela. */
@@ -165,7 +165,7 @@ export function Tabela({ children, className }: { children: React.ReactNode; cla
   }, []);
   return <div ref={ref} className={cx('tab-resp overflow-x-auto sm:mx-0', className)}><table className="min-w-full text-sm">{children}</table></div>;
 }
-export const th = 'text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-3 py-2 border-b border-slate-200 whitespace-nowrap bg-slate-50/60';
+export const th = 'text-left text-[11px] font-semibold uppercase tracking-wide text-slate-500 px-3 py-2 border-b border-borda whitespace-nowrap bg-fundo';
 export const td = 'px-3 py-2.5 border-b border-slate-100 whitespace-nowrap';
 export const tdNum = td + ' text-right tabular-nums';
 
@@ -173,20 +173,20 @@ export function Vazio({ texto }: { texto: string }) {
   return <div className="text-center text-sm text-slate-500 py-10">{texto}</div>;
 }
 
-export function Barra({ valor, max = 1, cor = 'bg-cg' }: { valor: number; max?: number; cor?: string }) {
+export function Barra({ valor, max = 1, cor = 'bg-crm' }: { valor: number; max?: number; cor?: string }) {
   const w = Math.max(0, Math.min(100, (valor / max) * 100));
   return <div className="h-2 rounded-full bg-slate-100 overflow-hidden"><div className={cx('h-full rounded-full transition-all', cor)} style={{ width: `${w}%` }} /></div>;
 }
 
 export function Segmentado<T extends string>({ opcoes, valor, onChange }: { opcoes: { v: T; t: string }[]; valor: T; onChange: (v: T) => void }) {
   return <div className="inline-flex flex-wrap max-w-full rounded-lg bg-slate-100 p-0.5">
-    {opcoes.map(o => <button key={o.v} onClick={() => onChange(o.v)} className={cx('px-3 py-1.5 text-xs font-medium rounded-md transition', valor === o.v ? 'bg-white text-cg shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>)}
+    {opcoes.map(o => <button key={o.v} onClick={() => onChange(o.v)} className={cx('px-3 py-1.5 text-xs font-medium rounded-md transition', valor === o.v ? 'bg-white text-crm-700 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>)}
   </div>;
 }
 
 export function Avatar({ nome, tam = 32, cor }: { nome: string; tam?: number; cor?: string }) {
   const ini = nome.split(' ').filter(Boolean).map(s => s[0]).slice(0, 2).join('').toUpperCase();
-  return <span className={cx('inline-flex items-center justify-center rounded-full font-semibold shrink-0', cor ?? 'bg-cg-100 text-cg-700')} style={{ width: tam, height: tam, fontSize: tam * 0.38 }}>{ini}</span>;
+  return <span className={cx('inline-flex items-center justify-center rounded-full font-semibold shrink-0', cor ?? 'bg-crm-100 text-crm-700')} style={{ width: tam, height: tam, fontSize: tam * 0.38 }}>{ini}</span>;
 }
 
 export function baixarCSV(nome: string, linhas: (string | number)[][]) {

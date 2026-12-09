@@ -9,7 +9,6 @@ import { AoVivo } from './efeitos';
 import { nomeComp } from '../engine/calendario';
 import { MODULOS_ATIVOS } from '../sim/seed';
 import { CONFIG } from '../config';
-import logoBranca from '../assets/logo-consigaz-branca.png';
 import logo from '../assets/logo-consigaz.png';
 import MemoriaDrawer from './MemoriaDrawer';
 
@@ -60,7 +59,7 @@ export function BarraPeriodo() {
     <div className="flex flex-wrap items-center gap-2 min-w-0">
       <div className="grid grid-cols-4 md:inline-flex w-full md:w-auto rounded-xl bg-slate-100 p-1 md:shrink-0">
         {OPCOES.map(o => (
-          <button key={o.v} onClick={() => setTipoPeriodo(o.v)} className={cx('px-1 md:px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition', per.tipo === o.v ? 'bg-white text-cg shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>
+          <button key={o.v} onClick={() => setTipoPeriodo(o.v)} className={cx('px-1 md:px-3 py-1.5 text-xs font-semibold rounded-lg whitespace-nowrap transition', per.tipo === o.v ? 'bg-white text-crm-700 shadow-sm' : 'text-slate-600 hover:text-slate-900')}>{o.t}</button>
         ))}
       </div>
       {(per.tipo === 'mes' || per.tipo === 'tri' || per.tipo === 'ano') && (
@@ -130,11 +129,11 @@ export default function Layout({ children }: { children: React.ReactNode }) {
     <nav className="flex-1 overflow-y-auto px-3 py-2 space-y-4">
       {grupos.map(g => (
         <div key={g}>
-          {g && <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-cg-200/70">{g}</div>}
+          {g && <div className="px-3 pb-1.5 text-[10px] font-semibold uppercase tracking-wider text-slate-500">{g}</div>}
           <div className="space-y-0.5">
             {menu.filter(m => (m.grupo ?? '') === g).map(m => (
               <button key={m.id} onClick={() => { ir(m.id); onClick?.(); }}
-                className={cx('w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition', ativo(m.id) ? 'bg-white text-cg font-semibold shadow-sm' : 'text-cg-100 hover:bg-white/10 hover:text-white')}>
+                className={cx('w-full flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition', ativo(m.id) ? 'bg-crm-50 text-crm-700 font-semibold' : 'text-slate-700 hover:bg-slate-50 hover:text-slate-900')}>
                 <m.icone size={17} className="shrink-0" /><span className="truncate">{m.t}</span>
                 {m.id === 'integracoes' && pendentesSync > 0 && user!.cargo === 'admin' && <span className="ml-auto text-[10px] bg-flame text-white rounded-full px-1.5 py-0.5">{pendentesSync}</span>}
               </button>
@@ -146,23 +145,23 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-[radial-gradient(ellipse_at_top_right,#e8f0fb_0%,#f8fafc_45%)]">
+    <div className="min-h-screen flex flex-col bg-fundo">
       {CONFIG.faixa && <div className="no-print bg-amber-400 text-amber-950 text-[11px] sm:text-xs font-semibold text-center py-1 px-2 tracking-wide sticky top-0 z-40">
         {CONFIG.faixa}
       </div>}
       <div className="flex flex-1 min-h-0">
-        <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-gradient-to-b from-cg-800 via-cg to-cg-700 text-white sticky top-6 h-[calc(100vh-24px)]">
+        <aside className="hidden lg:flex w-64 shrink-0 flex-col bg-white border-r border-borda text-slate-800 sticky top-6 h-[calc(100vh-24px)]">
           <div className="px-5 pt-5 pb-4">
-            <img src={logoBranca} alt="Consigaz" className="h-7 w-auto" />
-            <div className="mt-2 text-[11px] font-semibold tracking-[0.18em] text-cg-100 uppercase">Comissões</div>
+            <img src={logo} alt="Consigaz" className="h-7 w-auto" />
+            <div className="mt-2 text-[11px] font-semibold tracking-[0.18em] text-slate-500 uppercase">Comissões</div>
           </div>
-          <div className="px-3 pb-2 [&_input]:bg-white/10 [&_input]:text-white [&_input::placeholder]:text-cg-100 [&_input:focus]:bg-white [&_input:focus]:text-slate-900"><Busca /></div>
+          <div className="px-3 pb-2"><Busca /></div>
           <NavLista />
-          <div className="p-3 border-t border-white/10">
+          <div className="p-3 border-t border-borda">
             <div className="flex items-center gap-3 px-2 py-2">
-              <Avatar nome={user!.nome} tam={34} cor="bg-white/15 text-white" />
-              <div className="min-w-0 flex-1"><div className="text-sm font-medium truncate">{user!.nome}</div><div className="text-[11px] text-cg-100 truncate">{user!.titulo}</div></div>
-              <button onClick={logout} title="Sair" className="p-1.5 rounded-lg hover:bg-white/10 text-cg-100"><LogOut size={16} /></button>
+              <Avatar nome={user!.nome} tam={34} />
+              <div className="min-w-0 flex-1"><div className="text-sm font-medium truncate">{user!.nome}</div><div className="text-[11px] text-slate-500 truncate">{user!.titulo}</div></div>
+              <button onClick={logout} title="Sair" className="p-1.5 rounded-lg hover:bg-slate-100 text-slate-500"><LogOut size={16} /></button>
             </div>
           </div>
         </aside>
@@ -191,7 +190,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
 
       <div className="lg:hidden fixed bottom-0 inset-x-0 z-40 vidro border-t border-slate-200 grid grid-cols-4 pb-[env(safe-area-inset-bottom)]">
         {atalhos.map(m => (
-          <button key={m.id} onClick={() => ir(m.id)} className={cx('flex flex-col items-center gap-0.5 py-2 text-[11px]', ativo(m.id) ? 'text-cg font-semibold' : 'text-slate-500')}>
+          <button key={m.id} onClick={() => ir(m.id)} className={cx('flex flex-col items-center gap-0.5 py-2 text-[11px]', ativo(m.id) ? 'text-crm-700 font-semibold' : 'text-slate-500')}>
             <m.icone size={20} />{m.t}
           </button>
         ))}
@@ -201,16 +200,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
       {mobMenu && (
         <div className="lg:hidden fixed inset-0 z-50 flex">
           <div className="absolute inset-0 bg-slate-900/40" onClick={() => setMobMenu(false)} />
-          <div className="relative w-72 max-w-[85%] bg-gradient-to-b from-cg-800 to-cg text-white flex flex-col h-full">
+          <div className="relative w-72 max-w-[85%] bg-white text-slate-800 flex flex-col h-full">
             <div className="flex items-center justify-between px-5 pt-5 pb-3">
-              <img src={logoBranca} alt="Consigaz" className="h-6" />
-              <button onClick={() => setMobMenu(false)} className="p-1 rounded hover:bg-white/10"><X size={20} /></button>
+              <img src={logo} alt="Consigaz" className="h-6" />
+              <button onClick={() => setMobMenu(false)} className="p-1 rounded hover:bg-slate-100"><X size={20} /></button>
             </div>
-            <div className="px-5 pb-3 text-xs text-cg-100">{user!.nome}<br />{user!.titulo}</div>
+            <div className="px-5 pb-3 text-xs text-slate-500">{user!.nome}<br />{user!.titulo}</div>
             <div className="px-4 pb-3"><Busca onEscolher={() => setMobMenu(false)} /></div>
             <NavLista onClick={() => setMobMenu(false)} />
-            <div className="p-3 border-t border-white/10 space-y-2">
-              <button onClick={logout} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-white/10 text-sm"><LogOut size={16} />Sair</button>
+            <div className="p-3 border-t border-borda space-y-2">
+              <button onClick={logout} className="w-full flex items-center gap-2 px-3 py-2 rounded-lg hover:bg-slate-50 text-sm"><LogOut size={16} />Sair</button>
             </div>
           </div>
         </div>

@@ -53,7 +53,7 @@ export default function Login() {
           <img src={logo} alt="Consigaz" className="h-8 lg:hidden mb-6" />
           <h2 className="text-2xl font-semibold text-slate-900">Entrar</h2>
           <p className="text-sm text-slate-500 mt-1">{ms ? 'Use a mesma conta Microsoft do seu e-mail corporativo. Não precisa criar senha.' : 'Use o seu e-mail e a sua senha de acesso.'}</p>
-          {ms && <button onClick={() => { location.href = api('/entrar/microsoft'); }} className="mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-xl bg-cg text-white px-6 py-3.5 text-base font-semibold hover:bg-cg-700 shadow-lg shadow-cg/20">
+          {ms && <button onClick={() => { location.href = api('/entrar/microsoft'); }} className="mt-6 w-full sm:w-auto inline-flex items-center justify-center gap-3 rounded-xl bg-crm text-white px-6 py-3.5 text-base font-semibold hover:bg-crm-700 shadow-lg shadow-cg/20">
             <Building2 size={20} />Entrar com a conta Microsoft da empresa<ChevronRight size={18} />
           </button>}
           {ms && !comSenha && <button onClick={() => setComSenha(true)} className="block mt-4 text-xs text-slate-400 hover:text-slate-600 underline">Entrar com e-mail e senha (contingência)</button>}
@@ -64,7 +64,7 @@ export default function Login() {
             <label className="block"><span className="text-xs font-medium text-slate-600">Senha</span>
               <div className="relative mt-1"><Lock size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input id="senha" type="password" className={inputCls + ' pl-9'} value={senha} onChange={e => setSenha(e.target.value)} placeholder="••••••••" autoComplete="current-password" autoCapitalize="none" autoCorrect="off" spellCheck={false} /></div>
             </label>
-            <button type="submit" className="h-[38px] rounded-lg bg-cg text-white px-5 text-sm font-medium hover:bg-cg-700">Entrar</button>
+            <button type="submit" className="h-[38px] rounded-lg bg-crm text-white px-5 text-sm font-medium hover:bg-crm-700">Entrar</button>
           </form>}
           {erro && <div className="mt-3 text-sm text-red-700 bg-red-50 rounded-lg px-3 py-2">{erro}</div>}
 
