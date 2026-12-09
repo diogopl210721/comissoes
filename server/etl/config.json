@@ -1,0 +1,31 @@
+{
+  "_leia": "Regras de conversão Datasul -> tabelas entrada.*. Tudo marcado 'a confirmar' precisa de validação da Gerência antes de pagar. Não coloque senhas aqui.",
+  "bases": {
+    "_comentario": "Quais estabelecimentos do Datasul viram 'base' da plataforma. 'nomeComeca' pega as filiais operacionais; use 'incluir'/'excluir' (códigos) para ajustar.",
+    "nomeComeca": "Consigaz Distribuidora",
+    "incluir": [],
+    "excluir": []
+  },
+  "regionais": {
+    "_comentario": "O Datasul não tem regional. Liste aqui as regionais e as bases de cada uma. Base fora da lista cai em 'R0' (a definir).",
+    "lista": [
+      { "id": "R0", "nome": "Regional a definir", "bases": [] }
+    ]
+  },
+  "cargos": {
+    "_comentario": "Cargo do ext-repres (minúsculas) -> perfil da plataforma. null = ignorar. A confirmar: Gerente como gerente regional.",
+    "vendedor": "consultor",
+    "consultor pv": "consultor",
+    "supervisor": "supervisor",
+    "gerente": "regional",
+    "executivo gc": null
+  },
+  "departamentosPosVendas": ["13104"],
+  "revenda": {
+    "_comentario": "Estabelecimentos cujas vendas alimentam entrada.vendas_revenda (ESFT0015). A origem do Representante 2 ainda não foi confirmada, então cod_rep2 sai vazio.",
+    "estabelecimentos": ["6"]
+  },
+  "mesesDesligados": 13,
+  "acessosFixos": [],
+  "_acessosFixos_exemplo": "[{ \"matricula\": \"0001\", \"nome\": \"Nome\", \"cargo\": \"presidente\", \"titulo\": \"Presidente\", \"email\": \"nome@consigaz.com.br\" }]  (cargos: presidente, gg, admin). Presidente, gerente geral e administrador não existem no Datasul."
+}

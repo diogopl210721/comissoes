@@ -76,6 +76,7 @@ Os dados de origem mudam depois do fechamento: uma OS é corrigida, a data de um
 3. **Usuário de banco da plataforma:** só precisa de SELECT no schema `entrada` e de SELECT e INSERT em `plataforma.eventos`.
 4. **API e site:** escolher uma das opções abaixo.
 5. **Login:** escolher entre senha local, SSO por cabeçalho ou a integração da própria TI com AD / Microsoft Entra (seção 5).
+6. **Revenda (opcional, Fase 2):** alimentar `entrada.vendas_revenda` com o que o relatório ESFT0015 mostra, uma linha por mês, estabelecimento, cliente, Representante 1, canal e item. Detalhes em `docs/mapa-totvs-revenda.md`. Pontos que a TI precisa informar: a origem do Representante 2 (`cod_rep2`) e a classe do cliente. Sem a tabela, a plataforma funciona normalmente e só deixa a Revenda sem dados reais. Em `server/ligacao.json`, a chave `vendas_revenda` aponta para a tabela ou view.
 
 ## 3. Opções de hospedagem
 
@@ -189,3 +190,5 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 4. Um supervisor aprova num aparelho e o painel do presidente atualiza em até `intervaloSegundos` segundos.
 
 Esse fluxo foi testado de ponta a ponta com PostgreSQL 16, o servidor de referência e a carga de exemplo. A variante SQL Server usa os mesmos comandos, adaptados para T-SQL, e deve ser validada na homologação da TI.
+
+7. **Licitações (opcional, Fase 2):** alimentar entrada.licitacao_mes (Tabela e objetivo do mês) e entrada.licitacao_contratos (uma linha por contrato e bloco: novo, renovacao, dispensa, reajuste, pecas). Hoje a origem é a planilha de comissões de Licitações; não há tabela equivalente mapeada no Datasul. Cilindros de novo e renovação exigem igencia_meses. Em server/ligacao.json as chaves licitacao_mes e licitacao_contratos apontam para as tabelas. Sem elas a plataforma funciona normalmente.

@@ -27,8 +27,19 @@ Somente leitura, pelo conector do Gateway QualiOps. Confirmado em 09/12/2026 com
 - De onde o ESFT0015 tira o Representante 2 (candidatos: `ped-repre` não-base, ou `emitente`). O supervisor de Canoas disse que reflete a carteira definida no TOTVS.
 - Classe do cliente (I, II, III) e Grp Empresarial: coluna ainda não localizada (perguntas R7 e R9).
 - Códigos dos demais cilindros vazios (P20, P90) e de P2, P5 e P90.
-- Regra de "tipo de loja" (padronizada, não padronizada, vasilhame) por cod-canal-venda: falta a tabela de canais do Fábio.
+- Tipo de loja por `cod-canal-venda`: ver "Canais de venda" abaixo. Falta só confirmar se há outros códigos além de 902, 903 e 908.
 - Quem fez o pedido de vasilhame: possível por `nr-pedido` (pedido-venda), a validar.
+
+## Canais de venda (informado pelo supervisor e visto na planilha ESFT0015, 09/12/2026)
+
+| cod-canal-venda | Canal na planilha | Tipo |
+|---|---|---|
+| 902 | VINCULADO PAD | Vinculado |
+| 903 | INDEPENDENTE | Independente |
+| 908 | VENDA DE VASILHAMES | Vasilhame |
+
+- A correspondência entre 902/903 e "padronizada/não padronizada" não foi dita de forma explícita: o supervisor falou "vinculado" e "independente". Confirmar com o Fábio antes de usar na regra.
+- Conferir os códigos contra a tabela `canal-venda` (leitura) para ver se existem outros canais.
 
 ## Rascunho da consulta (volume por cliente, item e representante)
 

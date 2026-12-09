@@ -1,5 +1,32 @@
 import { describe, it, expect } from 'vitest';
-import { calcInterno, calcConsultor, calcSupervisor, aplicarDSR, distribuirMeta, faixaDaBase, lucroBrutoP13, lucroBrutoInd, comissaoVasilhameP13Vendedor } from './revenda';
+import { calcInterno, calcConsultor, calcSupervisor, aplicarDSR, distribuirMeta, faixaDaBase, lucroBrutoP13, lucroBrutoInd, comissaoVasilhameP13Vendedor, apurarVolumes } from './revenda';
+import { gerarVendasRevenda } from '../sim/seedRevenda';
+
+describe('Revenda · apuração do ESFT0015', () => {
+  const linha = (o: Partial<Parameters<typeof apurarVolumes>[0][0]>) => ({ competencia: '2026-10', codEstabel: 'CAN', codCliente: '1', codRep: '7', codRep2: '9', codCanal: '902', item: 'GC0013', quantidade: 10, valor: 0, ...o });
+  it('item em caixa mista, canal 902 = padronizada e 903 = não padronizada', () => {
+    const r = apurarVolumes([linha({ item: 'gc0013' }), linha({ codCanal: '903', quantidade: 4 })]);
+    expect(r.base.P13).toBe(14);
+    expect(r.porRep2['9'].P13).toEqual({ pad: 10, nao: 4 });
+  });
+  it('vasilhame (908) fica fora do volume da base e dos consultores', () => {
+    const r = apurarVolumes([linha({ codCanal: '908', item: 'PI0008', quantidade: 50 })]);
+    expect(r.vasilhame.P13).toBe(50); expect(r.base.P13).toBeUndefined(); expect(r.porRep2).toEqual({});
+  });
+  it('não classifica por palpite: item, canal ou Representante 2 desconhecidos', () => {
+    const r = apurarVolumes([linha({ item: 'XX999', quantidade: 3 }), linha({ codCanal: '999', quantidade: 5 }), linha({ codRep2: undefined, quantidade: 7 })]);
+    expect(r.semClassificacao).toEqual({ itens: { XX999: 3 }, canais: { '999': 5 }, semRep2: 7 });
+    expect(r.porRep2).toEqual({});
+  });
+  it('seed fictício é determinístico e fecha os totais da base', () => {
+    const a = gerarVendasRevenda(), b = gerarVendasRevenda();
+    expect(a).toEqual(b);
+    const r = apurarVolumes(a);
+    expect(r.base).toEqual({ P13: 80000, P20: 1400, P45: 2000 });
+    expect(r.porRep2['91001'].P13).toEqual({ pad: 12000, nao: 10000 });
+    expect(r.porRep2['91002'].P45).toEqual({ pad: 900, nao: 440 });
+  });
+});
 
 // Caso real: base Canoas, outubro/2026 (documento "Processo de Comissão – Revenda Canoas", 09/12/2026)
 describe('Revenda · Canoas out/2026', () => {

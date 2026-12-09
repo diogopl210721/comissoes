@@ -34,10 +34,12 @@ export async function montarDataset() {
       return o;
     });
   };
-  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos, posicoes, dsrLoc, transf, pagosH] = await Promise.all([
+  const [regionais, bases, equipes, prof, contas, caps, os, reps, pecas, ocs, ocEq, recip, fat, metas, acordos, posicoes, dsrLoc, transf, pagosH, licMes, licContratos, vendasRev] = await Promise.all([
     q('regionais'), q('bases'), q('equipes'), q('profissionais'), q('contas'), q('captacoes'), q('ordens_servico'),
     q('representantes'), q('oportunidades_pecas'), q('ocorrencias'), q('ocorrencias_equipe'), q('recipientes'), q('faturamento'), q('metas_pv'),
     q('acordos'), q('posicoes_equipe'), q('dsr_localidade'), q('transferencias_equipe'), q('pagamentos_historicos'),
+    q('licitacao_mes').catch(() => []), q('licitacao_contratos').catch(() => []),
+    q('vendas_revenda').catch(() => []),                    // módulo novo: bancos que ainda não têm a tabela seguem sem a Revenda
   ]);
   const ocorrenciasSup = {};
   for (const r of ocEq) (ocorrenciasSup[r.equipe_id] ??= {})[r.competencia] = n(r.pct_no_prazo);
@@ -62,6 +64,18 @@ export async function montarDataset() {
     representantes: reps.map(r => ({ cod: s(r.codigo), nome: s(r.nome), ativo: b(r.ativo), departamento: s(r.departamento), supervisorCod: s(r.codigo_supervisor) })),
     faturamento: fat.map(r => ({ codRepres: s(r.codigo_representante), mes: s(r.competencia), kg: n(r.kg), valor: n(r.valor), custo: n(r.custo) })),
     recipientes: Object.fromEntries(recip.map(r => [s(r.codigo), n(r.capacidade_kg)])),
+    vendasRevenda: vendasRev.map(r => ({ competencia: s(r.competencia), codEstabel: s(r.cod_estabel), codCliente: s(r.cod_cliente), codRep: s(r.cod_rep), codRep2: s(r.cod_rep2) ?? undefined, codCanal: s(r.cod_canal), item: s(r.item), quantidade: n(r.quantidade), valor: n(r.valor) })),
+    licitacaoMes: licMes.map(r => ({ competencia: s(r.competencia), tabela: n(r.tabela), objetivoKg: n(r.objetivo_kg) })),
+    licitacaoContratos: licContratos.map(r => ({
+      competencia: s(r.competencia), bloco: s(r.bloco), seq: n(r.seq), codCliente: s(r.cod_cliente) ?? undefined, cliente: s(r.cliente), tipo: s(r.tipo) ?? undefined,
+      preco: r.preco == null ? undefined : n(r.preco),
+      tanques: { b190: n(r.b190), b500: n(r.b500), b1000: n(r.b1000), b2000: n(r.b2000), b4000: n(r.b4000) },
+      p13: n(r.p13), p20: n(r.p20), p45: n(r.p45), p90: n(r.p90),
+      vigenciaMeses: r.vigencia_meses == null ? undefined : n(r.vigencia_meses),
+      precoAnterior: r.preco_anterior == null ? undefined : n(r.preco_anterior), precoMajorado: r.preco_majorado == null ? undefined : n(r.preco_majorado),
+      consumoRestanteKg: r.consumo_restante_kg == null ? undefined : n(r.consumo_restante_kg),
+      valor: r.valor == null ? undefined : n(r.valor), nf: s(r.nf) ?? undefined, descricao: s(r.descricao) ?? undefined,
+    })),
     metasPV, ocorrenciasSup,
     posicoesMes: posicoes.reduce((o, r) => { (o[r.equipe_id] ??= {})[r.competencia] = n(r.posicoes); return o; }, {}),
     dsrLocalidade: dsrLoc.reduce((o, r) => { (o[r.localidade] ??= {})[r.competencia] = n(r.pct_dsr); return o; }, {}),

@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Store, Users, UserCog } from 'lucide-react';
-import { Card, PageHeader, Kpi, Tabela, th, td, tdNum, Tag, Campo, inputCls, Segmentado, brl, num, pct } from '../ui/ui';
+import { AlertTriangle, Download, Store, Users, UserCog } from 'lucide-react';
+import { Btn, Card, PageHeader, Kpi, Tabela, th, td, tdNum, Tag, Campo, inputCls, Segmentado, brl, num, pct } from '../ui/ui';
+import { useApp } from '../store';
+import { exportarRevenda } from '../relatorios/revenda';
 import {
-  PARAMS_REV, PENDENCIAS_REV, aplicarDSR, calcConsultor, calcInterno, calcSupervisor, faixaDaBase, lucroBrutoInd, lucroBrutoP13,
-  type EntradaConsultor,
+  PARAMS_REV, PENDENCIAS_REV, apurarVolumes, aplicarDSR, calcConsultor, calcInterno, calcSupervisor, faixaDaBase, lucroBrutoInd, lucroBrutoP13,
 } from '../engine/revenda';
+import { CONSULTORES_REV, METAS_REV as METAS, gerarVendasRevenda } from '../sim/seedRevenda';
 
-// Dados de demonstração FICTÍCIOS (arredondados), no formato que o ESFT0015 vai alimentar.
-const BASE = { P13: 80000, P20: 1400, P45: 2000 };
-const METAS = { p13: 90000, indKg: 92000, lbP13: 1800000, lbInd: 185000 };
-const CONSULTORES: { nome: string; vol: EntradaConsultor['volume']; meta: EntradaConsultor['meta'] }[] = [
-  { nome: 'Consultor A', vol: { P13: { pad: 12000, nao: 10000 }, P20: { pad: 300, nao: 200 }, P45: { pad: 300, nao: 200 } }, meta: { P13: 29000, P20: 360, P45: 500 } },
-  { nome: 'Consultor B', vol: { P13: { pad: 25000, nao: 15000 }, P20: { pad: 500, nao: 260 }, P45: { pad: 900, nao: 440 } }, meta: { P13: 31500, P20: 390, P45: 540 } },
-  { nome: 'Consultor C', vol: { P13: { pad: 8000, nao: 10000 }, P20: { pad: 60, nao: 60 }, P45: { pad: 70, nao: 70 } }, meta: { P13: 29500, P20: 360, P45: 500 } },
-];
+// Dados de demonstração FICTÍCIOS: linhas no formato do ESFT0015 (entrada.vendas_revenda) passam
+// pelo mesmo agregador que a carga real vai usar.
+const APURACAO = apurarVolumes(gerarVendasRevenda());
+const BASE = { P13: APURACAO.base.P13 ?? 0, P20: APURACAO.base.P20 ?? 0, P45: APURACAO.base.P45 ?? 0 };
+const SC = APURACAO.semClassificacao;
+const temSC = SC.semRep2 > 0 || Object.keys(SC.itens).length > 0 || Object.keys(SC.canais).length > 0;
 
 function Pendencias() {
   return (
@@ -54,6 +54,7 @@ function Totais({ semDSR, dsrPct }: { semDSR: number; dsrPct: number }) {
 }
 
 export default function Revenda() {
+  const { user } = useApp();
   const [aba, setAba] = useState<'interno' | 'consultor' | 'supervisor'>('interno');
   const [dsr, setDsr] = useState(0.3043);
   const [margemP13, setMargemP13] = useState(1.53);
@@ -61,9 +62,10 @@ export default function Revenda() {
 
   const interno = useMemo(() => calcInterno({
     volumeBase: BASE, metaBaseP13: METAS.p13, metaBaseIndKg: METAS.indKg,
-    vasilhame: { p13: 440, p20p45: 70 }, padronizacoes: { direto: 0, terceiro: 0 },
+    vasilhame: { p13: 440, p20p45: 70 }, // valor por faixa de preço (planilha de controle): ainda fictício; as quantidades vendidas já vêm do canal 908
+    padronizacoes: { direto: 0, terceiro: 0 },
   }), []);
-  const consultores = useMemo(() => CONSULTORES.map(c => ({ nome: c.nome, ...calcConsultor({ volume: c.vol, meta: c.meta, expansoes: [], nnLojas: 0 }) })), []);
+  const consultores = useMemo(() => CONSULTORES_REV.map(c => ({ nome: c.nome, ...calcConsultor({ volume: APURACAO.porRep2[c.cod] ?? {}, meta: c.meta, expansoes: [], nnLojas: 0 }) })), []);
   const kgInd = BASE.P20 * 20 + BASE.P45 * 45;
   const sup = useMemo(() => calcSupervisor({
     faixa: faixaDaBase(BASE.P13, kgInd),
@@ -72,11 +74,30 @@ export default function Revenda() {
     vasilhame: 500, planoExpansao: 0, gasbom: 0,
   }), [kgInd, margemP13, margemInd]);
 
+  const exportar = () => exportarRevenda({
+    pessoas: [
+      { nome: 'Vendedor interno', funcao: 'Vendedor interno', totalSemDSR: interno.totalSemDSR, passos: interno.passos },
+      ...consultores.map(c => ({ nome: c.nome, funcao: 'Consultor de expansão', totalSemDSR: c.totalSemDSR, passos: c.passos })),
+      { nome: 'Supervisor', funcao: 'Supervisor', totalSemDSR: sup.totalSemDSR, passos: sup.passos },
+    ],
+    dsrPct: dsr, periodo: '10/2026', base: 'Canoas', geradoPor: user?.nome ?? '', demonstracao: true,
+  });
+
   return (
     <div>
       <PageHeader titulo="Revenda" sub="Vendedor interno, consultores de expansão e supervisor, apurados a partir do relatório de vendas ESFT0015 (dados de demonstração)"
-        acoes={<Segmentado opcoes={[{ v: 'interno', t: 'Vendedor interno' }, { v: 'consultor', t: 'Consultores' }, { v: 'supervisor', t: 'Supervisor' }]} valor={aba} onChange={setAba} />} />
+        acoes={<div className="flex items-center gap-2"><Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} /> Excel</Btn><Segmentado opcoes={[{ v: 'interno', t: 'Vendedor interno' }, { v: 'consultor', t: 'Consultores' }, { v: 'supervisor', t: 'Supervisor' }]} valor={aba} onChange={setAba} /></div>} />
       <Pendencias />
+      {temSC && (
+        <Card className="mb-4">
+          <div className="text-xs text-slate-600">
+            <span className="font-semibold text-slate-800">Fora dos consultores (não classificado): </span>
+            {SC.semRep2 > 0 && <span>{num(SC.semRep2)} un sem Representante 2. </span>}
+            {Object.entries(SC.canais).map(([c, q]) => <span key={c}>{num(q)} un no canal {c} (desconhecido). </span>)}
+            {Object.entries(SC.itens).map(([i, q]) => <span key={i}>{num(q)} un do item {i} (sem produto). </span>)}
+          </div>
+        </Card>
+      )}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <Kpi rotulo="Volume P13 da base" valor={`${num(BASE.P13)} un`} sub={`meta ${num(METAS.p13)} un · ${pct(BASE.P13 / METAS.p13)}`} icone={<Store size={16} />} />
         <Kpi rotulo="Industrial da base" valor={`${num(kgInd)} kg`} sub={`meta ${num(METAS.indKg)} kg · ${pct(kgInd / METAS.indKg)}`} icone={<Users size={16} />} />

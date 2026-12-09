@@ -391,3 +391,55 @@ create table if not exists entrada.metas_pv (
 comment on column entrada.metas_pv.matricula is 'Matrícula';
 comment on column entrada.metas_pv.competencia is 'Mês AAAA-MM';
 comment on column entrada.metas_pv.meta_lucro_bruto is 'Meta de lucro bruto (R$)';
+
+-- Vendas da Revenda (relatório ESFT0015, agregadas) · origem: TOTVS it-nota-fisc + nota-fiscal (ESFT0015) · Fase 2
+create table if not exists entrada.vendas_revenda (
+  competencia varchar(7) not null,
+  cod_estabel varchar(20) not null,
+  cod_cliente varchar(20) not null,
+  cod_rep varchar(20) not null,
+  cod_rep2 varchar(20),
+  cod_canal varchar(10) not null,
+  item varchar(40) not null,
+  quantidade numeric(14,4) not null,
+  valor numeric(14,4) not null,
+  carregado_em timestamptz not null default now(),
+  primary key (competencia, cod_estabel, cod_cliente, cod_rep, cod_canal, item)
+);
+comment on column entrada.vendas_revenda.competencia is 'Mês AAAA-MM (data de emissão da nota)';
+comment on column entrada.vendas_revenda.cod_estabel is 'Estabelecimento (base)';
+comment on column entrada.vendas_revenda.cod_cliente is 'Código do cliente TOTVS';
+comment on column entrada.vendas_revenda.cod_rep is 'Representante 1 (vendedor da nota)';
+comment on column entrada.vendas_revenda.cod_rep2 is 'Representante 2 (carteira do consultor de expansão); origem ainda a confirmar';
+comment on column entrada.vendas_revenda.cod_canal is 'Canal de venda: 902 vinculado PAD, 903 independente, 908 venda de vasilhames';
+comment on column entrada.vendas_revenda.item is 'Código do item (comparado em maiúsculas)';
+comment on column entrada.vendas_revenda.quantidade is 'Quantidade faturada (primeira posição de qt-faturada), sem notas canceladas';
+comment on column entrada.vendas_revenda.valor is 'Valor total dos itens (R$)';
+
+-- Parâmetros do mês de Licitações (Tabela e objetivo) · origem: Licitações / Controladoria · Fase 2
+create table if not exists entrada.licitacao_mes (
+  competencia varchar(7) not null primary key,
+  tabela numeric(14,4) not null,
+  objetivo_kg numeric(14,4) not null,
+  carregado_em timestamptz not null default now()
+);
+
+-- Contratos de Licitações do mês (uma linha por contrato e bloco) · origem: planilha de comissões de Licitações · Fase 2
+create table if not exists entrada.licitacao_contratos (
+  competencia varchar(7) not null,
+  bloco varchar(12) not null check (bloco in ('novo','renovacao','dispensa','reajuste','pecas')),
+  seq integer not null,
+  cod_cliente varchar(20),
+  cliente varchar(120) not null,
+  tipo varchar(10) check (tipo in ('granel','cilindros')),
+  preco numeric(14,4),
+  b190 numeric(14,4), b500 numeric(14,4), b1000 numeric(14,4), b2000 numeric(14,4), b4000 numeric(14,4),
+  p13 numeric(14,4), p20 numeric(14,4), p45 numeric(14,4), p90 numeric(14,4),
+  vigencia_meses numeric(14,4),
+  preco_anterior numeric(14,4), preco_majorado numeric(14,4), consumo_restante_kg numeric(14,4),
+  valor numeric(14,4), nf varchar(30), descricao varchar(300),
+  carregado_em timestamptz not null default now(),
+  primary key (competencia, bloco, seq)
+);
+comment on column entrada.licitacao_contratos.bloco is 'novo, renovacao, dispensa, reajuste ou pecas';
+comment on column entrada.licitacao_contratos.vigencia_meses is 'Obrigatória para cilindros de novo e renovação; sem ela a linha não é calculada';

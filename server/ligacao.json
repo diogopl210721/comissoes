@@ -19,7 +19,10 @@
     "metas_pv": "entrada.metas_pv",
     "posicoes_equipe": "entrada.posicoes_equipe",
     "transferencias_equipe": "entrada.transferencias_equipe",
-    "pagamentos_historicos": "entrada.pagamentos_historicos"
+    "pagamentos_historicos": "entrada.pagamentos_historicos",
+    "vendas_revenda": "entrada.vendas_revenda",
+    "licitacao_mes": "entrada.licitacao_mes",
+    "licitacao_contratos": "entrada.licitacao_contratos"
   },
   "colunas": {
     "captacoes": {}

@@ -22,6 +22,50 @@ export const ITENS_VASILHAME: Record<string, ProdutoRev> = { 'PI0008': 'P13', 'P
 /** Mesmo produto para fins de pagamento: P2 e P5 pagam como P13. */
 export const comoP13 = (p: ProdutoRev): ProdutoRev => (p === 'P2' || p === 'P5' ? 'P13' : p);
 
+/** cod-canal-venda → tipo de loja (informado pelo supervisor em 09/12/2026; 902/903 a confirmar, R21).
+ *  Canal fora desta tabela NÃO é classificado: vai para `semClassificacao` na apuração. */
+export const CANAL_TIPO: Record<string, TipoLoja> = { '902': 'padronizada', '903': 'nao_padronizada', '908': 'vasilhame' };
+
+/** Linha do ESFT0015 agregada por mês, estabelecimento, cliente, representantes, canal e item (tabela entrada.vendas_revenda). */
+export interface LinhaVendaRev {
+  competencia: string; codEstabel: string; codCliente: string;
+  codRep: string; codRep2?: string; codCanal: string; item: string;
+  quantidade: number; valor: number;
+}
+
+export interface ApuracaoVolumes {
+  /** volume total da base (un), sem vasilhame */
+  base: Partial<Record<ProdutoRev, number>>;
+  /** volume da carteira de cada Representante 2, por produto e tipo de loja */
+  porRep2: Record<string, Partial<Record<ProdutoRev, { pad: number; nao: number }>>>;
+  /** vasilhame vendido (canal 908), por produto de cilindro */
+  vasilhame: Partial<Record<ProdutoRev, number>>;
+  /** o que não pôde ser classificado: nunca é somado por palpite */
+  semClassificacao: { itens: Record<string, number>; canais: Record<string, number>; semRep2: number };
+}
+
+/** Transforma as linhas do ESFT0015 nos volumes que o cálculo usa. Item comparado em UPPER. */
+export function apurarVolumes(linhas: LinhaVendaRev[]): ApuracaoVolumes {
+  const out: ApuracaoVolumes = { base: {}, porRep2: {}, vasilhame: {}, semClassificacao: { itens: {}, canais: {}, semRep2: 0 } };
+  for (const l of linhas) {
+    const item = l.item.toUpperCase();
+    const tipo = CANAL_TIPO[l.codCanal];
+    if (tipo === 'vasilhame') {
+      const prod = ITENS_VASILHAME[item] ?? ITEM_PRODUTO[item];
+      if (!prod) { out.semClassificacao.itens[item] = (out.semClassificacao.itens[item] ?? 0) + l.quantidade; continue; }
+      out.vasilhame[prod] = (out.vasilhame[prod] ?? 0) + l.quantidade; continue;
+    }
+    const prod = ITEM_PRODUTO[item];
+    if (!prod) { out.semClassificacao.itens[item] = (out.semClassificacao.itens[item] ?? 0) + l.quantidade; continue; }
+    out.base[prod] = (out.base[prod] ?? 0) + l.quantidade;
+    if (!tipo) { out.semClassificacao.canais[l.codCanal] = (out.semClassificacao.canais[l.codCanal] ?? 0) + l.quantidade; continue; }
+    if (!l.codRep2) { out.semClassificacao.semRep2 += l.quantidade; continue; }
+    const v = ((out.porRep2[l.codRep2] ??= {})[prod] ??= { pad: 0, nao: 0 });
+    if (tipo === 'padronizada') v.pad += l.quantidade; else v.nao += l.quantidade;
+  }
+  return out;
+}
+
 export interface ParamsRev {
   /** vendedor interno: R$ por unidade */
   internoPorUn: Record<ProdutoRev, number>;
@@ -65,6 +109,7 @@ export const PENDENCIAS_REV: { id: string; tema: string; entendimento: string; c
   { id: 'R18', tema: 'Tabelas de vasilhame (vigência 08/2023) ainda valem', entendimento: 'Valem como na planilha', com: 'Andressa' },
   { id: 'R19', tema: 'Plano de expansão: R$ 2.800/1.500 da planilha ou R$ 1.700/800 do e-mail', entendimento: 'E-mail de 07/12', com: 'Andressa' },
   { id: 'R20', tema: 'Supervisor 60% do plano de expansão e do Gasbom', entendimento: '60% do que cada consultor recebeu no mês', com: 'Andressa' },
+  { id: 'R21', tema: 'Canais 902 (vinculado PAD) e 903 (independente) são padronizada e não padronizada', entendimento: '902 = padronizada, 903 = não padronizada, 908 = vasilhame', com: 'Fábio' },
 ];
 
 // ---------- vendedor interno ----------

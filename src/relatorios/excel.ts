@@ -16,7 +16,14 @@ export async function gerarExcel(arquivo: string, abas: Aba[], meta: { geradoPor
   const { default: ExcelJS } = await import('exceljs');
   const wb = new ExcelJS.Workbook();
   wb.creator = 'Consigaz Comissões'; wb.created = new Date();
-  const logoId = wb.addImage({ base64: logoUrl.split(',')[1] ?? '', extension: 'png' });
+  // No build o logo vem embutido (data URI); no modo dev é uma URL e precisa ser lido antes.
+  let logoB64 = logoUrl.startsWith('data:') ? logoUrl.split(',')[1] ?? '' : '';
+  if (!logoB64) {
+    const bytes = new Uint8Array(await (await fetch(logoUrl)).arrayBuffer());
+    let bin = ''; for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+    logoB64 = btoa(bin);
+  }
+  const logoId = wb.addImage({ base64: logoB64, extension: 'png' });
 
   for (const a of abas) {
     const ws = wb.addWorksheet(a.nome.slice(0, 31), { pageSetup: { orientation: 'landscape', fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9 } });

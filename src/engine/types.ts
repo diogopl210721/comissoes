@@ -85,6 +85,9 @@ export interface Dataset {
   transferenciasEquipe?: { profId: string; equipeOrigem: string; equipeDestino: string; vigencia: string; observacao?: string }[];
   metasPV: Record<string, Record<string, number>>; // profId -> comp -> meta lucro bruto
   ocorrenciasSup: Record<string, Record<string, number>>; // equipeId -> comp -> % no prazo
+  /** Licitações: parâmetros do mês e contratos (entrada.licitacao_mes / licitacao_contratos) */
+  licitacaoMes?: { competencia: string; tabela: number; objetivoKg: number }[];
+  licitacaoContratos?: (import('./licitacao').LinhaContratoLic & { competencia: string; seq: number })[];
   recipientes?: Record<string, number>; // código -> capacidade em kg (quando vem da fonte real)
 }
 

@@ -293,3 +293,50 @@ CREATE TABLE entrada.metas_pv (
   PRIMARY KEY (matricula, competencia)
 );
 GO
+
+-- Vendas da Revenda (relatório ESFT0015, agregadas) · origem: TOTVS it-nota-fisc + nota-fiscal (ESFT0015) · Fase 2
+IF OBJECT_ID('entrada.vendas_revenda') IS NULL
+CREATE TABLE entrada.vendas_revenda (
+  competencia nvarchar(7) NOT NULL,
+  cod_estabel nvarchar(20) NOT NULL,
+  cod_cliente nvarchar(20) NOT NULL,
+  cod_rep nvarchar(20) NOT NULL,
+  cod_rep2 nvarchar(20) NULL,
+  cod_canal nvarchar(10) NOT NULL,
+  item nvarchar(40) NOT NULL,
+  quantidade decimal(14,4) NOT NULL,
+  valor decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (competencia, cod_estabel, cod_cliente, cod_rep, cod_canal, item)
+);
+GO
+
+-- Parâmetros do mês de Licitações (Tabela e objetivo) · Fase 2
+IF OBJECT_ID('entrada.licitacao_mes') IS NULL
+CREATE TABLE entrada.licitacao_mes (
+  competencia nvarchar(7) NOT NULL PRIMARY KEY,
+  tabela decimal(14,4) NOT NULL,
+  objetivo_kg decimal(14,4) NOT NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime()
+);
+GO
+
+-- Contratos de Licitações do mês (uma linha por contrato e bloco) · Fase 2
+IF OBJECT_ID('entrada.licitacao_contratos') IS NULL
+CREATE TABLE entrada.licitacao_contratos (
+  competencia nvarchar(7) NOT NULL,
+  bloco nvarchar(12) NOT NULL CHECK (bloco IN ('novo','renovacao','dispensa','reajuste','pecas')),
+  seq int NOT NULL,
+  cod_cliente nvarchar(20) NULL,
+  cliente nvarchar(120) NOT NULL,
+  tipo nvarchar(10) NULL CHECK (tipo IN ('granel','cilindros')),
+  preco decimal(14,4) NULL,
+  b190 decimal(14,4) NULL, b500 decimal(14,4) NULL, b1000 decimal(14,4) NULL, b2000 decimal(14,4) NULL, b4000 decimal(14,4) NULL,
+  p13 decimal(14,4) NULL, p20 decimal(14,4) NULL, p45 decimal(14,4) NULL, p90 decimal(14,4) NULL,
+  vigencia_meses decimal(14,4) NULL,
+  preco_anterior decimal(14,4) NULL, preco_majorado decimal(14,4) NULL, consumo_restante_kg decimal(14,4) NULL,
+  valor decimal(14,4) NULL, nf nvarchar(30) NULL, descricao nvarchar(300) NULL,
+  carregado_em datetime2 NOT NULL DEFAULT sysdatetime(),
+  PRIMARY KEY (competencia, bloco, seq)
+);
+GO

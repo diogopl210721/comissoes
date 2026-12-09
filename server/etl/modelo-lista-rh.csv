@@ -1,0 +1,4 @@
+codigo;matricula;situacao;email;data_desligamento;supervisor
+70001;1001;ativo;pessoa.exemplo@consigaz.com.br;;70004
+70002;1002;afastado;outra.pessoa@consigaz.com.br;;70004
+70003;1003;desligado;;2026-09-30;
