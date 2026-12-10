@@ -6,6 +6,9 @@ import { exportarRevenda } from '../relatorios/revenda';
 import { PARAMS_REV, PENDENCIAS_REV, apurarRevendaMes, mesesRevenda, montarDadosRevenda, origemDaPessoa, type DadosRevendaMes, type PessoaRev } from '../engine/revenda';
 import { participacaoRevenda } from '../participacao';
 import { dadosRevendaDemo } from '../sim/seedRevenda';
+import { HeroComissao } from '../ui/HeroComissao';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell, ReferenceLine } from 'recharts';
+import { Package, Factory, Building2 } from 'lucide-react';
 
 // Com dados reais carregados (entrada.vendas_revenda e revenda_*), a tela apura o mês e a base escolhidos.
 // Sem eles, mostra a demonstração FICTÍCIA, que passa pelo mesmo cálculo.
@@ -74,6 +77,17 @@ function MinhaRevenda() {
     for (const o of origem) { const k = `${PROD_ROT[o.produto] ?? o.produto} · ${o.tipoLoja}`; m.set(k, (m.get(k) ?? 0) + o.quantidade); }
     return [...m.entries()].sort((a, b) => b[1] - a[1]);
   }, [origem]);
+  const vendido = useMemo(() => {
+    const v = { P13: 0, P20: 0, P45: 0 };
+    for (const o of origem) { if (o.produto === 'P13' || o.produto === 'P2' || o.produto === 'P5') v.P13 += o.quantidade; else if (o.produto === 'P20') v.P20 += o.quantidade; else if (o.produto === 'P45') v.P45 += o.quantidade; }
+    return v;
+  }, [origem]);
+  const kgInd = vendido.P20 * 20 + vendido.P45 * 45;
+  const metaInd = eu?.funcao === 'consultor' ? dados?.metasConsultor?.[eu.codRep] : null;
+  const metaP13 = (eu?.funcao === 'consultor' ? metaInd?.P13 : dados?.metas?.metaP13) ?? 0;
+  const metaP20 = (eu?.funcao === 'consultor' ? metaInd?.P20 : dados?.metas?.metaP20) ?? 0;
+  const metaP45 = (eu?.funcao === 'consultor' ? metaInd?.P45 : dados?.metas?.metaP45) ?? 0;
+  const grafico = [{ p: 'P13', vendido: vendido.P13, meta: metaP13 }, { p: 'P20', vendido: vendido.P20, meta: metaP20 }, { p: 'P45', vendido: vendido.P45, meta: metaP45 }].filter(g => g.vendido || g.meta);
   const nomeCliente = (cod: string) => ds.contas?.find(c => c.codTotvs === cod)?.nome ?? `Cliente ${cod}`;
 
   if (!part || !dados || !ap) return (
@@ -88,6 +102,31 @@ function MinhaRevenda() {
       {meses.length > 1 && <div className="mb-4 max-w-[10rem]"><Campo rotulo="Mês"><select className={inputCls} value={mes} onChange={e => setMes(e.target.value)}>{meses.map(m => <option key={m.competencia} value={m.competencia}>{m.competencia.slice(5)}/{m.competencia.slice(0, 4)}</option>)}</select></Campo></div>}
       {eu ? (
         <div className="space-y-4">
+          <HeroComissao nome={user?.nome ?? eu.nome} periodo={`${dados.nomeBase} · ${mes.slice(5)}/${mes.slice(0, 4)}`} total={eu.total}
+            chips={[...Object.entries(eu.categorias), ['DSR', eu.dsr] as [string, number]]}
+            nota="Calculado sozinho a partir das notas da Revenda no TOTVS (relatório ESFT0015)."
+            anel={metaP13 > 0 ? { pct: vendido.P13 / metaP13, rotulo: 'da meta de P13', linhas: [<span className="text-cg-100">{FUNCAO[eu.funcao]}</span>, <><b className="text-base tabular-nums">{num(vendido.P13)}</b> / {num(metaP13)} un</>, <>Industrial <b className="tabular-nums">{num(kgInd)}</b> kg</>] } : undefined} />
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <Kpi rotulo="P13 vendido" valor={`${num(vendido.P13)} un`} sub={metaP13 ? `meta ${num(metaP13)} un` : undefined} icone={<Package size={16} />} destaque={metaP13 && vendido.P13 >= metaP13 ? 'ok' : undefined} />
+            <Kpi rotulo="Industrial (P20 + P45)" valor={`${num(kgInd)} kg`} sub={`${num(vendido.P20)} P20 · ${num(vendido.P45)} P45`} icone={<Factory size={16} />} />
+            <Kpi rotulo="Clientes atendidos" valor={num(new Set(origem.map(o => o.codCliente)).size)} sub="no mês" icone={<Building2 size={16} />} />
+          </div>
+          {grafico.length > 0 && (
+            <Card>
+              <div className="font-semibold text-slate-800 mb-2">Quanto da meta você já atingiu, por produto</div>
+              <div className="h-56">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={grafico.filter(g => g.meta > 0).map(g => ({ ...g, pc: Math.round((g.vendido / g.meta) * 100) }))} margin={{ left: 0, right: 40, top: 8 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                    <XAxis dataKey="p" tick={{ fontSize: 12 }} /><YAxis tick={{ fontSize: 11 }} width={44} tickFormatter={v => `${v}%`} />
+                    <Tooltip formatter={(v, _n, it) => [`${v}% (${num(Number((it as { payload?: { vendido?: number } })?.payload?.vendido ?? 0))} de ${num(Number((it as { payload?: { meta?: number } })?.payload?.meta ?? 0))} un)`, 'Da meta']} />
+                    <ReferenceLine y={100} stroke="#127A4B" strokeDasharray="4 4" label={{ value: 'meta', position: 'right', fontSize: 11, fill: '#127A4B' }} />
+                    <Bar dataKey="pc" name="% da meta" radius={[6, 6, 0, 0]} animationDuration={900}>{grafico.filter(g => g.meta > 0).map(g => <Cell key={g.p} fill={g.vendido >= g.meta ? '#127A4B' : '#2D6FEB'} />)}</Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </Card>
+          )}
           <Pessoa p={eu} dsrPct={dados.dsrPct} />
           {porProduto.length > 0 && (
             <Card pad={false}>

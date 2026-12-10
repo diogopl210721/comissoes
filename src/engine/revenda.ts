@@ -448,8 +448,9 @@ export function origemDaPessoa(ds: DsRev, d: DadosRevendaMes, codRep: string, fu
     const r2 = rep2Efetivo(ds, l);
     const minha = funcao === 'supervisor' || (funcao === 'consultor' ? r2.codRep2 === codRep : l.codRep === codRep);
     if (!minha) continue;
-    const vas = ITENS_VASILHAME[l.item];
-    const produto = vas ? 'vasilhame' : ITEM_PRODUTO[l.item] ?? '?';
+    const it = String(l.item ?? '').trim().toUpperCase();
+    const vas = ITENS_VASILHAME[it];
+    const produto = vas ? 'vasilhame' : ITEM_PRODUTO[it] ?? '?';
     const tipoLoja = TIPO_ROT[CANAL_TIPO[l.codCanal] ?? ''] ?? `Canal ${l.codCanal}`;
     const k = `${l.codCliente}|${produto}|${tipoLoja}`;
     const o = m.get(k) ?? { codCliente: l.codCliente, produto, tipoLoja, quantidade: 0, valor: 0, rep2Manual: !!l.rep2Manual || r2.manual };
@@ -462,7 +463,7 @@ export function origemDaPessoa(ds: DsRev, d: DadosRevendaMes, codRep: string, fu
 export function clientesSemRep2(ds: DsRev, competencia: string, codEstabel: string) {
   const m = new Map<string, { codCliente: string; quantidade: number; codRep1: string }>();
   for (const l of ds.vendasRevenda ?? []) {
-    if (l.competencia !== competencia || l.codEstabel !== codEstabel || ITENS_VASILHAME[l.item]) continue;
+    if (l.competencia !== competencia || l.codEstabel !== codEstabel || ITENS_VASILHAME[String(l.item ?? '').trim().toUpperCase()]) continue;
     if (rep2Efetivo(ds, l).codRep2) continue;
     const o = m.get(l.codCliente) ?? { codCliente: l.codCliente, quantidade: 0, codRep1: l.codRep };
     o.quantidade += l.quantidade; m.set(l.codCliente, o);

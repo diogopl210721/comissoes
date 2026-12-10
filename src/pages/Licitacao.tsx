@@ -1,6 +1,8 @@
 import { useMemo, useState } from 'react';
+import { HeroComissao } from '../ui/HeroComissao';
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid, Cell } from 'recharts';
 import { AlertTriangle, Download, FileText } from 'lucide-react';
-import { Btn, Card, PageHeader, Kpi, Tabela, th, td, tdNum, Campo, inputCls, brl, pct } from '../ui/ui';
+import { Btn, Card, PageHeader, Kpi, Tabela, th, td, tdNum, Campo, inputCls, brl, num, pct } from '../ui/ui';
 import { useApp } from '../store';
 import { exportarLicitacao } from '../relatorios/licitacao';
 import { dsrComManual } from '../engine/revenda';
@@ -84,17 +86,36 @@ export default function Licitacao() {
           <Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} /> Excel e Quadro RH</Btn>
         </div>} />
       {ignoradas.length > 0 && <Card className="mb-4"><div className="text-xs text-slate-600"><span className="font-semibold text-slate-800">Linhas ignoradas (bloco ou tipo desconhecido): </span>{ignoradas.join(', ')}</div></Card>}
-      <details className="mb-4 rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
+      {!gestor && minhas[0] && (() => { const eu = minhas[0]; const cats = Object.entries(eu.categorias) as [string, number][]; return (
+        <div className="space-y-4 mb-4">
+          <HeroComissao nome={user?.nome ?? eu.nome} periodo={`${eu.funcao} · ${periodo}`} total={eu.total} chips={[...cats, ['DSR', eu.dsr]]}
+            nota="Calculado sozinho a partir da planilha mensal de Licitações, com as regras de cada papel."
+            anel={{ pct: eu.atingido ?? 0, rotulo: 'do objetivo', linhas: [<span className="text-cg-100">Clientes novos</span>, <><b className="text-base tabular-nums">{num(Math.round(eu.kgNovos ?? 0))}</b> kg</>, <span className="text-cg-100">objetivo informativo</span>] }} />
+          <Card>
+            <div className="font-semibold text-slate-800 mb-2">De onde vem a sua comissão</div>
+            <div className="h-56">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={cats.map(([k, v]) => ({ k: k.replace('Clientes ', '').replace('Ação de ', ''), v }))} margin={{ left: 0, right: 8, top: 8 }}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" vertical={false} />
+                  <XAxis dataKey="k" tick={{ fontSize: 12 }} interval={0} /><YAxis tick={{ fontSize: 11 }} width={60} tickFormatter={v => brl(Number(v), 0)} />
+                  <Tooltip formatter={(v) => brl(Number(v))} />
+                  <Bar dataKey="v" name="Valor" radius={[6, 6, 0, 0]} animationDuration={900}>{cats.map((_, i) => <Cell key={i} fill={['#2D6FEB', '#4C86F0', '#6E9EF3', '#93B7F6', '#B9D0F9'][i % 5]} />)}</Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+        </div>); })()}
+      {gestor && <details className="mb-4 rounded-2xl border border-amber-200 bg-amber-50/50 p-4">
         <summary className="cursor-pointer text-sm font-semibold text-amber-900 flex items-center gap-2"><AlertTriangle size={16} className="text-amber-600 shrink-0" />Regras a confirmar com a Supervisora ({PENDENCIAS_LIC.length})</summary>
         <ul className="mt-2 space-y-1">
           {PENDENCIAS_LIC.map(p => <li key={p.id} className="text-xs text-amber-900/90"><span className="font-semibold">{p.id}</span> · {p.tema}. <span className="text-amber-800/70">Calculando como: {p.entendimento}.</span></li>)}
         </ul>
-      </details>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+      </details>}
+      {gestor && <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <Kpi rotulo="Total sem DSR" valor={brl(totalSem)} icone={<FileText size={16} />} />
         <Kpi rotulo="DSR" valor={brl(total - totalSem)} />
         <Kpi rotulo="Total a receber" valor={brl(total)} destaque="ok" />
-      </div>
+      </div>}
       <Card pad={false}>
         <Tabela>
           <thead><tr><th className={th}>Pessoa</th><th className={th + ' text-right'}>Novos</th><th className={th + ' text-right'}>Renovação</th><th className={th + ' text-right'}>Dispensas</th><th className={th + ' text-right'}>Reajustes</th><th className={th + ' text-right'}>Peças</th><th className={th + ' text-right'}>Sem DSR</th><th className={th + ' text-right'}>DSR</th><th className={th + ' text-right'}>Total</th></tr></thead>

@@ -406,7 +406,7 @@ function dadosRevendaLicDemo(): Partial<Dataset> {
   const d = dadosRevendaDemo(); const comp = d.competencia; const est = 'can';
   return {
     vendasRevenda: gerarVendasRevenda().map(l => ({ ...l, codEstabel: est })),
-    revendaEquipe: d.equipe.map(e => ({ ...e, codEstabel: est, ativo: true, chave: `${est}|${e.codRep}` })),
+    revendaEquipe: d.equipe.map(e => ({ ...e, nome: ({ '7100': 'Rogério Batista', '7001': 'Luciana Prates', '91001': 'Henrique Dalla' } as Record<string, string>)[e.codRep] ?? e.nome, codEstabel: est, ativo: true, chave: `${est}|${e.codRep}` })),
     revendaMetas: [{ chave: `${comp}|${est}`, competencia: comp, codEstabel: est, ...d.metas!, metaIndKg: d.metas!.metaIndKg ?? null, margemRealP13: d.metas!.margemRealP13 ?? null, margemRealInd: d.metas!.margemRealInd ?? null }],
     revendaMetasConsultor: Object.entries(d.metasConsultor ?? {}).map(([codRep, m]) => ({ chave: `${comp}|${codRep}`, competencia: comp, codRep, P13: m.P13 ?? 0, P20: m.P20 ?? 0, P45: m.P45 ?? 0, P90: (m as { P90?: number }).P90 ?? 0 })),
     revendaLancamentos: d.lancamentos.map((x, i) => ({ chave: `${comp}|${x.codRep}|${x.tipo}|${i}`, competencia: comp, codRep: x.codRep, tipo: x.tipo, seq: i, quantidade: x.quantidade, valor: x.valor, classe: x.classe ?? null })),
