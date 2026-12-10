@@ -7,6 +7,14 @@ export const CADASTROS = {
   estabelec: { banco: 'mgcad', sql: 'SELECT "cod-estabel","nome","cidade","estado" FROM pub."estabelec"' },
 };
 
+/** Representante 2 (carteira do consultor): ext-emitente."cod-repres-capta" (ems2esp), o representante a quem o cliente
+ *  está vinculado. Conferido no Datasul em 09/12/2026: em Canoas os clientes dos canais 902/903 se dividem entre os
+ *  vendedores da Revenda (ex.: 70056, 91110) e o supervisor, enquanto o Rep. 1 da nota é sempre 90091 ("REVENDA"). */
+export function consultaRep2(clientes) {
+  const lista = [...new Set(clientes.map(c => String(c).replace(/[^0-9]/g, '')).filter(Boolean))];
+  return lista.length ? { banco: 'ems2esp', sql: `SELECT "cod-emitente","cod-repres-capta" FROM pub."ext-emitente" WHERE "cod-emitente" IN (${lista.join(',')})` } : null;
+}
+
 /** Notas do mês (AAAA-MM) dos estabelecimentos da Revenda. Nota cancelada (dt-cancela preenchida) fica de fora.
  *  Filtra por cod-estabel + dt-emis-nota (a tabela é lenta só por data). Quantidade vem como texto ("480;480"). */
 export function consultaVendasRevenda(estabelecimentos, mes) {

@@ -77,7 +77,8 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
 - **Escopo por perfil no servidor** (`server/escopo.js`): cada sessão recebe só a sua parte do dataset e dos eventos. Antes, qualquer login recebia a empresa inteira.
 - **Cabeçalhos:** CSP, HSTS; SSO por cabeçalho só via proxy (`SSO_PROXY_IPS`).
 - **Datasul real (conector QualiOps, 09/12):** as 4 consultas da carga rodaram sem erro (ext-repres, repres, estabelec, it-nota-fisc+nota-fiscal). Canoas é cod-estabel 6. Itens podem vir em minúsculo (a carga já converte). Canal: 999 (ex.: CONSIGAZ RS, transferência) e 0 são a maioria; virou a pendência R24.
-- **Testes:** 99.
+- **Representante 2 achado:** `ext-emitente."cod-repres-capta"` (ems2esp). A carga automática já preenche `cod_rep2` (pendência R25: Fábio confirma).
+- **Testes:** 100.
 
 ## 2d. Login
 

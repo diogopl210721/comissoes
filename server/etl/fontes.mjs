@@ -5,7 +5,7 @@ import path from 'node:path';
 /** Pasta com um JSON por consulta (nome = chave da consulta, ex.: extRepres.json). Para homologação e testes. */
 export function fonteArquivo(pasta) {
   return {
-    async consultar({ nome }) { return JSON.parse(fs.readFileSync(path.join(pasta, `${nome}.json`), 'utf8')); },
+    async consultar({ nome }) { const a = path.join(pasta, `${nome}.json`); return fs.existsSync(a) ? JSON.parse(fs.readFileSync(a, 'utf8')) : []; },
   };
 }
 

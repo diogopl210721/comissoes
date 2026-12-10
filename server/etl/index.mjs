@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CADASTROS, consultaVendasRevenda } from './consultas.mjs';
+import { CADASTROS, consultaVendasRevenda, consultaRep2 } from './consultas.mjs';
 import { transformarCadastros, transformarVendasRevenda } from './transformar.mjs';
 import { fonteArquivo, fonteOdbc } from './fontes.mjs';
 import { gravar, limpezaVendasRevenda } from './carregar.mjs';
@@ -30,7 +30,17 @@ export async function executar({ fonte, mes, simular, cfg, rh = null, soVendas =
   if (mes && estabs.length) {
     const q = consultaVendasRevenda(estabs, mes);
     const linhas = await fonte.consultar({ ...q, nome: 'vendasRevenda' });
-    const v = transformarVendasRevenda(linhas);
+    // Representante 2 de cada cliente (em lotes de 500 códigos)
+    const rep2 = new Map();
+    const clientes = [...new Set(linhas.map(l => String(l['cod-emitente'] ?? '')).filter(Boolean))];
+    for (let i = 0; i < clientes.length; i += 500) {
+      const q2 = consultaRep2(clientes.slice(i, i + 500)); if (!q2) continue;
+      for (const r of await fonte.consultar({ ...q2, nome: 'rep2' })) {
+        const c = String(r['cod-repres-capta'] ?? '').trim();
+        if (c && c !== '0') rep2.set(String(r['cod-emitente']), c);
+      }
+    }
+    const v = transformarVendasRevenda(linhas, rep2);
     Object.assign(tabelas, v.tabelas); avisos.push(...v.avisos);
     limpezas.push(limpezaVendasRevenda([mes], estabs));
   }

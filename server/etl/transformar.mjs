@@ -130,7 +130,7 @@ export function transformarCadastros({ extRepres, repres, estabelec }, cfg, hoje
 }
 
 /** Linhas de nota (it-nota-fisc + nota-fiscal) -> entrada.vendas_revenda, agregadas. Item em maiúsculas. */
-export function transformarVendasRevenda(linhas) {
+export function transformarVendasRevenda(linhas, rep2 = new Map()) {
   const avisos = []; const acc = new Map(); let invalidas = 0;
   for (const l of linhas) {
     const qt = primeiraQuantidade(l['qt-faturada']);
@@ -139,7 +139,7 @@ export function transformarVendasRevenda(linhas) {
     if (!comp) { invalidas++; continue; }
     const item = txt(l['it-codigo']).toUpperCase();
     const chave = [comp, txt(l['cod-estabel']), txt(l['cod-emitente']), txt(l['cod-rep']), txt(l['cod-canal-venda']), item].join('|');
-    const o = acc.get(chave) ?? { competencia: comp, cod_estabel: txt(l['cod-estabel']), cod_cliente: txt(l['cod-emitente']), cod_rep: txt(l['cod-rep']), cod_rep2: null, cod_canal: txt(l['cod-canal-venda']), item, quantidade: 0, valor: 0 };
+    const o = acc.get(chave) ?? { competencia: comp, cod_estabel: txt(l['cod-estabel']), cod_cliente: txt(l['cod-emitente']), cod_rep: txt(l['cod-rep']), cod_rep2: rep2.get(txt(l['cod-emitente'])) ?? null, cod_canal: txt(l['cod-canal-venda']), item, quantidade: 0, valor: 0 };
     o.quantidade += qt; o.valor += Number(l['vl-tot-item']) || 0; acc.set(chave, o);
   }
   if (invalidas) avisos.push(`${invalidas} linha(s) de nota com quantidade ou data inválida não entraram`);

@@ -10,7 +10,7 @@ Itens para somar ao "Checklist dos 3 arquivos" (planilha em `docs/`) na próxima
 | Processo Canoas | DSR sobre o total, no fim | Pronto | `aplicarDSR`; lido de `dsr_localidade` no mês do pagamento; sem a taxa, a tela pede para digitar | |
 | ESFT0015 | Volumes a partir das linhas do relatório | Pronto | `apurarVolumes`; carga automática do Datasul grava `entrada.vendas_revenda` | Testar a conexão ODBC real |
 | ESFT0015 | Canais 902, 903 e 908 viram padronizada, não padronizada e vasilhame | Decisão | Mapeamento em `CANAL_TIPO` | R21: Fábio confirma 902 e 903 |
-| ESFT0015 | Origem do Representante 2 | Falta | Campo `cod_rep2` opcional; vendas sem ele ficam em "não classificado" | Achar a origem no TOTVS |
+| ESFT0015 | Origem do Representante 2 | Pronto | `ext-emitente."cod-repres-capta"` (ems2esp), na carga automática; o ADM completa quem vier sem | Fábio confirmar (R25) |
 | ESFT0015 | Códigos dos cilindros P20, P90 e de P2, P5, P90 | Falta | Só P13 e P45 mapeados | Consultar `item` |
 | Processo Canoas | Vasilhame por faixa de preço | Parcial | `vasilhameSupervisor` pelo preço unitário da nota; PI0008, P0013.000 e P0045.000 reconhecidos | R18 e R23: tabela de 2023 ainda vale? |
 | Plataforma | Relatório Excel da Revenda | Pronto | Botão "Excel e Quadro RH": Quadro RH (layout da Folha), Resumo, Memória, Avisos e A confirmar | Validar o layout com a Gerência |

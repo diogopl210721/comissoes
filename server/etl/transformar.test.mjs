@@ -213,3 +213,15 @@ describe('carga automática', () => {
     expect(mesesParaRecarregar(new Date(2027, 0, 3))).toEqual(['2026-12', '2027-01']);
   });
 });
+
+describe('Representante 2 vindo do ext-emitente', () => {
+  it('preenche cod_rep2 pelo cliente e deixa vazio quem não tem', async () => {
+    const { transformarVendasRevenda } = await import('./transformar.mjs');
+    const l = (cli) => ({ 'cod-estabel': '6', 'dt-emis-nota': '2026-10-05', 'cod-emitente': cli, 'cod-rep': 90091, 'cod-canal-venda': 902, 'it-codigo': 'gc0013', 'qt-faturada': '10;10', 'vl-tot-item': 100 });
+    const r = transformarVendasRevenda([l(1), l(2)], new Map([['1', '70056']]));
+    const v = r.tabelas.vendas_revenda;
+    expect(v.find(x => x.cod_cliente === '1').cod_rep2).toBe('70056');
+    expect(v.find(x => x.cod_cliente === '2').cod_rep2).toBeNull();
+    expect(v[0].item).toBe('GC0013');
+  });
+});
