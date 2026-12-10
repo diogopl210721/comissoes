@@ -72,6 +72,13 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
 - **Correção:** a lista de meses era calculada antes de ler a data de hoje; no modo real, a partir de dezembro, a tela quebrava antes do login. Agora é calculada na hora (`compsAtuais`).
 - **Testes:** 94.
 
+## 2f. v1.11 (09/12, madrugada): segurança e Datasul real
+
+- **Escopo por perfil no servidor** (`server/escopo.js`): cada sessão recebe só a sua parte do dataset e dos eventos. Antes, qualquer login recebia a empresa inteira.
+- **Cabeçalhos:** CSP, HSTS; SSO por cabeçalho só via proxy (`SSO_PROXY_IPS`).
+- **Datasul real (conector QualiOps, 09/12):** as 4 consultas da carga rodaram sem erro (ext-repres, repres, estabelec, it-nota-fisc+nota-fiscal). Canoas é cod-estabel 6. Itens podem vir em minúsculo (a carga já converte). Canal: 999 (ex.: CONSIGAZ RS, transferência) e 0 são a maioria; virou a pendência R24.
+- **Testes:** 99.
+
 ## 2d. Login
 
 O login é com a **conta Microsoft da empresa**, sem senha. A pessoa entra com o e-mail corporativo e a plataforma a encontra no cadastro do RH. Para ligar, a TI cadastra o aplicativo no Microsoft Entra (passo a passo em `docs/IMPLANTACAO-TI.md`, seção 5) e preenche 4 variáveis no servidor.

@@ -124,6 +124,7 @@ export const PENDENCIAS_REV: { id: string; tema: string; entendimento: string; c
   { id: 'R20', tema: 'Supervisor 60% do plano de expansão e do Gasbom', entendimento: '60% do que cada consultor recebeu no mês', com: 'Andressa' },
   { id: 'R22', tema: 'Faixa do supervisor por indicador', entendimento: 'P13 pela faixa do volume de P13 (até 180.000 un) e Industrial pela do volume Industrial (até 200.000 kg), como na planilha do supervisor; Canoas cai na Faixa 1 nos dois', com: 'Andressa' },
   { id: 'R23', tema: 'Comissão de vasilhame pelo preço unitário da nota', entendimento: 'Tabela de faixas de preço (vigência 08/2023) aplicada ao Vl.Unit da NF; a planilha de out/2026 tem valores unitários digitados que não seguem a tabela', com: 'Andressa' },
+  { id: 'R24', tema: 'Canal de venda na nota: 999 (ex.: cliente CONSIGAZ RS, transferência entre filiais) e 0 são a maior parte das linhas de Canoas em out/2026; 902/903 são minoria', entendimento: 'Conferido no Datasul em 09/12/2026. Linhas fora de 902/903/908 entram no volume da base e aparecem nos avisos, sem ir para consultor. Confirmar se 999 (transferência) deve sair do volume e de onde o ESFT0015 tira o canal da loja', com: 'Fábio' },
   { id: 'R21', tema: 'Canais 902 (vinculado PAD) e 903 (independente) são padronizada e não padronizada', entendimento: '902 = padronizada, 903 = não padronizada, 908 = vasilhame', com: 'Fábio' },
 ];
 

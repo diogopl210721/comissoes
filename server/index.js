@@ -18,6 +18,7 @@ import { montarDataset, ultimoDiagnostico } from './dataset.js';
 import { iniciarAgendador, situacaoEtl } from './etl/agendador.mjs';
 import { microsoftAtivo, inicioLogin, concluirLogin } from './microsoft.js';
 import { autorizarEvento, carimbarAutor } from './permissoes.js';
+import { escopoDataset, escopoEventos } from './escopo.js';
 
 const AQUI = path.dirname(fileURLToPath(import.meta.url));
 const PORTA = Number(process.env.PORTA || 8080);
@@ -95,6 +96,12 @@ const CABECALHOS_SEG = {
   'X-Content-Type-Options': 'nosniff', 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'same-origin',
   'Permissions-Policy': 'camera=(), microphone=(), geolocation=()', 'Content-Security-Policy': "frame-ancestors 'none'; object-src 'none'; base-uri 'self'",
 };
+// Página do site: só carrega o que vem do próprio servidor (o site é um arquivo único, com script e estilo embutidos).
+const CSP_SITE = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self' https://login.microsoftonline.com";
+const hsts = req => (https(req) ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {});
+// O cabeçalho do SSO só vale vindo do proxy da TI (IIS/App Service/Nginx). Direto da internet, qualquer um o forjaria.
+const PROXIES_SSO = (process.env.SSO_PROXY_IPS || '127.0.0.1,::1,::ffff:127.0.0.1').split(',').map(x => x.trim()).filter(Boolean);
+const viaProxySSO = req => PROXIES_SSO.includes(req.socket.remoteAddress || '');
 const siteBase = () => (process.env.URL_PUBLICA || '').replace(/\/$/, '') || '';
 
 // ---------- senha (scrypt) ----------
@@ -111,7 +118,7 @@ function conferirSenha(senha, hash) {
 }
 
 // ---------- utilidades ----------
-const json = (res, cod, obj, extra = {}) => { res.writeHead(cod, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CABECALHOS_SEG, ...extra }); res.end(JSON.stringify(obj)); };
+const json = (res, cod, obj, extra = {}) => { res.writeHead(cod, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', ...CABECALHOS_SEG, ...hsts(res.req ?? {headers:{}}), ...extra }); res.end(JSON.stringify(obj)); };
 class ErroPedido extends Error { constructor(m) { super(m); this.http = 400; } }
 const corpo = req => new Promise((ok, erro) => {
   let t = '';
@@ -173,7 +180,7 @@ const servidor = http.createServer(async (req, res) => {
     const quem = protegida ? await profissional(quemId) : null;
     if (protegida && (!quem || quem.desligado)) return json(res, 403, { erro: 'Acesso bloqueado' });
 
-    if (p === '/api/dataset' && req.method === 'GET') return json(res, 200, await dataset());
+    if (p === '/api/dataset' && req.method === 'GET') return json(res, 200, escopoDataset(await dataset(), quem));
     if (p === '/api/cargas' && req.method === 'GET') {
       if (quem.cargo !== 'admin') return json(res, 200, []);
       return json(res, 200, await consultar('select id, hash, linhas, lida_em from plataforma.cargas order by id desc', []).then(l => l.slice(0, 100)));
@@ -190,7 +197,8 @@ const servidor = http.createServer(async (req, res) => {
       const sala = String(url.searchParams.get('sala') || 'producao').slice(0, 30);
       const desde = Math.max(0, Math.floor(Number(url.searchParams.get('desde')) || 0));
       const linhas = await consultar('select id, uid, criado_em, tipo, dados, autor from plataforma.eventos where sala = $1 and id > $2 order by id', [sala, desde]);
-      return json(res, 200, linhas.map(r => ({ id: Number(r.id), uid: r.uid, ts: new Date(r.criado_em).toISOString(), tipo: r.tipo, dados: typeof r.dados === 'string' ? JSON.parse(r.dados) : r.dados, autor: r.autor })));
+      const evs = linhas.map(r => ({ id: Number(r.id), uid: r.uid, ts: new Date(r.criado_em).toISOString(), tipo: r.tipo, dados: typeof r.dados === 'string' ? JSON.parse(r.dados) : r.dados, autor: r.autor }));
+      return json(res, 200, escopoEventos(evs, quem));
     }
     if (p === '/api/eventos' && req.method === 'POST') {
       const e = await corpo(req);
@@ -203,7 +211,7 @@ const servidor = http.createServer(async (req, res) => {
     }
     if (p === '/api/login' && req.method === 'POST') {
       let matricula = null;
-      const sso = CAB_SSO && req.headers[CAB_SSO];
+      const sso = CAB_SSO && viaProxySSO(req) && req.headers[CAB_SSO];
       if (sso) {
         matricula = await matriculaPorEmail(sso);
       } else {
@@ -264,7 +272,7 @@ const servidor = http.createServer(async (req, res) => {
     if (!(caminho === SITE || caminho.startsWith(SITE + path.sep)) || !fs.existsSync(caminho) || fs.statSync(caminho).isDirectory()) {
       res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('Não encontrado');
     }
-    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(caminho)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ...CABECALHOS_SEG });
+    res.writeHead(200, { 'Content-Type': TIPOS[path.extname(caminho)] || 'application/octet-stream', 'Cache-Control': 'no-cache', ...CABECALHOS_SEG, ...hsts(req), ...(path.extname(caminho) === '.html' ? { 'Content-Security-Policy': CSP_SITE } : {}) });
     fs.createReadStream(caminho).pipe(res);
   } catch (e) {
     if (e instanceof ErroPedido) return json(res, 400, { erro: e.message });

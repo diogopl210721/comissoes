@@ -208,7 +208,11 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 | Item | Situação |
 |---|---|
 | Rede | Manter a plataforma na rede interna ou atrás do SSO corporativo |
-| Filtro no servidor | `/dataset` já exige sessão e as ações são conferidas no servidor, mas a base vai inteira para quem está logado e o site filtra pelo perfil. Antes de liberar para todos, o servidor deve recortar os dados pelo escopo da sessão: o consultor recebe só os dele, o supervisor só os da equipe |
+| Filtro no servidor | **Feito (v1.11).** `server/escopo.js` recorta `/api/dataset` e `/api/eventos` pela sessão: presidente, gerente geral e ADM recebem tudo; gerente regional, só a própria regional; supervisor e consultor, só a própria base; Licitações, só quem está na equipe. E-mail de colegas não vai. Ajustes e contestações de colegas não vão para o consultor |
+| Cabeçalhos | **Feito.** CSP restrita (só o próprio servidor), HSTS com HTTPS, `X-Frame-Options: DENY`, `nosniff`. POST só com JSON e da mesma origem (CSRF) |
+| SSO por cabeçalho | **Feito.** `CABECALHO_SSO` só é aceito vindo dos IPs de `SSO_PROXY_IPS` (padrão: a própria máquina); direto da internet o cabeçalho é ignorado |
+| Login | Senha com scrypt, limite de tentativas por usuário e IP, mesma resposta para usuário inexistente; sessão em cookie HttpOnly assinado (HMAC) de 12 h, conferida a cada pedido, inclusive se a pessoa foi desligada |
+| Residual | Uma importação manual feita pelo ADM (tela de importação) vai como evento para todos os logados; use a carga do banco como caminho principal |
 | Encerrar sessão no servidor | Sair apaga o cookie; um cookie copiado continua valendo até as 12 horas. Se a TI exigir revogação imediata, guardar as sessões numa tabela |
 | Proxy reverso | Se houver balanceador, configurar `x-forwarded-for` e `x-forwarded-proto` (limite por IP e cookie Secure dependem deles) |
 | HTTPS | Obrigatório. O cookie recebe o atributo Secure quando o proxy informa `x-forwarded-proto: https` |
