@@ -6,8 +6,8 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { CADASTROS, consultaVendasRevenda, consultaRep2 } from './consultas.mjs';
-import { transformarCadastros, transformarVendasRevenda } from './transformar.mjs';
+import { CADASTROS, consultaVendasRevenda, consultaRep2, consultaOS, consultaItensOS, consultaDescItens, consultaRepCliente, consultaAcordos } from './consultas.mjs';
+import { transformarCadastros, transformarVendasRevenda, transformarOS } from './transformar.mjs';
 import { fonteArquivo, fonteOdbc } from './fontes.mjs';
 import { gravar, limpezaVendasRevenda } from './carregar.mjs';
 import { lerListaRhArquivo } from './rh.mjs';
@@ -43,6 +43,22 @@ export async function executar({ fonte, mes, simular, cfg, rh = null, soVendas =
     const v = transformarVendasRevenda(linhas, rep2);
     Object.assign(tabelas, v.tabelas); avisos.push(...v.avisos);
     limpezas.push(limpezaVendasRevenda([mes], estabs));
+  }
+  // Ordens de serviço (ESOS0301) e acordos (ESOS0306) concluídos no mês, nas bases da plataforma
+  const estabsOS = cfg.posVendas?.estabelecimentos?.length ? cfg.posVendas.estabelecimentos : (tabelas.bases ?? []).map(b => b.id);
+  if (mes && estabsOS.length && cfg.posVendas?.ligado !== false) {
+    const emLotes = async (lista, montar, nome) => {
+      const out = [];
+      for (let i = 0; i < lista.length; i += 500) { const q = montar(lista.slice(i, i + 500)); if (q) out.push(...((await fonte.consultar({ ...q, nome })) ?? [])); }
+      return out;
+    };
+    const os = (await fonte.consultar({ ...consultaOS(estabsOS, mes), nome: 'os' })) ?? [];
+    const itens = await emLotes(os.map(o => o['nr-ordem-servico']), consultaItensOS, 'itensOS');
+    const descricoes = new Map((await emLotes(itens.map(i => i['it-codigo']), consultaDescItens, 'descItens')).map(r => [String(r['it-codigo']).trim().toUpperCase(), r['desc-item']]));
+    const repCliente = new Map((await emLotes(os.map(o => o['cod-emitente']), consultaRepCliente, 'repCliente')).map(r => [String(r['cod-emitente']).trim(), String(r['cod-rep'] ?? '').trim()]));
+    const acordos = await emLotes(os.map(o => o['nr-acordo-comercial']).filter(n => Number(n) > 0), consultaAcordos, 'acordos');
+    const t = transformarOS({ os, itens, descricoes, repCliente, acordos });
+    Object.assign(tabelas, t.tabelas); avisos.push(...t.avisos);
   }
   const resumo = Object.fromEntries(Object.entries(tabelas).map(([k, v]) => [k, v.length]));
   if (simular) return { resumo, avisos, gravado: false };

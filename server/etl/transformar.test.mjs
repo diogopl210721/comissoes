@@ -225,3 +225,24 @@ describe('Representante 2 vindo do ext-emitente', () => {
     expect(v[0].item).toBe('GC0013');
   });
 });
+
+describe('OS (ESOS0301) e acordos (ESOS0306) do Datasul', () => {
+  it('monta a OS com o tanque, o recipiente, o representante do cliente e o acordo atendido', async () => {
+    const { transformarOS, recipienteDaDescricao } = await import('./transformar.mjs');
+    expect(recipienteDaDescricao('Tanque Estacionario Vertical B-190 Class')).toBe('B190');
+    expect(recipienteDaDescricao('Botijão P-13 Classe 2.1')).toBe('P13');
+    const r = transformarOS({
+      os: [{ 'nr-ordem-servico': 2257189, 'cod-motivo': 46, situacao: 7, 'cod-emitente': 385913, 'dt-conclusao-servico': '2026-11-18', cep: '80240-030', 'nr-acordo-comercial': 99 },
+           { 'nr-ordem-servico': 5, 'cod-motivo': 35, situacao: 6, 'cod-emitente': 1, 'dt-conclusao-servico': '2026-11-20', 'nr-acordo-comercial': 0 }],
+      itens: [{ 'nr-ordem-servico': 2257189, 'nr-sequencia': 1, 'it-codigo': 'PA0515', 'qt-remessa': 2, 'qt-retorno': 0 }],
+      descricoes: new Map([['PA0515', 'Tanque Estacionario Vertical B-190 Class']]),
+      repCliente: new Map([['385913', '4102']]),
+      acordos: [{ 'nr-acordo-comercial': 99, 'cod-emitente': 385913, 'cod-rep': 4102, 'vl-servico': 1250, situacao: 2 }],
+    });
+    const [a, b] = r.tabelas.ordens_servico;
+    expect(a).toMatchObject({ numero: '2257189', situacao: 'Atendida', item: 'Tanque Estacionario Vertical B-190 Class', recipiente: 'B190', quantidade: 2, codigo_representante: '4102', data_conclusao: '2026-11-18', cep: '80240030' });
+    expect(b).toMatchObject({ situacao: 'Aberta', data_conclusao: null });
+    expect(r.tabelas.acordos[0]).toMatchObject({ numero: '99', situacao: 'Atendida', data_conclusao: '2026-11-18', valor_servico: 1250, os_numero: '2257189' });
+    expect(r.avisos.some(x => x.includes('sem representante'))).toBe(true);
+  });
+});

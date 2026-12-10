@@ -5,6 +5,7 @@ export const CHAVES = {
   regionais: ['id'], bases: ['id'], equipes: ['id'], profissionais: ['matricula'], representantes: ['codigo'],
   vendas_revenda: ['competencia', 'cod_estabel', 'cod_cliente', 'cod_rep', 'cod_canal', 'item'],
   licitacao_mes: ['competencia'], licitacao_contratos: ['competencia', 'bloco', 'seq'],
+  ordens_servico: ['numero'], acordos: ['numero'],
 };
 export const PRESERVAR = { profissionais: ['usuario_salesforce'] };
 

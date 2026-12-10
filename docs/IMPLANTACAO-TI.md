@@ -61,10 +61,14 @@ O servidor tem a carga embutida (`server/etl/`, detalhes em `server/etl/LEIA-ME.
 |---|---|---|---|
 | Pessoas, bases, equipes e representantes | Datasul `ext-repres`, `repres`, `estabelec` (ODBC, só leitura) | `entrada.profissionais`, `bases`, `equipes`, `representantes`, `regionais` | A cada `ETL_INTERVALO_MINUTOS` (padrão 60) |
 | Vendas da Revenda (relatório ESFT0015) | Datasul `it-nota-fisc` + `nota-fiscal` | `entrada.vendas_revenda` | Mês corrente a cada rodada; nos dias 1 a 10 também o mês anterior |
+| Ordens de serviço (ESOS0301) concluídas no mês | Datasul `es-ord-servico` + `es-it-ordem-servico` (ems2esp), descrição do item em `item` e representante do cliente em `emitente` (mgcad) | `entrada.ordens_servico` | Mesmo calendário das vendas |
+| Acordos (ESOS0306) ligados a essas OS | Datasul `es-acordo-comercial-servico` (ems2esp) | `entrada.acordos` | Mesmo calendário |
 | Quem está ativo, matrícula e e-mail | Quadro RH da folha (.xlsx) ou lista do RH (.csv) em `ETL_LISTA_RH` | entra na carga das pessoas | A cada rodada |
 | Contratos de Licitações | Planilha mensal (.xlsx) na pasta `ETL_PASTA_LICITACAO` | `entrada.licitacao_mes` e `licitacao_contratos` | Quando um arquivo novo ou alterado aparece na pasta |
 
 Requisitos: driver ODBC do OpenEdge (Progress/DataDirect) instalado no servidor, `npm i odbc` na pasta `server` e um DSN por banco lógico (`DATASUL_ODBC_MGCAD`, `DATASUL_ODBC_EMS2ESP`, `DATASUL_ODBC_EMS2MOV`) com usuário só de leitura. As consultas são somente SELECT (a carga recusa qualquer outro comando) e as colunas foram conferidas no catálogo do Datasul em 09/12/2026.
+
+Situações conferidas no fonte do Datasul: OS 7 = Atendida, 16 = Executada, 10 = Cancelada; acordo 1 = Não efetivada, 2 = Normal, 3 = Cancelada. Acordo só conta como **Atendido** quando está Normal e a OS dele foi atendida (a data é a da conclusão da OS). Continuam com a TI (Salesforce ou tabela): captações, ocorrências, peças e o faturamento/lucro bruto do Pós-Vendas.
 
 O que o Datasul não tem e entra por tabela ou pela tela de importação do administrador: regionais (em `server/etl/config.json`), matriz de metas e margem da Controladoria da Revenda (`revenda_metas`), equipe da Revenda (`revenda_equipe`), metas individuais (`revenda_metas_consultor`), lançamentos do supervisor (`revenda_lancamentos`), equipe de Licitações (`licitacao_equipe`) e o DSR por localidade (`dsr_localidade`).
 

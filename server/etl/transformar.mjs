@@ -146,3 +146,54 @@ export function transformarVendasRevenda(linhas, rep2 = new Map()) {
   const lista = [...acc.values()].map(o => ({ ...o, valor: Math.round(o.valor * 100) / 100 }));
   return { tabelas: { vendas_revenda: lista }, avisos };
 }
+
+// ---------- OS (ESOS0301) e acordos (ESOS0306) ----------
+const SIT_OS = { 7: 'Atendida', 16: 'Executada', 10: 'Cancelada' };
+/** "Tanque Estacionario Vertical B-190 Class" -> B190; "Botijão P-13" -> P13 */
+export function recipienteDaDescricao(desc) {
+  const m = txt(desc).toUpperCase().match(/\b([PB])\s?-?\s?(\d{2,5})\b/);
+  return m ? `${m[1]}${m[2]}` : null;
+}
+/**
+ * Uma linha por OS. Item: o primeiro "Tanque..." (instalação de captação); sem tanque, o primeiro item.
+ * Representante: o do cadastro do cliente (é o que o relatório ESOS0301 mostra).
+ * Acordo: só "Atendida" quando o acordo é Normal (2) e a OS ligada a ele foi atendida; a data é a da conclusão da OS.
+ */
+export function transformarOS({ os = [], itens = [], descricoes = new Map(), repCliente = new Map(), acordos = [] }) {
+  const avisos = [];
+  const porOS = new Map();
+  for (const i of itens) (porOS.get(txt(i['nr-ordem-servico'])) ?? porOS.set(txt(i['nr-ordem-servico']), []).get(txt(i['nr-ordem-servico']))).push(i);
+  const ordens = [];
+  const osDoAcordo = new Map();
+  let semRep = 0;
+  for (const o of os) {
+    const nr = txt(o['nr-ordem-servico']);
+    const its = (porOS.get(nr) ?? []).sort((a, b) => Number(a['nr-sequencia']) - Number(b['nr-sequencia']));
+    const desc = i => txt(descricoes.get(txt(i['it-codigo']).toUpperCase()) ?? i['it-codigo']);
+    const escolhido = its.find(i => /^tanque/i.test(desc(i))) ?? its[0];
+    const itemDesc = escolhido ? desc(escolhido) : `Motivo ${txt(o['cod-motivo'])}`;
+    const qtd = escolhido ? its.filter(i => txt(i['it-codigo']) === txt(escolhido['it-codigo'])).reduce((s, i) => s + (Number(i['qt-remessa']) || 0), 0) : 0;
+    const ret = escolhido ? its.filter(i => txt(i['it-codigo']) === txt(escolhido['it-codigo'])).reduce((s, i) => s + (Number(i['qt-retorno']) || 0), 0) : 0;
+    const rep = repCliente.get(txt(o['cod-emitente']));
+    if (!rep) semRep++;
+    const sit = SIT_OS[Number(o.situacao)] ?? 'Aberta';
+    ordens.push({
+      numero: nr, codigo_cliente: txt(o['cod-emitente']), motivo: Number(o['cod-motivo']) || 0, situacao: sit,
+      data_conclusao: sit === 'Atendida' || sit === 'Executada' ? dia(o['dt-conclusao-servico']) : null,
+      item: itemDesc.slice(0, 80), recipiente: escolhido ? recipienteDaDescricao(desc(escolhido)) : null,
+      quantidade: Math.round(qtd), codigo_representante: rep ?? '', endereco_entrega: txt(o.endereco).replace(/\s+/g, ' ').slice(0, 200) || null,
+      cep: txt(o.cep).replace(/\D/g, '').slice(0, 9) || null, qt_retorno: Math.round(ret),
+    });
+    const ac = Number(o['nr-acordo-comercial']) || 0;
+    if (ac && sit === 'Atendida') osDoAcordo.set(String(ac), { nr, data: dia(o['dt-conclusao-servico']) });
+  }
+  if (semRep) avisos.push(`${semRep} OS sem representante no cadastro do cliente`);
+  const SIT_AC = { 1: 'Aberta', 2: 'Aberta', 3: 'Cancelada' };
+  const lista = acordos.map(a => {
+    const nr = txt(a['nr-acordo-comercial']); const os = osDoAcordo.get(nr);
+    const sit = Number(a.situacao) === 2 && os ? 'Atendida' : (SIT_AC[Number(a.situacao)] ?? 'Aberta');
+    return { numero: nr, codigo_cliente: txt(a['cod-emitente']), situacao: sit, data_conclusao: sit === 'Atendida' ? os.data : null,
+      valor_servico: Math.round((Number(a['vl-servico']) || 0) * 100) / 100, codigo_representante: txt(a['cod-rep']), parcelas: null, desconto_pct: null, os_numero: os?.nr ?? null };
+  });
+  return { tabelas: { ordens_servico: ordens, acordos: lista }, avisos };
+}

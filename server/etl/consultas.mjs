@@ -30,3 +30,24 @@ JOIN pub."nota-fiscal" n ON n."cod-estabel"=i."cod-estabel" AND n."serie"=i."ser
 WHERE i."cod-estabel" IN (${lista}) AND i."dt-emis-nota" >= '${ini}' AND i."dt-emis-nota" < '${fim}' AND n."dt-cancela" IS NULL`,
   };
 }
+
+// ---------- Pós-Vendas e Comercial: ordens de serviço (ESOS0301) e acordos (ESOS0306) ----------
+// Conferido no Datasul e no fonte dos relatórios em 10/12/2026:
+//   OS ............ pub."es-ord-servico" (ems2esp) + itens em pub."es-it-ordem-servico"; representante = emitente."cod-rep" do cliente (como no ESOS0301)
+//   situação OS ... 7 Atendida, 16 Executada, 10 Cancelada (include esinc/i01es334.i)
+//   acordo ........ pub."es-acordo-comercial-servico" (ems2esp); situação 1 Não efetivada, 2 Normal, 3 Cancelada (esinc/i01es344.i)
+const soNumeros = l => [...new Set(l.map(x => String(x).replace(/[^0-9]/g, '')).filter(Boolean))];
+const soCodigos = l => [...new Set(l.map(x => String(x).replace(/[^0-9A-Za-z.\-]/g, '')).filter(Boolean))];
+
+/** OS concluídas no mês (pela data de conclusão do serviço), nos estabelecimentos das bases. */
+export function consultaOS(estabelecimentos, mes) {
+  const [a, m] = mes.split('-').map(Number);
+  const ini = `${a}-${String(m).padStart(2, '0')}-01`;
+  const fim = new Date(Date.UTC(a, m, 1)).toISOString().slice(0, 10);
+  const lista = soCodigos(estabelecimentos).map(e => `'${e}'`).join(',');
+  return { banco: 'ems2esp', sql: `SELECT "nr-ordem-servico","cod-estabel","cod-motivo","situacao","vl-servico","cod-emitente","cod-entrega","endereco","cep","dt-conclusao-servico","nr-acordo-comercial" FROM pub."es-ord-servico" WHERE "cod-estabel" IN (${lista}) AND "dt-conclusao-servico" >= '${ini}' AND "dt-conclusao-servico" < '${fim}'` };
+}
+export const consultaItensOS = nrs => { const l = soNumeros(nrs); return l.length ? { banco: 'ems2esp', sql: `SELECT "nr-ordem-servico","nr-sequencia","it-codigo","qt-remessa","qt-retorno" FROM pub."es-it-ordem-servico" WHERE "nr-ordem-servico" IN (${l.join(',')})` } : null; };
+export const consultaDescItens = cods => { const l = soCodigos(cods); return l.length ? { banco: 'mgcad', sql: `SELECT "it-codigo","desc-item" FROM pub."item" WHERE "it-codigo" IN (${l.map(c => `'${c}'`).join(',')})` } : null; };
+export const consultaRepCliente = clis => { const l = soNumeros(clis); return l.length ? { banco: 'mgcad', sql: `SELECT "cod-emitente","cod-rep" FROM pub."emitente" WHERE "cod-emitente" IN (${l.join(',')})` } : null; };
+export const consultaAcordos = nrs => { const l = soNumeros(nrs); return l.length ? { banco: 'ems2esp', sql: `SELECT "nr-acordo-comercial","cod-emitente","cod-rep","vl-servico","situacao","dt-cancelamento" FROM pub."es-acordo-comercial-servico" WHERE "nr-acordo-comercial" IN (${l.join(',')})` } : null; };

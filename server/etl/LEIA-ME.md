@@ -28,6 +28,10 @@ Cada rodada carrega os cadastros e as vendas da Revenda do mês corrente; nos di
 
 O Quadro RH Geral (o .xlsx que a Folha já gera, com Empresa, Estab., Matrícula, Nome, Cargo) serve direto como lista do RH. A ligação é **pelo nome** (sem acento e sem diferença de maiúsculas); a matrícula só confirma quando o nome também bate, porque a mesma matrícula se repete entre empresas do grupo. Quem está no Quadro conta como ativo. O aviso "só no RH" considera apenas cargos de consultor, vendedor e supervisor.
 
+## Ordens de serviço e acordos (desde a v1.13)
+
+Com `--mes` (ou na carga automática), também grava `ordens_servico` e `acordos`: OS concluídas no mês nas bases (`es-ord-servico` + itens), item escolhido = o primeiro "Tanque..." (instalação), recipiente lido da descrição ("B-190" vira B190), representante = o do cadastro do cliente (como o relatório ESOS0301). Acordos: os ligados a essas OS; "Atendida" só quando o acordo está Normal e a OS foi atendida. Para limitar as bases: `posVendas.estabelecimentos` no `config.json`; `posVendas.ligado: false` desliga.
+
 ## Lista do RH (quem está ativo, matrícula e e-mail)
 
 O Datasul não diz quem saiu (nenhum `dt-deslig` preenchido) e quase ninguém tem e-mail lá. Por isso a lista do RH é a fonte de verdade:
@@ -52,7 +56,7 @@ CSV com ponto e vírgula ou vírgula (Excel: Salvar como CSV). Modelo em [modelo
 
 ## Fora desta carga (ainda sem fonte confirmada)
 
-Captações e ocorrências (Salesforce), ordens de serviço e acordos (ESOS0301/0306), faturamento e metas do Pós-Vendas, DSR por localidade e histórico de pagamentos. As tabelas existem no contrato de dados; falta mapear a origem de cada uma.
+Captações e ocorrências (Salesforce), faturamento e metas do Pós-Vendas, DSR por localidade e histórico de pagamentos. As tabelas existem no contrato de dados; falta mapear a origem de cada uma.
 
 ## Licitações
 
