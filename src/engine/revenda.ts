@@ -32,6 +32,8 @@ export interface LinhaVendaRev {
   competencia: string; codEstabel: string; codCliente: string;
   codRep: string; codRep2?: string; codCanal: string; item: string;
   quantidade: number; valor: number;
+  /** true quando o Representante 2 foi completado pelo administrador */
+  rep2Manual?: boolean;
 }
 
 export interface ApuracaoVolumes {
@@ -369,7 +371,30 @@ export function apurarRevendaMes(d: DadosRevendaMes, p: ParamsRev = PARAMS_REV) 
 }
 
 // ---------- monta o mês a partir do conjunto de dados (banco ou importação) ----------
-type DsRev = Pick<import('./types').Dataset, 'vendasRevenda' | 'revendaEquipe' | 'revendaMetas' | 'revendaMetasConsultor' | 'revendaLancamentos' | 'bases' | 'dsrLocalidade'>;
+type DsRev = Pick<import('./types').Dataset, 'vendasRevenda' | 'revendaEquipe' | 'revendaMetas' | 'revendaMetasConsultor' | 'revendaLancamentos' | 'bases' | 'dsrLocalidade' | 'manual'>;
+
+/** DSR por localidade: a tabela da Folha vale; o que o administrador completou só entra onde ela não tem o mês. */
+export function dsrComManual(ds: Pick<import('./types').Dataset, 'dsrLocalidade' | 'manual'>): Record<string, Record<string, number>> {
+  const out: Record<string, Record<string, number>> = {};
+  for (const [loc, m] of Object.entries(ds.manual?.dsr ?? {})) out[loc] = { ...m };
+  for (const [loc, m] of Object.entries(ds.dsrLocalidade ?? {})) out[loc] = { ...(out[loc] ?? {}), ...m };
+  return out;
+}
+
+/** Equipe da Revenda da base: a tabela revenda_equipe vale; o administrador completa quem não está nela. */
+export function equipeRevendaBase(ds: DsRev, codEstabel: string) {
+  const real = (ds.revendaEquipe ?? []).filter(e => e.codEstabel === codEstabel);
+  const cods = new Set(real.map(e => e.codRep));
+  const man = Object.values(ds.manual?.equipeRev ?? {}).filter(e => e.codEstabel === codEstabel && !cods.has(e.codRep)).map(e => ({ ...e, chave: `${e.codEstabel}|${e.codRep}`, ativo: true, manual: true as const }));
+  return [...real.map(e => ({ ...e, manual: false as const })), ...man];
+}
+
+/** Carteira: o Representante 2 do TOTVS vale; o administrador completa os clientes que vieram sem ele. */
+export function rep2Efetivo(ds: DsRev, l: LinhaVendaRev): { codRep2?: string; manual: boolean } {
+  if (l.codRep2) return { codRep2: l.codRep2, manual: false };
+  const m = ds.manual?.carteira?.[`${l.codEstabel}|${l.codCliente}`]?.codRep2;
+  return m ? { codRep2: m, manual: true } : { manual: false };
+}
 
 /** Mês seguinte (AAAA-MM): o DSR é o do mês do pagamento. */
 export const mesSeguinte = (comp: string) => { const [a, m] = comp.split('-').map(Number); return m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`; };
@@ -377,7 +402,7 @@ const semAc = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').
 
 /** DSR da localidade da base no mês do pagamento. Aceita a localidade como "Canoas-RS", "Canoas" ou o código da base. */
 export function dsrDaBase(ds: DsRev, codEstabel: string, competencia: string): number | null {
-  const tab = ds.dsrLocalidade ?? {}; const pag = mesSeguinte(competencia);
+  const tab = dsrComManual(ds); const pag = mesSeguinte(competencia);
   const b = ds.bases.find(x => x.id === codEstabel);
   const candidatos = [b ? `${b.nome}-${b.uf}` : '', b?.nome ?? '', codEstabel].filter(Boolean).map(semAc);
   for (const [loc, meses] of Object.entries(tab)) if (candidatos.includes(semAc(loc)) && meses[pag] != null) return meses[pag];
@@ -392,17 +417,64 @@ export function mesesRevenda(ds: DsRev) {
 }
 
 export function montarDadosRevenda(ds: DsRev, competencia: string, codEstabel: string): DadosRevendaMes {
-  const equipe = (ds.revendaEquipe ?? []).filter(e => e.codEstabel === codEstabel && e.ativo !== false);
+  const equipe = equipeRevendaBase(ds, codEstabel).filter(e => e.ativo !== false);
   const cods = new Set(equipe.map(e => e.codRep));
-  const mt = (ds.revendaMetas ?? []).find(x => x.competencia === competencia && x.codEstabel === codEstabel);
+  const mt = (ds.revendaMetas ?? []).find(x => x.competencia === competencia && x.codEstabel === codEstabel) ?? ds.manual?.metasRev?.[`${competencia}|${codEstabel}`];
   const b = ds.bases.find(x => x.id === codEstabel);
   return {
     competencia, codEstabel, nomeBase: b?.nome ?? codEstabel,
-    linhas: (ds.vendasRevenda ?? []).filter(l => l.competencia === competencia && l.codEstabel === codEstabel),
+    linhas: (ds.vendasRevenda ?? []).filter(l => l.competencia === competencia && l.codEstabel === codEstabel).map(l => { if (l.codRep2) return l; const r = rep2Efetivo(ds, l); return r.codRep2 ? { ...l, codRep2: r.codRep2, rep2Manual: true } : l; }),
     equipe: equipe.map(e => ({ codRep: e.codRep, funcao: e.funcao, nome: e.nome, matricula: e.matricula ?? undefined })),
     metas: mt ? { metaP13: mt.metaP13, metaP20: mt.metaP20, metaP45: mt.metaP45, metaIndKg: mt.metaIndKg, lbOrcadoP13: mt.lbOrcadoP13, lbOrcadoInd: mt.lbOrcadoInd, margemRealP13: mt.margemRealP13, margemRealInd: mt.margemRealInd } : undefined,
     metasConsultor: Object.fromEntries((ds.revendaMetasConsultor ?? []).filter(x => x.competencia === competencia && cods.has(x.codRep)).map(x => [x.codRep, { P13: x.P13, P20: x.P20, P45: x.P45, P90: x.P90 }])),
     lancamentos: (ds.revendaLancamentos ?? []).filter(x => x.competencia === competencia && cods.has(x.codRep)).map(x => ({ codRep: x.codRep, tipo: x.tipo, quantidade: x.quantidade, valor: x.valor, classe: x.classe })),
     dsrPct: dsrDaBase(ds, codEstabel, competencia),
   };
+}
+
+export interface OrigemVenda { codCliente: string; produto: ProdutoRev | 'vasilhame' | '?'; tipoLoja: string; quantidade: number; valor: number; rep2Manual: boolean }
+const TIPO_ROT: Record<string, string> = { padronizada: 'Loja padronizada', nao_padronizada: 'Loja não padronizada', vasilhame: 'Vasilhame' };
+
+/**
+ * De onde veio o volume de cada pessoa, cliente a cliente (para o extrato "Minha comissão").
+ * Consultor: clientes da carteira dele (Representante 2). Vendedor interno: vendas em que ele é o Representante 1.
+ * Supervisor: a base inteira.
+ */
+export function origemDaPessoa(ds: DsRev, d: DadosRevendaMes, codRep: string, funcao: FuncaoRev): OrigemVenda[] {
+  const m = new Map<string, OrigemVenda>();
+  for (const l of d.linhas) {
+    const r2 = rep2Efetivo(ds, l);
+    const minha = funcao === 'supervisor' || (funcao === 'consultor' ? r2.codRep2 === codRep : l.codRep === codRep);
+    if (!minha) continue;
+    const vas = ITENS_VASILHAME[l.item];
+    const produto = vas ? 'vasilhame' : ITEM_PRODUTO[l.item] ?? '?';
+    const tipoLoja = TIPO_ROT[CANAL_TIPO[l.codCanal] ?? ''] ?? `Canal ${l.codCanal}`;
+    const k = `${l.codCliente}|${produto}|${tipoLoja}`;
+    const o = m.get(k) ?? { codCliente: l.codCliente, produto, tipoLoja, quantidade: 0, valor: 0, rep2Manual: !!l.rep2Manual || r2.manual };
+    o.quantidade += l.quantidade; o.valor += l.valor || 0; m.set(k, o);
+  }
+  return [...m.values()].sort((a, b) => b.quantidade - a.quantidade);
+}
+
+/** Clientes da base que vieram sem Representante 2 (nem do TOTVS, nem completados): para a tela "Dados a completar". */
+export function clientesSemRep2(ds: DsRev, competencia: string, codEstabel: string) {
+  const m = new Map<string, { codCliente: string; quantidade: number; codRep1: string }>();
+  for (const l of ds.vendasRevenda ?? []) {
+    if (l.competencia !== competencia || l.codEstabel !== codEstabel || ITENS_VASILHAME[l.item]) continue;
+    if (rep2Efetivo(ds, l).codRep2) continue;
+    const o = m.get(l.codCliente) ?? { codCliente: l.codCliente, quantidade: 0, codRep1: l.codRep };
+    o.quantidade += l.quantidade; m.set(l.codCliente, o);
+  }
+  return [...m.values()].sort((a, b) => b.quantidade - a.quantidade);
+}
+
+/** Códigos de representante que aparecem nas vendas da base e não estão na equipe da Revenda. */
+export function repsSemEquipe(ds: DsRev, competencia: string, codEstabel: string) {
+  const eq = new Set(equipeRevendaBase(ds, codEstabel).map(e => e.codRep));
+  const out = new Map<string, number>();
+  for (const l of ds.vendasRevenda ?? []) {
+    if (l.competencia !== competencia || l.codEstabel !== codEstabel) continue;
+    for (const c of [l.codRep, l.codRep2]) if (c && !eq.has(c)) out.set(c, (out.get(c) ?? 0) + l.quantidade);
+  }
+  return [...out.entries()].map(([codRep, quantidade]) => ({ codRep, quantidade })).sort((a, b) => b.quantidade - a.quantidade);
 }

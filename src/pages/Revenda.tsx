@@ -3,7 +3,8 @@ import { AlertTriangle, Download, Store, Users, UserCog, Info } from 'lucide-rea
 import { Btn, Card, PageHeader, Kpi, Tabela, th, td, tdNum, Tag, Campo, inputCls, Segmentado, brl, num, pct } from '../ui/ui';
 import { useApp } from '../store';
 import { exportarRevenda } from '../relatorios/revenda';
-import { PARAMS_REV, PENDENCIAS_REV, apurarRevendaMes, mesesRevenda, montarDadosRevenda, type DadosRevendaMes, type PessoaRev } from '../engine/revenda';
+import { PARAMS_REV, PENDENCIAS_REV, apurarRevendaMes, mesesRevenda, montarDadosRevenda, origemDaPessoa, type DadosRevendaMes, type PessoaRev } from '../engine/revenda';
+import { participacaoRevenda } from '../participacao';
 import { dadosRevendaDemo } from '../sim/seedRevenda';
 
 // Com dados reais carregados (entrada.vendas_revenda e revenda_*), a tela apura o mês e a base escolhidos.
@@ -53,7 +54,74 @@ function Pessoa({ p, dsrPct }: { p: PessoaRev; dsrPct: number | null }) {
   );
 }
 
+const PROD_ROT: Record<string, string> = { P2: 'P2', P5: 'P5', P13: 'P13 (botijão)', P20: 'P20 (industrial)', P45: 'P45 (industrial)', P90: 'P90 (industrial)', vasilhame: 'Vasilhame', '?': 'Item sem produto' };
+
+/** Extrato da Revenda para quem está na equipe: total, componentes, memória e de onde veio cada unidade. */
+function MinhaRevenda() {
+  const { user, st } = useApp();
+  const ds = st.ds;
+  const minhas = useMemo(() => participacaoRevenda(ds, user), [ds, user]);
+  const meses = useMemo(() => mesesRevenda(ds).filter(m => m.bases.some(b => minhas.some(x => x.codEstabel === b))), [ds, minhas]);
+  const [mesSel, setMes] = useState(meses[0]?.competencia ?? '');
+  const mes = meses.some(m => m.competencia === mesSel) ? mesSel : meses[0]?.competencia ?? '';
+  const part = minhas.find(x => meses.find(m => m.competencia === mes)?.bases.includes(x.codEstabel));
+  const dados = useMemo(() => (part && mes ? montarDadosRevenda(ds, mes, part.codEstabel) : null), [ds, mes, part]);
+  const ap = useMemo(() => (dados ? apurarRevendaMes(dados) : null), [dados]);
+  const eu = ap?.pessoas.find(p => p.codRep === part?.codRep);
+  const origem = useMemo(() => (dados && eu ? origemDaPessoa(ds, dados, eu.codRep, eu.funcao) : []), [ds, dados, eu]);
+  const porProduto = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const o of origem) { const k = `${PROD_ROT[o.produto] ?? o.produto} · ${o.tipoLoja}`; m.set(k, (m.get(k) ?? 0) + o.quantidade); }
+    return [...m.entries()].sort((a, b) => b[1] - a[1]);
+  }, [origem]);
+  const nomeCliente = (cod: string) => ds.contas?.find(c => c.codTotvs === cod)?.nome ?? `Cliente ${cod}`;
+
+  if (!part || !dados || !ap) return (
+    <div><PageHeader titulo="Minha comissão · Revenda" sub="Seu extrato da Revenda" />
+      <Card><div className="text-sm text-slate-500">Ainda não há vendas da Revenda carregadas para você. Se você é da equipe da Revenda e isso não está certo, fale com o administrador.</div></Card></div>
+  );
+  const exportar = () => eu && exportarRevenda({ pessoas: [eu], dsrPct: dados.dsrPct, competencia: dados.competencia, codEstabel: dados.codEstabel, base: dados.nomeBase, avisos: [], geradoPor: user?.nome ?? '', demonstracao: false });
+  return (
+    <div>
+      <PageHeader titulo="Minha comissão · Revenda" sub={`${dados.nomeBase} · ${mes.slice(5)}/${mes.slice(0, 4)} · cada valor mostra de onde veio`}
+        acoes={eu && <Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} /> Excel</Btn>} />
+      {meses.length > 1 && <div className="mb-4 max-w-[10rem]"><Campo rotulo="Mês"><select className={inputCls} value={mes} onChange={e => setMes(e.target.value)}>{meses.map(m => <option key={m.competencia} value={m.competencia}>{m.competencia.slice(5)}/{m.competencia.slice(0, 4)}</option>)}</select></Campo></div>}
+      {eu ? (
+        <div className="space-y-4">
+          <Pessoa p={eu} dsrPct={dados.dsrPct} />
+          {porProduto.length > 0 && (
+            <Card pad={false}>
+              <div className="px-4 sm:px-5 pt-4 pb-2 font-semibold text-slate-800">Volume por produto e tipo de loja</div>
+              <Tabela><thead><tr><th className={th}>Produto</th><th className={th + ' text-right'}>Quantidade</th></tr></thead>
+                <tbody>{porProduto.map(([k, q]) => <tr key={k}><td className={td}>{k}</td><td className={tdNum}>{num(q)} un</td></tr>)}</tbody></Tabela>
+            </Card>
+          )}
+          <Card pad={false}>
+            <div className="px-4 sm:px-5 pt-4 pb-2 font-semibold text-slate-800">De onde veio · cliente a cliente ({origem.length})</div>
+            {origem.length ? (
+              <Tabela><thead><tr><th className={th}>Cliente</th><th className={th}>Produto</th><th className={th}>Tipo de loja</th><th className={th + ' text-right'}>Quantidade</th><th className={th + ' text-right'}>Valor da nota</th></tr></thead>
+                <tbody>{origem.map(o => (
+                  <tr key={o.codCliente + o.produto + o.tipoLoja}>
+                    <td className={td}>{nomeCliente(o.codCliente)}{o.rep2Manual && <span className="ml-1"><Tag cor="amber">carteira informada pelo ADM</Tag></span>}</td>
+                    <td className={td}>{PROD_ROT[o.produto] ?? o.produto}</td><td className={td}>{o.tipoLoja}</td>
+                    <td className={tdNum}>{num(o.quantidade)}</td><td className={tdNum}>{o.valor ? brl(o.valor) : '—'}</td>
+                  </tr>))}</tbody></Tabela>
+            ) : <div className="px-4 sm:px-5 pb-4 text-sm text-slate-500">Nenhuma venda na sua carteira neste mês.</div>}
+          </Card>
+          {dados.dsrPct == null && <Card><div className="text-xs text-slate-500">O DSR deste mês ainda não foi informado: o total aparece sem DSR.</div></Card>}
+        </div>
+      ) : <Card><div className="text-sm text-slate-500">Você está na equipe da base {dados.nomeBase}, mas sem cálculo neste mês.</div></Card>}
+    </div>
+  );
+}
+
 export default function Revenda() {
+  const { user } = useApp();
+  const gestor = !!user && ['presidente', 'admin', 'regional', 'gg'].includes(user.cargo);
+  return gestor ? <RevendaGestor /> : <MinhaRevenda />;
+}
+
+function RevendaGestor() {
   const { user, st } = useApp();
   const ds = st.ds;
   const meses = useMemo(() => mesesRevenda(ds), [ds]);

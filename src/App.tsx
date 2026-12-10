@@ -10,6 +10,7 @@ import { Integracoes, SimSalesforce, SimTotvs } from './pages/Fontes';
 import { Comparativo, Administracao } from './pages/Gestao';
 import Revenda from './pages/Revenda';
 import Licitacao from './pages/Licitacao';
+import Completar from './pages/Completar';
 import { Card } from './ui/ui';
 
 function Rotas() {
@@ -27,6 +28,7 @@ function Rotas() {
     case 'posvendas': pagina = <PosVendas />; break;
     case 'revenda': pagina = <Revenda />; break;
     case 'licitacao': pagina = <Licitacao />; break;
+    case 'completar': pagina = <Completar />; break;
     case 'profissionais': pagina = <Profissionais />; break;
     case 'ficha': pagina = <Ficha id={param} key={param} />; break;
     case 'comissoes': pagina = <Comissoes />; break;

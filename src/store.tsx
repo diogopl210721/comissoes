@@ -32,7 +32,8 @@ export interface Ajuste { id: string; comp: string; profId: string; equipeId: st
 export type TipoPeriodo = 'dia' | '7d' | 'mes' | 'tri' | 'ano' | 'tudo' | 'custom';
 export interface Periodo { tipo: TipoPeriodo; ini: string; fim: string; comps: string[]; oficial: boolean; rotulo: string }
 
-const COMPS = compsEntre(COMP_INICIAL, COMP_ATUAL);
+// Calculado na hora: COMP_ATUAL muda depois do carregamento (configurar() com a data de hoje no modo real).
+const compsAtuais = () => compsEntre(COMP_INICIAL, COMP_ATUAL);
 const SESSAO = 'consigaz-performance-sessao';
 
 function agoraISO() { const d = new Date(); return `${HOJE}T${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}:${String(d.getSeconds()).padStart(2, '0')}`; }
@@ -51,9 +52,9 @@ function estadoInicial(): Estado {
   }
   const ds = gerarDataset();
   const aprovacoes: Record<string, EventoAprov[]> = {};
-  const r = calcularPeriodo(ds, () => VERSAO_INICIAL, COMPS);
+  const r = calcularPeriodo(ds, () => VERSAO_INICIAL, compsAtuais());
   const totalEquipe = (comp: string, eq: string) => r2(r[comp].resultados.filter(x => x.equipeId === eq).reduce((s, x) => s + x.total, 0));
-  for (const comp of COMPS) {
+  for (const comp of compsAtuais()) {
     if (comp >= COMP_ATUAL) continue;
     for (const eq of ds.equipes) {
       const v = totalEquipe(comp, eq.id);
@@ -150,6 +151,23 @@ export function aplicar(s: Estado, e: Evento): Estado {
     case 'importar': return { ...s, ds: aplicarImportacao(ds, d.campo, d.chave, d.registros), auditoria: aud('Importação manual', `${d.nome}: ${d.registros.length} registro(s) do arquivo ${d.arquivo}${d.parte ? ` (parte ${d.parte})` : ''}`) };
     case 'confirmarPagamento': return { ...s, rhPagos: [...new Set([...(s.rhPagos ?? []), d.comp])], auditoria: aud('Pagamento confirmado pelo RH', d.comp) };
     case 'ajuste': return { ...s, ajustes: [...(s.ajustes ?? []), { id: e.uid, comp: d.comp, profId: d.profId, equipeId: d.equipeId, modulo: d.modulo, valor: d.valor, motivo: d.motivo, autor: e.autor ?? '', data: d.data ?? e.ts, ref: d.ref }], auditoria: aud('Ajuste lançado', `${d.profId} · ${d.comp}: ${d.valor} (${d.motivo})`) };
+    case 'completar': {
+      // Dado completado pelo administrador (tela "Dados a completar"). valor null remove.
+      const area = d.area as 'carteira' | 'equipeRev' | 'metasRev' | 'equipeLic' | 'dsr';
+      const man = { ...(ds.manual ?? {}) } as any;
+      if (area === 'dsr') {
+        const [loc, comp] = String(d.chave).split('|');
+        const t = { ...(man.dsr ?? {}) }; const m = { ...(t[loc] ?? {}) };
+        if (d.valor == null) delete m[comp]; else m[comp] = Number(d.valor);
+        t[loc] = m; man.dsr = t;
+      } else {
+        const t = { ...(man[area] ?? {}) };
+        if (d.valor == null) delete t[d.chave]; else t[d.chave] = { ...d.valor, autor: e.autor, data: e.ts };
+        man[area] = t;
+      }
+      const rot = { carteira: 'Carteira (Representante 2)', equipeRev: 'Equipe da Revenda', metasRev: 'Metas e margem da Revenda', equipeLic: 'Equipe de Licitações', dsr: 'DSR da localidade' }[area] ?? area;
+      return { ...s, ds: { ...ds, manual: man }, auditoria: aud('Dado completado pelo administrador', `${rot} · ${d.chave}: ${d.valor == null ? 'removido' : (typeof d.valor === 'object' ? (d.valor.codRep2 ?? d.valor.nome ?? 'informado') : d.valor)}`) };
+    }
     default: return s;
   }
 }
@@ -205,6 +223,7 @@ interface Ctx {
   responderContestacao: (id: string, status: 'aceita' | 'recusada', resposta: string) => void;
   confirmarPagamento: (comp: string) => void;
   importar: (campo: string, chave: string, nome: string, arquivo: string, registros: any[]) => void;
+  completar: (area: 'carteira' | 'equipeRev' | 'metasRev' | 'equipeLic' | 'dsr', chave: string, valor: any) => void;
   fotos: Foto[]; datasetDaFoto: (f: Foto) => Promise<{ ds: Dataset; texto: string }>;
   lancarAjuste: (a: { comp: string; profId: string; valor: number; motivo: string; ref?: string }) => void;
   toasts: Toast[]; toast: (t: string, tipo?: Toast['tipo'], sub?: string) => void;
@@ -285,7 +304,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const user = useMemo(() => st.ds.profissionais.find(p => p.id === userId) ?? null, [st.ds.profissionais, userId]);
   const versaoDe = useCallback((c: string) => paramsDaCompetencia(st.versoes, c), [st.versoes]);
-  const periodo = useMemo(() => aplicarAjustes(calcularPeriodo(st.ds, versaoDe, COMPS), st.ajustes ?? []), [st.ds, versaoDe, st.ajustes]);
+  const periodo = useMemo(() => aplicarAjustes(calcularPeriodo(st.ds, versaoDe, compsAtuais()), st.ajustes ?? []), [st.ds, versaoDe, st.ajustes]);
 
   // ---- período ----
   const per: Periodo = useMemo(() => {
@@ -293,11 +312,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     if (t === 'dia') return { tipo: t, ini: HOJE, fim: HOJE, comps: [COMP_ATUAL], oficial: false, rotulo: `Hoje, ${HOJE.split('-').reverse().join('/')}` };
     if (t === '7d') { const ini = somaDias(HOJE, -6); return { tipo: t, ini, fim: HOJE, comps: [...new Set([ini.slice(0, 7), COMP_ATUAL])], oficial: false, rotulo: `Últimos 7 dias (${ini.slice(8)}/${ini.slice(5, 7)} a ${HOJE.slice(8)}/${HOJE.slice(5, 7)})` }; }
     if (t === 'mes') return { tipo: t, ini: `${compBase}-01`, fim: fimDoMes(compBase), comps: [compBase], oficial: true, rotulo: nomeComp(compBase, true) };
-    if (t === 'tri') { const cs = COMPS.filter(c => trimestreDe(c) === trimestreDe(compBase)); return { tipo: t, ini: `${cs[0]}-01`, fim: fimDoMes(cs[cs.length - 1]), comps: cs, oficial: true, rotulo: `${trimestreDe(compBase).slice(-1)}º trimestre de ${compBase.slice(0, 4)}` }; }
-    if (t === 'ano') { const cs = COMPS.filter(c => c.slice(0, 4) === compBase.slice(0, 4)); return { tipo: t, ini: `${cs[0]}-01`, fim: fimDoMes(cs[cs.length - 1]), comps: cs, oficial: true, rotulo: `Ano de ${compBase.slice(0, 4)}` }; }
-    if (t === 'tudo') return { tipo: t, ini: `${COMPS[0]}-01`, fim: fimDoMes(COMP_ATUAL), comps: COMPS, oficial: true, rotulo: `Todo o período (${nomeComp(COMPS[0])} a ${nomeComp(COMP_ATUAL)})` };
+    if (t === 'tri') { const cs = compsAtuais().filter(c => trimestreDe(c) === trimestreDe(compBase)); return { tipo: t, ini: `${cs[0]}-01`, fim: fimDoMes(cs[cs.length - 1]), comps: cs, oficial: true, rotulo: `${trimestreDe(compBase).slice(-1)}º trimestre de ${compBase.slice(0, 4)}` }; }
+    if (t === 'ano') { const cs = compsAtuais().filter(c => c.slice(0, 4) === compBase.slice(0, 4)); return { tipo: t, ini: `${cs[0]}-01`, fim: fimDoMes(cs[cs.length - 1]), comps: cs, oficial: true, rotulo: `Ano de ${compBase.slice(0, 4)}` }; }
+    if (t === 'tudo') return { tipo: t, ini: `${compsAtuais()[0]}-01`, fim: fimDoMes(COMP_ATUAL), comps: compsAtuais(), oficial: true, rotulo: `Todo o período (${nomeComp(compsAtuais()[0])} a ${nomeComp(COMP_ATUAL)})` };
     const [ini, fim] = custom[0] <= custom[1] ? custom : [custom[1], custom[0]];
-    return { tipo: t, ini, fim, comps: COMPS.filter(c => c >= ini.slice(0, 7) && c <= fim.slice(0, 7)), oficial: false, rotulo: `${ini.split('-').reverse().join('/')} a ${fim.split('-').reverse().join('/')}` };
+    return { tipo: t, ini, fim, comps: compsAtuais().filter(c => c >= ini.slice(0, 7) && c <= fim.slice(0, 7)), oficial: false, rotulo: `${ini.split('-').reverse().join('/')} a ${fim.split('-').reverse().join('/')}` };
   }, [tipoPer, compBase, custom]);
   const comp = per.comps[per.comps.length - 1] ?? COMP_ATUAL;
 
@@ -519,6 +538,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const responderContestacao = (id: string, status: 'aceita' | 'recusada', resposta: string) => publicar('responderContestacao', { id, status, resposta });
   const confirmarPagamento = (c: string) => publicar('confirmarPagamento', { comp: c });
   // Em partes de 40 registros: cada evento fica pequeno o bastante para a sincronização ao vivo
+  const completar = (area: 'carteira' | 'equipeRev' | 'metasRev' | 'equipeLic' | 'dsr', chave: string, valor: any) => publicar('completar', { area, chave, valor });
   const importar = (campo: string, chave: string, nome: string, arquivo: string, registros: any[]) => {
     const partes = Math.ceil(registros.length / 40);
     for (let i = 0; i < partes; i++) publicar('importar', { campo, chave, nome, arquivo, registros: registros.slice(i * 40, i * 40 + 40), parte: partes > 1 ? `${i + 1}/${partes}` : undefined });
@@ -550,11 +570,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [user, st.ds]);
 
   const value: Ctx = {
-    st, user, comp, setComp: (c: string) => { setCompBase(c); setTipoPer('mes'); }, comps: COMPS,
+    st, user, comp, setComp: (c: string) => { setCompBase(c); setTipoPer('mes'); }, comps: compsAtuais(),
     per, setTipoPeriodo: (t) => setTipoPer(t), setCustom: (ini, fim) => { setCustomSt([ini, fim]); setTipoPer('custom'); },
     periodo, versaoDe, login, logout, sync, sincronizar, setAutoSync, pendentesSync,
     criarConta, criarCaptacao, assinarContrato, informarNF, criarOS, concluirOS, criarOportunidade, criarOcorrencia, toggleRepresentante,
-    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, importar, fotos, datasetDaFoto, toasts, toast, memoria, abrirMemoria,
+    statusEquipe, aprovar, devolver, reabrir, podeAprovar, salvarRegra, enviarRH, reiniciar, informarOcorrencias, contestar, responderContestacao, confirmarPagamento, lancarAjuste, importar, completar, fotos, datasetDaFoto, toasts, toast, memoria, abrirMemoria,
     nav, ir, escopo, conexao, sala, pulso,
     rota: nav.split('?')[0], q: (k: string) => new URLSearchParams(nav.split('?')[1] ?? '').get(k),
     irDia: (dia: string, destino = 'comissoes') => { setCustomSt([dia, dia]); setTipoPer('custom'); ir(destino); },

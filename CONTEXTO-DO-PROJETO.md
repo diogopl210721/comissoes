@@ -67,7 +67,10 @@ O sistema será apresentado à diretoria como protótipo funcional (v1), com int
 - **Quadro RH no layout da Folha** em todos os Excel (Valor, % DSR, Valor DSR, Total a receber).
 - **Quadro RH da folha como lista do RH** na carga do Datasul (ligação pelo nome; matrícula se repete entre empresas).
 - **Textos de simulação** só aparecem no simulador.
-- **Testes:** 90 (motor, Revenda, Licitações, carga do Datasul e agendador).
+- **Minha comissão · Revenda e Licitações:** quem está na equipe (código do representante ou matrícula) vê o próprio extrato: total, componentes, DSR, memória, volume por produto e tipo de loja e de onde veio cada unidade, cliente a cliente; Licitações mostra os contratos do mês.
+- **Dados a completar (ADM):** Representante 2 por cliente, equipe da Revenda, metas e margem, DSR por localidade e equipe de Licitações. Evento `completar` (só ADM, em `server/permissoes.js`), guardado em `ds.manual`; a fonte sempre vence (`rep2Efetivo`, `equipeRevendaBase`, `dsrComManual`).
+- **Correção:** a lista de meses era calculada antes de ler a data de hoje; no modo real, a partir de dezembro, a tela quebrava antes do login. Agora é calculada na hora (`compsAtuais`).
+- **Testes:** 94.
 
 ## 2d. Login
 

@@ -12,6 +12,20 @@ export interface Equipe {
   id: string; nome: string; modulo: Modulo; baseId?: string; regionalId: string;
   supervisorId: string; posicoes: number;
 }
+export interface RegManual { autor?: string | null; data?: string }
+export interface DadosManuais {
+  /** carteira: `${codEstabel}|${codCliente}` -> Representante 2 (consultor) */
+  carteira?: Record<string, RegManual & { codRep2: string }>;
+  /** equipe da Revenda: `${codEstabel}|${codRep}` */
+  equipeRev?: Record<string, RegManual & { codEstabel: string; codRep: string; funcao: import('./revenda').FuncaoRev; nome: string; matricula?: string | null }>;
+  /** matriz de metas e margem: `${competencia}|${codEstabel}` */
+  metasRev?: Record<string, RegManual & { competencia: string; codEstabel: string; metaP13: number; metaP20: number; metaP45: number; metaIndKg: number | null; lbOrcadoP13: number; lbOrcadoInd: number; margemRealP13: number | null; margemRealInd: number | null }>;
+  /** DSR: localidade -> competência do pagamento -> fração */
+  dsr?: Record<string, Record<string, number>>;
+  /** equipe de Licitações: matrícula */
+  equipeLic?: Record<string, RegManual & { matricula: string; nome: string; papel: 'analista' | 'assistente' | 'supervisora'; localidade?: string | null }>;
+}
+
 export interface Profissional {
   id: string; nome: string; matricula: string | null; cargo: Cargo; modulo?: Modulo;
   baseId?: string; regionalId?: string; equipeId?: string;
@@ -100,6 +114,8 @@ export interface Dataset {
   /** Revenda: lançamentos manuais conferidos pelo supervisor (entrada.revenda_lancamentos) */
   revendaLancamentos?: { chave: string; competencia: string; codRep: string; tipo: import('./revenda').TipoLancRev; seq: number; quantidade: number; valor: number; classe?: string | null; cliente?: string | null; observacao?: string | null }[];
   licitacaoContratos?: (import('./licitacao').LinhaContratoLic & { competencia: string; seq: number })[];
+  /** Dados completados pelo administrador na tela "Dados a completar". Só valem onde a fonte (TOTVS, tabela) não trouxe o dado. */
+  manual?: DadosManuais;
   recipientes?: Record<string, number>; // código -> capacidade em kg (quando vem da fonte real)
 }
 

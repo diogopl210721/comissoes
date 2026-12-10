@@ -12,6 +12,8 @@ Este guia mostra como colocar a plataforma no banco e na hospedagem da Consigaz.
    - começa a ler o Datasul de hora em hora e a carregar a planilha de Licitações que estiver na pasta combinada;
    - mostra, em **Integrações** (login do administrador) ou em `GET /api/diagnostico`, a situação de cada tabela: ok, erro (com a mensagem do banco) ou não ligada.
 
+O que a fonte ainda não traz (Representante 2 de um cliente, equipe da Revenda, metas e margem, DSR de uma localidade, equipe de Licitações) o administrador completa na tela **Dados a completar**. Fica gravado como evento em `plataforma.eventos` (quem e quando, aparece na Auditoria); nenhuma tabela nova. O dado do TOTVS ou da tabela sempre tem prioridade.
+
 Uma tabela com problema não derruba as outras: ela aparece como erro no diagnóstico e o resto da plataforma funciona.
 
 ## 1. Como a plataforma é montada

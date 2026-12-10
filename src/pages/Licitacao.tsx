@@ -3,6 +3,7 @@ import { AlertTriangle, Download, FileText } from 'lucide-react';
 import { Btn, Card, PageHeader, Kpi, Tabela, th, td, tdNum, Campo, inputCls, brl, pct } from '../ui/ui';
 import { useApp } from '../store';
 import { exportarLicitacao } from '../relatorios/licitacao';
+import { dsrComManual } from '../engine/revenda';
 import { PENDENCIAS_LIC, aplicarDSR, calcLicitacao, montarEntradaLic, type EntradaLic, type PapelLic } from '../engine/licitacao';
 
 // Dados de demonstração FICTÍCIOS (mesmos valores do fechamento de nov/2026, sem nomes de pessoas).
@@ -35,14 +36,16 @@ export default function Licitacao() {
   const tabela = real ? real.tabela : tabelaManual;
   // Quem recebe: entrada.licitacao_equipe (nome, matrícula, papel, localidade); sem cadastro, os três papéis genéricos.
   const pessoas = useMemo(() => {
-    const eq = (ds.licitacaoEquipe ?? []).filter(p => p.ativo !== false);
+    const real0 = (ds.licitacaoEquipe ?? []).filter(p => p.ativo !== false);
+    const mats = new Set(real0.map(p => p.matricula));
+    const eq = [...real0, ...Object.values(ds.manual?.equipeLic ?? {}).filter(p => !mats.has(p.matricula))];
     return eq.length ? eq.map(p => ({ nome: p.nome, papel: p.papel, funcao: { analista: 'Analista', assistente: 'Assistente', supervisora: 'Supervisora' }[p.papel], matricula: p.matricula, localidade: p.localidade ?? null }))
       : PESSOAS.map(p => ({ ...p, matricula: undefined as string | undefined, localidade: null as string | null }));
   }, [ds]);
   const dsrDe = (localidade: string | null) => {
     if (!real || !localidade) return null;
     const [a, m] = mes.split('-').map(Number); const pag = m === 12 ? `${a + 1}-01` : `${a}-${String(m + 1).padStart(2, '0')}`;
-    const t = Object.entries(ds.dsrLocalidade ?? {}).find(([k]) => k.toLowerCase() === localidade.toLowerCase());
+    const t = Object.entries(dsrComManual(ds)).find(([k]) => k.toLowerCase() === localidade.toLowerCase());
     return t?.[1]?.[pag] ?? null;
   };
   const { linhas, ignoradas } = useMemo(() => {
@@ -58,18 +61,24 @@ export default function Licitacao() {
     });
     return { linhas: l, ignoradas: ign };
   }, [tabela, real, mes, pessoas, dsrManual, ds]); // eslint-disable-line react-hooks/exhaustive-deps
-  const total = linhas.reduce((s, l) => s + l.total, 0);
-  const totalSem = linhas.reduce((s, l) => s + l.totalSemDSR, 0);
+  // Quem não é gestor vê só a própria linha (extrato "Minha comissão").
+  const gestor = !!user && ['presidente', 'admin', 'regional', 'gg'].includes(user.cargo);
+  const linhasTodas = linhas;
+  const minhas = gestor ? linhasTodas : linhasTodas.filter(l => !!l.matricula && l.matricula === user?.matricula);
+  const total = minhas.reduce((s, l) => s + l.total, 0);
+  const totalSem = minhas.reduce((s, l) => s + l.totalSemDSR, 0);
+  const contratos = real ? (ds.licitacaoContratos ?? []).filter(c => c.competencia === mes) : [];
+  const BLOCO: Record<string, string> = { novo: 'Cliente novo', renovacao: 'Renovação', dispensa: 'Dispensa', reajuste: 'Reajuste', pecas: 'Peças e serviços' };
   const periodo = real ? `${mes.slice(5)}/${mes.slice(0, 4)}` : '11/2026';
 
   const exportar = () => exportarLicitacao({
-    pessoas: linhas.map(l => ({ nome: l.nome, funcao: l.funcao, matricula: l.matricula, localidade: l.localidade, categorias: l.categorias, totalSemDSR: l.totalSemDSR, dsrPct: l.dsrPct, dsr: l.dsr, total: l.total, passos: l.passos })),
+    pessoas: minhas.map(l => ({ nome: l.nome, funcao: l.funcao, matricula: l.matricula, localidade: l.localidade, categorias: l.categorias, totalSemDSR: l.totalSemDSR, dsrPct: l.dsrPct, dsr: l.dsr, total: l.total, passos: l.passos })),
     competencia: real ? mes : '2026-11', periodo, geradoPor: user?.nome ?? '', demonstracao: !real,
   });
 
   return (
     <div>
-      <PageHeader titulo="Licitações" sub={`Analista, assistente e supervisora: novos, renovações, dispensas, reajustes e peças (${real ? 'dados carregados' : 'dados de demonstração'})`}
+      <PageHeader titulo={gestor ? 'Licitações' : 'Minha comissão · Licitações'} sub={`Analista, assistente e supervisora: novos, renovações, dispensas, reajustes e peças (${real ? 'dados carregados' : 'dados de demonstração'})`}
         acoes={<div className="flex flex-wrap items-center gap-2">
           {meses.length > 0 && <select className={inputCls + ' !w-auto'} value={mes} onChange={e => setMes(e.target.value)}>{meses.map(m => <option key={m} value={m}>{m.slice(5)}/{m.slice(0, 4)}</option>)}</select>}
           <Btn variante="secundario" tam="sm" onClick={exportar}><Download size={14} /> Excel e Quadro RH</Btn>
@@ -89,7 +98,7 @@ export default function Licitacao() {
       <Card pad={false}>
         <Tabela>
           <thead><tr><th className={th}>Pessoa</th><th className={th + ' text-right'}>Novos</th><th className={th + ' text-right'}>Renovação</th><th className={th + ' text-right'}>Dispensas</th><th className={th + ' text-right'}>Reajustes</th><th className={th + ' text-right'}>Peças</th><th className={th + ' text-right'}>Sem DSR</th><th className={th + ' text-right'}>DSR</th><th className={th + ' text-right'}>Total</th></tr></thead>
-          <tbody>{linhas.map(l => (
+          <tbody>{minhas.map(l => (
             <tr key={l.nome + l.papel}>
               <td className={td}>{l.nome}<div className="text-[11px] text-slate-500">{l.funcao}{l.matricula ? ` · ${l.matricula}` : ''}</div></td>
               {Object.values(l.categorias).map((v, i) => <td key={i} className={tdNum}>{brl(v)}</td>)}
@@ -97,17 +106,32 @@ export default function Licitacao() {
             </tr>))}</tbody>
         </Tabela>
         <div className="px-4 sm:px-5 pb-4">
-          {linhas.map(l => (
+          {minhas.map(l => (
             <details key={l.nome + l.papel} className="mt-3 text-xs text-slate-600">
               <summary className="cursor-pointer font-medium text-crm-700">Memória de cálculo · {l.nome}</summary>
               <ul className="mt-2 space-y-1 list-disc pl-5">{l.passos.map((p, i) => <li key={i}>{p}</li>)}</ul>
             </details>))}
         </div>
       </Card>
-      <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
+      {contratos.length > 0 && (
+        <Card pad={false} className="mt-4">
+          <div className="px-4 sm:px-5 pt-4 pb-2 font-semibold text-slate-800">De onde veio · contratos do mês ({contratos.length})</div>
+          <Tabela>
+            <thead><tr><th className={th}>Cliente</th><th className={th}>Tipo</th><th className={th + ' text-right'}>Preço R$/kg</th><th className={th + ' text-right'}>Valor</th><th className={th}>Detalhe</th></tr></thead>
+            <tbody>{contratos.map(c => (
+              <tr key={c.seq + c.bloco}>
+                <td className={td}>{c.cliente}</td><td className={td}>{BLOCO[c.bloco] ?? c.bloco}</td>
+                <td className={tdNum}>{c.preco != null ? brl(c.preco) : '—'}</td><td className={tdNum}>{c.valor != null ? brl(c.valor) : '—'}</td>
+                <td className={td + ' text-xs text-slate-500'}>{[c.tanques && Object.entries(c.tanques).filter(([, q]) => q).map(([t, q]) => `${q}× ${t.toUpperCase()}`).join(', '), c.p13 && `${c.p13} P13`, c.p20 && `${c.p20} P20`, c.p45 && `${c.p45} P45`, c.p90 && `${c.p90} P90`, c.vigenciaMeses && `${c.vigenciaMeses} meses`, c.nf && `NF ${c.nf}`].filter(Boolean).join(' · ')}</td>
+              </tr>))}</tbody>
+          </Tabela>
+        </Card>
+      )}
+      {!gestor && !minhas.length && <Card className="mt-4"><div className="text-sm text-slate-500">Sua matrícula ainda não está na equipe de Licitações deste mês. Fale com o administrador.</div></Card>}
+      {gestor && <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-3 max-w-lg">
         <Campo rotulo="Tabela (R$/kg)" dica="Preço de Tabela do mês; define a faixa de 55%"><input className={inputCls} type="number" step="0.01" value={tabela} disabled={!!real} onChange={e => setTabelaManual(Number(e.target.value))} /></Campo>
         <Campo rotulo="DSR (%) quando a localidade não está no calendário" dica="Com a tabela dsr_localidade carregada, o DSR de cada pessoa vem de lá"><input className={inputCls} type="number" step="0.01" value={Math.round(dsrManual * 10000) / 100} onChange={e => setDsrManual(Number(e.target.value) / 100)} /></Campo>
-      </div>
+      </div>}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { calcInterno, calcConsultor, calcSupervisor, aplicarDSR, distribuirMeta, faixaDaBase, lucroBrutoP13, lucroBrutoInd, comissaoVasilhameP13Vendedor, apurarVolumes } from './revenda';
+import { montarDadosRevenda as mdr2, clientesSemRep2, equipeRevendaBase, origemDaPessoa } from './revenda';
 import { gerarVendasRevenda } from '../sim/seedRevenda';
 
 describe('Revenda · apuração do ESFT0015', () => {
@@ -175,5 +176,44 @@ describe('Revenda · apuração completa do mês', () => {
     expect(d.linhas.length).toBe(demo.linhas.length);
     expect(d.dsrPct).toBe(0.3043);
     expect(d.nomeBase).toBe('Canoas');
+  });
+});
+
+describe('dados completados pelo administrador', () => {
+  const base = { id: '006', nome: 'Canoas', uf: 'RS' } as any;
+  const linha = (cli: string, rep2?: string) => ({ competencia: '2026-10', codEstabel: '006', codCliente: cli, codRep: '7001', codRep2: rep2, codCanal: '902', item: 'GC0013', quantidade: 100, valor: 0 });
+  const dsBase: any = {
+    bases: [base],
+    vendasRevenda: [linha('A'), linha('B', '91002')],
+    revendaEquipe: [{ chave: '006|91002', codEstabel: '006', codRep: '91002', funcao: 'consultor', nome: 'Real' }],
+    revendaMetas: [], revendaMetasConsultor: [], revendaLancamentos: [], dsrLocalidade: { 'Canoas-RS': { '2026-11': 0.3043 } },
+    manual: {
+      carteira: { '006|A': { codRep2: '91001' }, '006|B': { codRep2: '99999' } },
+      equipeRev: { '006|91001': { codEstabel: '006', codRep: '91001', funcao: 'consultor', nome: 'Manual' }, '006|91002': { codEstabel: '006', codRep: '91002', funcao: 'interno', nome: 'Não vale' } },
+      metasRev: { '2026-10|006': { competencia: '2026-10', codEstabel: '006', metaP13: 1000, metaP20: 0, metaP45: 0, metaIndKg: null, lbOrcadoP13: 1, lbOrcadoInd: 1, margemRealP13: null, margemRealInd: null } },
+      dsr: { 'Canoas-RS': { '2026-11': 0.5, '2026-12': 0.2 } },
+    },
+  };
+  it('completa o Representante 2 só onde o TOTVS não trouxe', () => {
+    const d = montarDadosRevenda(dsBase, '2026-10', '006');
+    expect(d.linhas.find(l => l.codCliente === 'A')!.codRep2).toBe('91001');
+    expect(d.linhas.find(l => l.codCliente === 'B')!.codRep2).toBe('91002');
+    expect(clientesSemRep2(dsBase, '2026-10', '006')).toEqual([]);
+  });
+  it('equipe: a tabela vale, o manual completa quem falta', () => {
+    const eq = equipeRevendaBase(dsBase, '006');
+    expect(eq.map(e => [e.codRep, e.funcao, e.manual])).toEqual([['91002', 'consultor', false], ['91001', 'consultor', true]]);
+  });
+  it('metas e DSR: o manual só entra sem a fonte', () => {
+    const d = montarDadosRevenda(dsBase, '2026-10', '006');
+    expect(d.metas?.metaP13).toBe(1000);
+    expect(d.dsrPct).toBe(0.3043);
+    expect(dsrDaBase(dsBase, '006', '2026-11')).toBe(0.2);
+  });
+  it('extrato do consultor mostra os clientes da carteira dele', () => {
+    const d = montarDadosRevenda(dsBase, '2026-10', '006');
+    const o = origemDaPessoa(dsBase, d, '91001', 'consultor');
+    expect(o).toHaveLength(1);
+    expect(o[0]).toMatchObject({ codCliente: 'A', produto: 'P13', tipoLoja: 'Loja padronizada', quantidade: 100, rep2Manual: true });
   });
 });

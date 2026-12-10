@@ -1,8 +1,10 @@
+import { participacaoRevenda, participaLicitacao } from '../participacao';
 import { SIMULACAO } from '../config';
 import React, { useMemo, useState } from 'react';
 import {
   LayoutDashboard, Briefcase, Headphones, Users, BookOpen, Gift, CheckCircle2, AlertTriangle, PlugZap, Cloud, Database,
   Scale, Store, Gavel, FileText, Settings, LogOut, Search, Menu, RefreshCw, MoreHorizontal, X, ShieldCheck, Route, Tv, CalendarRange, Wifi, Monitor,
+  ClipboardEdit,
 } from 'lucide-react';
 import { useApp, type TipoPeriodo } from '../store';
 import { cx, Avatar } from './ui';
@@ -16,15 +18,19 @@ import MemoriaDrawer from './MemoriaDrawer';
 export interface ItemMenu { id: string; t: string; icone: React.ElementType; grupo?: string; mob?: boolean }
 
 export function useMenu(): ItemMenu[] {
-  const { user } = useApp();
+  const { user, st } = useApp();
   if (!user) return [];
   const c = user.cargo;
+  const naRevenda = participacaoRevenda(st.ds, user).length > 0;
+  const naLicitacao = participaLicitacao(st.ds, user);
   if (c === 'consultor') return [
     { id: 'painel', t: 'Início', icone: LayoutDashboard, mob: true },
     { id: 'vendas', t: 'Minhas vendas', icone: Route, mob: true },
     { id: 'comissoes', t: 'Meu extrato', icone: BookOpen, mob: true },
+    naRevenda && { id: 'revenda', t: 'Minha comissão · Revenda', icone: Store, mob: true },
+    naLicitacao && { id: 'licitacao', t: 'Minha comissão · Licitações', icone: Gavel, mob: true },
     { id: 'profissionais', t: 'Minha evolução', icone: Users },
-  ];
+  ].filter(Boolean) as ItemMenu[];
   const mod = user.modulo;
   const verCom = c === 'presidente' || c === 'admin' || c === 'regional' || mod === 'COM';
   const verPV = MODULOS_ATIVOS.includes('PV') && (c === 'presidente' || c === 'admin' || c === 'regional' || mod === 'PV');
@@ -36,8 +42,8 @@ export function useMenu(): ItemMenu[] {
     adm && { id: 'tv', t: 'Modo TV ao vivo', icone: Tv },
     verCom && { id: 'comercial', t: 'Comercial', icone: Briefcase },
     verPV && { id: 'posvendas', t: 'Pós-Vendas', icone: Headphones },
-    (c === 'presidente' || c === 'admin' || c === 'regional') && { id: 'revenda', t: 'Revenda', icone: Store },
-    (c === 'presidente' || c === 'admin' || c === 'regional') && { id: 'licitacao', t: 'Licitações', icone: Gavel },
+    (c === 'presidente' || c === 'admin' || c === 'regional') ? { id: 'revenda', t: 'Revenda', icone: Store } : naRevenda && { id: 'revenda', t: 'Minha comissão · Revenda', icone: Store },
+    (c === 'presidente' || c === 'admin' || c === 'regional') ? { id: 'licitacao', t: 'Licitações', icone: Gavel } : naLicitacao && { id: 'licitacao', t: 'Minha comissão · Licitações', icone: Gavel },
     { id: 'profissionais', t: 'Profissionais', icone: Users, mob: diretoria },
     { id: 'comissoes', t: 'Comissões', icone: BookOpen, mob: true },
     !diretoria && { id: 'aprovacoes', t: 'Aprovações', icone: CheckCircle2, mob: true },
@@ -48,6 +54,7 @@ export function useMenu(): ItemMenu[] {
     adm && sim && { id: 'sim-salesforce', t: 'Salesforce (simulado)', icone: Cloud, grupo: sim ? 'Simulação (só ADM)' : 'Administração' },
     adm && sim && { id: 'sim-totvs', t: 'TOTVS Datasul (simulado)', icone: Database, grupo: sim ? 'Simulação (só ADM)' : 'Administração' },
     adm && sim && { id: 'comparativo', t: 'Planilha × Plataforma', icone: Scale, grupo: sim ? 'Simulação (só ADM)' : 'Administração' },
+    adm && { id: 'completar', t: 'Dados a completar', icone: ClipboardEdit, grupo: sim ? 'Simulação (só ADM)' : 'Administração' },
     adm && { id: 'administracao', t: 'Administração', icone: Settings, grupo: sim ? 'Simulação (só ADM)' : 'Administração' },
   ];
   return itens.filter(Boolean) as ItemMenu[];

@@ -5,7 +5,7 @@
 const GESTORES = ['supervisor', 'regional', 'gg'];
 // Eventos que só existem no simulador ou na administração
 const SO_ADM = new Set(['regra', 'importar', 'autoSync', 'reset', 'sincronizar', 'criarConta', 'criarCaptacao', 'assinarContrato',
-  'informarNF', 'criarOS', 'concluirOS', 'criarOportunidade', 'criarOcorrencia', 'toggleRepresentante']);
+  'informarNF', 'criarOS', 'concluirOS', 'criarOportunidade', 'criarOcorrencia', 'toggleRepresentante', 'completar']);
 
 const equipeDe = (ds, id) => (ds.equipes ?? []).find(e => e.id === String(id));
 
