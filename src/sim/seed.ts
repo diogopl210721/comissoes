@@ -5,6 +5,7 @@ import type {
   TotvsOS, TotvsRepresentante, TotvsAcordo, Segmento, TipoOcorrencia,
 } from '../engine/types';
 import { compsEntre } from '../engine/calendario';
+import { gerarVendasRevenda, dadosRevendaDemo } from './seedRevenda';
 
 export let COMP_INICIAL = '2025-12';
 export let COMP_ATUAL = '2026-11';
@@ -49,6 +50,16 @@ const CIDADES: Record<string, [string[], string]> = {
 type P = Omit<Profissional, 'ativo'> & { ativo?: boolean };
 const pessoa = (x: P): Profissional => ({ ativo: true, ...x });
 const mail = (nome: string) => nome.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().split(' ').filter((_, i, a) => i === 0 || i === a.length - 1).join('.') + '@demo.test';
+
+// Revenda e Licitações (fictícios): entram pelo menu "Minha comissão" quando estão na equipe da área.
+const PESSOAS_REV_LIC: Profissional[] = [
+  pessoa({ id: 'rev-sup', nome: 'Rogério Batista', matricula: '9101', cargo: 'consultor', modulo: 'COM', baseId: 'can', regionalId: 'r2', email: 'revenda.supervisor@demo.test', titulo: 'Supervisor da Revenda · Canoas', codTotvs: '7100' }),
+  pessoa({ id: 'rev-int', nome: 'Luciana Prates', matricula: '9102', cargo: 'consultor', modulo: 'COM', baseId: 'can', regionalId: 'r2', email: 'revenda.interno@demo.test', titulo: 'Vendedora interna da Revenda · Canoas', codTotvs: '7001' }),
+  pessoa({ id: 'rev-con', nome: 'Henrique Dalla', matricula: '9103', cargo: 'consultor', modulo: 'COM', baseId: 'can', regionalId: 'r2', email: 'revenda.consultor@demo.test', titulo: 'Consultor de expansão da Revenda · Canoas', codTotvs: '91001' }),
+  pessoa({ id: 'lic-ana', nome: 'Patrícia Moura', matricula: '9301', cargo: 'consultor', modulo: 'COM', email: 'licitacao.analista@demo.test', titulo: 'Analista de Licitações' }),
+  pessoa({ id: 'lic-ass', nome: 'Bruno Seixas', matricula: '9302', cargo: 'consultor', modulo: 'COM', email: 'licitacao.assistente@demo.test', titulo: 'Assistente de Licitações' }),
+  pessoa({ id: 'lic-sup', nome: 'Simone Arantes', matricula: '9303', cargo: 'consultor', modulo: 'COM', email: 'licitacao.supervisora@demo.test', titulo: 'Supervisora de Licitações' }),
+];
 
 export const PROFISSIONAIS: Profissional[] = [
   pessoa({ id: 'pres', nome: 'Ricardo Almeida Prado', matricula: '0001', cargo: 'presidente', email: 'presidente@demo.test', titulo: 'Presidente' }),
@@ -384,7 +395,24 @@ export function gerarDataset(): Dataset {
   }
 
   return {
-    regionais: REGIONAIS, bases: BASES, equipes: EQUIPES, profissionais: PROFISSIONAIS,
+    regionais: REGIONAIS, bases: BASES, equipes: EQUIPES, profissionais: [...PROFISSIONAIS, ...PESSOAS_REV_LIC],
     contas, captacoes, oportunidades, ocorrencias, os, representantes, faturamento, metasPV, ocorrenciasSup, acordos,
+    ...dadosRevendaLicDemo(),
+  };
+}
+
+/** Revenda (Canoas, out/2026) e Licitações no mesmo formato das tabelas de entrada. Tudo fictício. */
+function dadosRevendaLicDemo(): Partial<Dataset> {
+  const d = dadosRevendaDemo(); const comp = d.competencia; const est = 'can';
+  return {
+    vendasRevenda: gerarVendasRevenda().map(l => ({ ...l, codEstabel: est })),
+    revendaEquipe: d.equipe.map(e => ({ ...e, codEstabel: est, ativo: true, chave: `${est}|${e.codRep}` })),
+    revendaMetas: [{ chave: `${comp}|${est}`, competencia: comp, codEstabel: est, ...d.metas!, metaIndKg: d.metas!.metaIndKg ?? null, margemRealP13: d.metas!.margemRealP13 ?? null, margemRealInd: d.metas!.margemRealInd ?? null }],
+    revendaMetasConsultor: Object.entries(d.metasConsultor ?? {}).map(([codRep, m]) => ({ chave: `${comp}|${codRep}`, competencia: comp, codRep, P13: m.P13 ?? 0, P20: m.P20 ?? 0, P45: m.P45 ?? 0, P90: (m as { P90?: number }).P90 ?? 0 })),
+    revendaLancamentos: d.lancamentos.map((x, i) => ({ chave: `${comp}|${x.codRep}|${x.tipo}|${i}`, competencia: comp, codRep: x.codRep, tipo: x.tipo, seq: i, quantidade: x.quantidade, valor: x.valor, classe: x.classe ?? null })),
+    dsrLocalidade: { 'Canoas-RS': { '2026-11': 0.3043 } },
+    licitacaoEquipe: [
+      { matricula: '9301', nome: 'Patrícia Moura', papel: 'analista' }, { matricula: '9302', nome: 'Bruno Seixas', papel: 'assistente' }, { matricula: '9303', nome: 'Simone Arantes', papel: 'supervisora' },
+    ],
   };
 }

@@ -23,6 +23,11 @@ export function useMenu(): ItemMenu[] {
   const c = user.cargo;
   const naRevenda = participacaoRevenda(st.ds, user).length > 0;
   const naLicitacao = participaLicitacao(st.ds, user);
+  // Só da Revenda ou de Licitações (sem equipe do Comercial ou do Pós-Vendas): o menu é só a própria comissão.
+  if (c === 'consultor' && !user.equipeId && (naRevenda || naLicitacao)) return [
+    naRevenda && { id: 'revenda', t: 'Minha comissão · Revenda', icone: Store, mob: true },
+    naLicitacao && { id: 'licitacao', t: 'Minha comissão · Licitações', icone: Gavel, mob: true },
+  ].filter(Boolean) as ItemMenu[];
   if (c === 'consultor') return [
     { id: 'painel', t: 'Início', icone: LayoutDashboard, mob: true },
     { id: 'vendas', t: 'Minhas vendas', icone: Route, mob: true },

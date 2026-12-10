@@ -17,7 +17,9 @@ function Rotas() {
   const { user, rota: rotaQ, toasts } = useApp();
   const menu = useMenu();
   if (!user) return <Login />;
-  const [rota, param] = rotaQ.split('/');
+  const [rota0, param] = rotaQ.split('/');
+  // Quem não tem a tela Início (só Revenda ou Licitações) cai direto na própria comissão.
+  const rota = rota0 === 'painel' && !menu.some(m => m.id === 'painel') && menu[0] ? menu[0].id : rota0;
   const permitido = rota === 'ficha' || menu.some(m => m.id === rota);
   let pagina: JSX.Element;
   if (!permitido) pagina = <Card>Esta área não faz parte do seu perfil de acesso.</Card>;
