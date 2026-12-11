@@ -1,0 +1,10 @@
+{
+  "fonte": "api",
+  "apiUrl": "./api",
+  "aoVivo": "api",
+  "intervaloSegundos": 5,
+  "hoje": "",
+  "modulos": ["COM"],
+  "login": "api",
+  "faixa": ""
+}
