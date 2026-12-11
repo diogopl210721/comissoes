@@ -200,3 +200,7 @@ A plataforma previne estes problemas, que foram encontrados nas planilhas de ref
 11. DSR e lucro bruto são digitados à mão.
 
 A tela "Planilha × Plataforma" (só ADM) reproduz essa comparação.
+
+
+### v1.16 (10/12/2026, noite) · teste com dados reais de nov/2026
+Rodado o motor da Revenda com as vendas reais de Canoas (Datasul, só leitura, 98 linhas, R$ 9,3 mi), sem gravar dado real no projeto. Dois ajustes: supervisor sem matriz de metas não recebe mais o piso da tabela (fica "aguardando a matriz de metas"); taxas por unidade aparecem com todas as casas (R$ 0,055) para a conta do extrato fechar. Achado para confirmar com o Fábio (R26): os itens PA9002, PA9004 e PA9005 (botijão P13, P20 e P45, conforme o cadastro de itens) somaram 78 mil unidades em nov/2026 nos canais 902/903 e hoje ficam fora do cálculo; entram como vasilhame?

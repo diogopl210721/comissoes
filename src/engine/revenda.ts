@@ -9,6 +9,8 @@ export type ProdutoRev = 'P2' | 'P5' | 'P13' | 'P20' | 'P45' | 'P90';
 export type TipoLoja = 'padronizada' | 'nao_padronizada' | 'vasilhame';
 
 const brl = (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+/** Taxa por unidade: mostra todas as casas (R$ 0,055), para a conta do extrato fechar à mão. */
+const taxa = (v: number) => 'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
 const num = (v: number) => v.toLocaleString('pt-BR');
 const pct = (v: number, d = 1) => (v * 100).toLocaleString('pt-BR', { minimumFractionDigits: d, maximumFractionDigits: d }) + '%';
 
@@ -126,6 +128,7 @@ export const PENDENCIAS_REV: { id: string; tema: string; entendimento: string; c
   { id: 'R23', tema: 'Comissão de vasilhame pelo preço unitário da nota', entendimento: 'Tabela de faixas de preço (vigência 08/2023) aplicada ao Vl.Unit da NF; a planilha de out/2026 tem valores unitários digitados que não seguem a tabela', com: 'Andressa' },
   { id: 'R24', tema: 'Canal de venda na nota: 999 (ex.: cliente CONSIGAZ RS, transferência entre filiais) e 0 são a maior parte das linhas de Canoas em out/2026; 902/903 são minoria', entendimento: 'Conferido no Datasul em 09/12/2026. Linhas fora de 902/903/908 entram no volume da base e aparecem nos avisos, sem ir para consultor. Confirmar se 999 (transferência) deve sair do volume e de onde o ESFT0015 tira o canal da loja', com: 'Fábio' },
   { id: 'R25', tema: 'Origem do Representante 2 (carteira do consultor)', entendimento: 'Lido de ext-emitente."cod-repres-capta" (ems2esp). Em Canoas, out/2026, os 39 clientes dos canais 902/903 se dividem entre 70056, 91110, 90407 (supervisor), 99112, 91263 e 1999 (Paolo, genérico); o Rep. 1 da nota é sempre 90091 (REVENDA)', com: 'Fábio' },
+  { id: 'R26', tema: 'Botijão vendido pela Revenda (itens PA9002, PA9004, PA9005)', entendimento: 'No cadastro de itens são Botijão P-13, P-20 e P-45. Em Canoas, nov/2026, somaram cerca de 78 mil unidades nos canais 902/903 e hoje ficam fora do cálculo (nada é pago por palpite). Entram como vasilhame, com a tabela por faixa de preço?', com: 'Fábio' },
   { id: 'R21', tema: 'Canais 902 (vinculado PAD) e 903 (independente) são padronizada e não padronizada', entendimento: '902 = padronizada, 903 = não padronizada, 908 = vasilhame', com: 'Fábio' },
 ];
 
@@ -144,7 +147,7 @@ export function calcInterno(e: EntradaInterno, p: ParamsRev = PARAMS_REV) {
   for (const prod of ['P2', 'P5', 'P13', 'P20', 'P45', 'P90'] as ProdutoRev[]) {
     const q = e.volumeBase[prod] ?? 0; if (!q) continue;
     const v = q * p.internoPorUn[prod]; porUn += v;
-    passos.push(`${prod}: ${num(q)} un × ${brl(p.internoPorUn[prod])} = ${brl(v)}`);
+    passos.push(`${prod}: ${num(q)} un × ${taxa(p.internoPorUn[prod])} = ${brl(v)}`);
   }
   cat['Comissão por unidade'] = r2(porUn);
   const volP13 = (e.volumeBase.P2 ?? 0) + (e.volumeBase.P5 ?? 0) + (e.volumeBase.P13 ?? 0);
@@ -189,7 +192,7 @@ export function calcConsultor(e: EntradaConsultor, p: ParamsRev = PARAMS_REV) {
     const sup = k === 'P90' ? false : meta > 0 && total >= meta; // P90 paga igual nas duas colunas
     superada[k] = sup; const i = sup ? 1 : 0; const t = p.consultorPorUn[k];
     const val = v.pad * t.pad[i] + v.nao * t.nao[i]; vol += val;
-    passos.push(`${k}: ${num(total)} un ${k === 'P90' ? '' : `de meta ${num(meta)} (${sup ? 'superada' : 'não atingida'}): `}padronizada ${num(v.pad)} × ${brl(t.pad[i])} + não padronizada ${num(v.nao)} × ${brl(t.nao[i])} = ${brl(val)}`);
+    passos.push(`${k}: ${num(total)} un ${k === 'P90' ? '' : `de meta ${num(meta)} (${sup ? 'superada' : 'não atingida'}): `}padronizada ${num(v.pad)} × ${taxa(t.pad[i])} + não padronizada ${num(v.nao)} × ${taxa(t.nao[i])} = ${brl(val)}`);
   }
   cat['Comissão por unidade'] = r2(vol);
   const exp = e.expansoes.reduce((s, x) => s + (x.classe === 'III+' ? p.expansaoClasseIII : p.expansaoClasseI_II), 0);
@@ -240,7 +243,9 @@ export function calcSupervisor(e: EntradaSupervisor, p: ParamsRev = PARAMS_REV) 
   const f = { p13: tab(fx.p13).p13, ind: tab(fx.ind).ind };
   const itens: { nome: string; ating: number; valor: number }[] = [];
   const mk = (nome: string, real: number, meta: number, tab: number[]) => {
-    const ating = meta > 0 ? real / meta : 0; const valor = tab[indiceFaixa(ating)];
+    // Sem meta informada não há atingimento: nada é pago por palpite (achado no teste real de nov/2026, Canoas).
+    if (!(meta > 0)) { itens.push({ nome, ating: NaN, valor: 0 }); return 0; }
+    const ating = real / meta; const valor = tab[indiceFaixa(ating)];
     itens.push({ nome, ating, valor }); return valor;
   };
   mk('Volume P13', e.realVolP13, e.metaVolP13, f.p13);
@@ -251,7 +256,7 @@ export function calcSupervisor(e: EntradaSupervisor, p: ParamsRev = PARAMS_REV) 
   for (const i of itens) cat[i.nome] = i.valor;
   cat['Venda de vasilhame'] = e.vasilhame; cat['Plano de expansão'] = e.planoExpansao; cat['Reativação Gasbom'] = e.gasbom;
   const total = r2(Object.values(cat).reduce((a, b) => a + b, 0));
-  const passos = [fx.p13 === fx.ind ? `Faixa ${fx.p13} da base` : `Faixa ${fx.p13} no P13 e Faixa ${fx.ind} no Industrial`, ...itens.map(i => `${i.nome}: atingimento ${pct(i.ating)} → ${brl(i.valor)}`)];
+  const passos = [fx.p13 === fx.ind ? `Faixa ${fx.p13} da base` : `Faixa ${fx.p13} no P13 e Faixa ${fx.ind} no Industrial`, ...itens.map(i => Number.isNaN(i.ating) ? `${i.nome}: meta não informada, aguardando a matriz de metas → R$ 0,00` : `${i.nome}: atingimento ${pct(i.ating)} → ${brl(i.valor)}`)];
   return { categorias: cat, totalSemDSR: total, itens, passos };
 }
 

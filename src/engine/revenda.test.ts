@@ -217,3 +217,11 @@ describe('dados completados pelo administrador', () => {
     expect(o[0]).toMatchObject({ codCliente: 'A', produto: 'P13', tipoLoja: 'Loja padronizada', quantidade: 100, rep2Manual: true });
   });
 });
+
+describe('supervisor sem meta (teste real nov/2026)', () => {
+  it('não paga piso quando a matriz de metas não veio', () => {
+    const r = calcSupervisor({ faixa: 1, metaVolP13: 0, realVolP13: 6223, metaVolIndKg: 0, realVolIndKg: 5435, metaLbP13: 0, realLbP13: 0, metaLbInd: 0, realLbInd: 0, vasilhame: 0, planoExpansao: 0, gasbom: 0 });
+    expect(r.totalSemDSR).toBe(0);
+    expect(r.passos.join(' ')).toContain('meta não informada');
+  });
+});
