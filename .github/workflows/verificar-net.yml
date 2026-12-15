@@ -1,0 +1,45 @@
+name: Verificar backend .NET 9
+# Compila com o .NET 9 e as bibliotecas oficiais (Npgsql), roda os testes e sobe o servidor num PostgreSQL de verdade.
+on:
+  push:
+    branches: [migracao-net-next]
+  workflow_dispatch:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    services:
+      banco:
+        image: postgres:16
+        env: { POSTGRES_DB: comissoes, POSTGRES_USER: comissoes, POSTGRES_PASSWORD: teste }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      DB_URL: postgres://comissoes:teste@localhost:5432/comissoes
+      SEGREDO_SESSAO: verificacao-ci-abcdefghijklmnopqrstuvwxyz012345
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: 9.0.x }
+      - name: Testes do backend
+        run: dotnet run --project backend/tests/ConsigazComissoes.Testes -c Release
+      - name: Publicar
+        run: dotnet publish backend/src/ConsigazComissoes.Api -c Release -o publicado
+      - name: Banco com dados de exemplo
+        run: |
+          for f in sql/postgres/01_entrada.sql sql/postgres/02_plataforma.sql sql/exemplo/03_carga_exemplo.sql; do psql "$DB_URL" -q -v ON_ERROR_STOP=1 -f $f; done
+      - name: Subir o servidor e testar a API
+        run: |
+          dotnet publicado/ConsigazComissoes.Api.dll usuario 9000 admin@teste.local Senha-de-teste-123
+          PORTA=8080 nohup dotnet publicado/ConsigazComissoes.Api.dll > servidor.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf localhost:8080/api/saude && break; sleep 1; done
+          curl -sf localhost:8080/api/saude | grep '"ok":true'
+          test "$(curl -s -o /dev/null -w '%{http_code}' localhost:8080/api/dataset)" = 401
+          curl -sf -c cj -H 'Content-Type: application/json' -d '{"usuario":"admin@teste.local","senha":"Senha-de-teste-123"}' localhost:8080/api/login | grep '"profId":"9000"'
+          curl -sf -b cj localhost:8080/api/dataset | python3 -c "import json,sys; d=json.load(sys.stdin); print('profissionais', len(d['profissionais']), 'contas', len(d['contas'])); assert len(d['profissionais'])>10"
+          curl -sf -b cj -H 'Content-Type: application/json' -d '{"uid":"ci-1","tipo":"regra","dados":{},"sala":"ci"}' localhost:8080/api/eventos | grep '"id"'
+          curl -sf -b cj 'localhost:8080/api/eventos?sala=ci' | grep 'ci-1'
+          test "$(curl -s -o /dev/null -w '%{http_code}' -H 'Content-Type: application/json' -d '{"usuario":"admin@teste.local","senha":"errada"}' localhost:8080/api/login)" = 401
+          echo "API conferida"
+      - name: Log do servidor
+        if: always()
+        run: cat servidor.log || true
