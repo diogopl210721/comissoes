@@ -215,3 +215,8 @@ Pedido do Ali (diretor da TI, reunião de 14/12): backend em .NET 9, frontend em
 - **Comparação com a versão anterior (Node):** mesmas respostas em todas as rotas para admin, presidente, consultor e analista (login, dataset por perfil, eventos, permissões, CSRF, sessão) e mesmas tabelas gravadas pela carga do Datasul e de Licitações. As telas foram abertas em computador e celular com todos esses perfis, sem erro.
 - Removidos: servidor Node (`server/`) e o suporte a SQL Server (a TI escolheu PostgreSQL).
 - Pendente: contrato final da API de integração da TI (`FonteApi` usa um contrato provisório) e da API do RH.
+
+### v2.1 (15/12/2026) · RH lido do TOTVS e mapa do Salesforce
+- **RH:** o conector QualiOps lê o RH do TOTVS (HCM, `pub.funcionario`): 2.441 ativos. O sistema lê só matrícula, nome, estabelecimento e datas (`RH_FONTE=datasul`). E-mail não é liberado para leitura (restrição do RH).
+- **Salesforce:** não há conexão no QualiOps. No TOTVS: ocorrências espelhadas em `es-ocorrencia` (classificação 12 = Pós-Vendas), mas sem a data de fechamento (o atendimento é fechado no Salesforce); `es-contrato-comodato` parado desde 2013; `es-proposta` com 14 registros de teste; `es-contrato-cliente` sem vendedor. Captações, peças, prospects e o fechamento das ocorrências ficam só no Salesforce: dependem da API da TI.
+- **Aditivo do Pós-Vendas (consultor, 17/11/2025):** confere com o sistema em todos os percentuais, exceto o mínimo de ocorrências no prazo: contrato 96%, sistema 92% (comentário do supervisor na planilha de out/2026). A confirmar com o Jeferson e o Wantuil. Falta o Anexo I (Tabelas 1 e 2).

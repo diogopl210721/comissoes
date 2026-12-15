@@ -355,6 +355,16 @@ static class TestesCarga
         Verificar.Igual("333", Rh.Buscar(rh, "333", "Ana Souza")?.Matricula, "pela matrícula com nome que bate");
         Verificar.Igual(null, Rh.Buscar(rh, "333", "Outra Pessoa"), "nome que não bate");
     }
+    [Teste] static void RhDoTotvsLigaPeloNomeEMarcaDesligados()
+    {
+        Dictionary<string, object?> F(string estab, long mat, string nome, string? deslig) => L(("cdn_estab", estab), ("cdn_funcionario", mat), ("nom_pessoa_fisic", nome), ("dat_desligto_func", deslig));
+        var rh = Rh.DoHcm([F("006", 333, "ANA PAULA SOUZA", null), F("010", 500, "BRUNO LIMA", "2026-11-30"), F("010", 501, "CARLA DIAS", "2027-01-12"), F("001", 333, "OUTRA PESSOA", null)], new DateTime(2026, 12, 15));
+        Verificar.Igual("333", Rh.Buscar(rh, "91001", "Ana Paula Souza")?.Matricula, "pelo nome");
+        Verificar.Verdade(!rh.PorMatricula.ContainsKey("333"), "matrícula de pessoas diferentes não liga");
+        Verificar.Igual("False|2026-11-30", $"{rh.PorMatricula["500"].Ativo}|{rh.PorMatricula["500"].Desligamento}", "desligado");
+        Verificar.Igual(true, rh.PorMatricula["501"].Ativo, "desligamento futuro continua ativo");
+        Verificar.Verdade(Consultas.RhHcm(new DateTime(2026, 12, 15)).Sql.Contains(">= '2025-11-15'") && !Consultas.RhHcm(DateTime.Today).Sql.Contains("e_mail"), "consulta só com os campos permitidos");
+    }
     [Teste] static void CargaAutomaticaRecarregaOMesAnteriorAteODia10()
     {
         Verificar.Lista(["2026-11", "2026-12"], Agendador.MesesParaRecarregar(new DateTime(2026, 12, 5)), "dia 5");

@@ -191,4 +191,39 @@ public static partial class Rh
         }
         return LerLista(LinhasCsv(File.ReadAllText(arquivo)));
     }
+
+    /// <summary>RH lido do TOTVS (HCM). Ativo = sem data de desligamento (ou com data ainda por vir). Liga pela matrícula ou pelo nome completo,
+    /// como o Quadro RH. Matrícula repetida em estabelecimentos diferentes só liga pelo nome.</summary>
+    public static ListaRh DoHcm(List<Dictionary<string, object?>> linhas, DateTime? hoje = null)
+    {
+        var rh = new ListaRh { Quadro = true };
+        var matRepetida = new HashSet<string>(); var nomesRepetidos = new HashSet<string>(); var ativos = 0;
+        foreach (var l in linhas)
+        {
+            var mat = Transformar.Txt(l.GetValueOrDefault("cdn_funcionario"));
+            var nome = Transformar.Txt(l.GetValueOrDefault("nom_pessoa_fisic"));
+            if (mat == "" || nome == "") continue;
+            var deslig = Transformar.Dia(l.GetValueOrDefault("dat_desligto_func"));
+            // desligamento com data futura (aviso prévio) continua ativo até a data
+            var ativo = deslig is null || string.CompareOrdinal(deslig, (hoje ?? DateTime.Today).ToString("yyyy-MM-dd")) > 0;
+            var reg = new RegistroRh { Ativo = ativo, Matricula = mat, Nome = nome, Desligamento = ativo ? null : deslig };
+            if (reg.Ativo) ativos++;
+            if (rh.PorMatricula.TryGetValue(mat, out var ja))
+            {
+                // a mesma pessoa pode aparecer de novo (transferência): vale o registro ativo
+                if (Rh.NomeNorm(ja.Nome) != Rh.NomeNorm(nome)) matRepetida.Add(mat);
+                else if (reg.Ativo) rh.PorMatricula[mat] = reg;
+            }
+            else rh.PorMatricula[mat] = reg;
+            var k = NomeNorm(nome);
+            if (rh.PorNome.TryGetValue(k, out var outro) && outro.Matricula != mat) { nomesRepetidos.Add(k); }
+            else if (!rh.PorNome.ContainsKey(k) || reg.Ativo) rh.PorNome[k] = reg;
+        }
+        foreach (var m in matRepetida) rh.PorMatricula.Remove(m);
+        foreach (var k in nomesRepetidos) rh.PorNome.Remove(k);
+        if (matRepetida.Count > 0) rh.Avisos.Add($"RH (TOTVS): {matRepetida.Count} matrícula(s) de pessoas diferentes em estabelecimentos diferentes: ligadas só pelo nome");
+        if (nomesRepetidos.Count > 0) rh.Avisos.Add($"RH (TOTVS): {nomesRepetidos.Count} nome(s) repetido(s): ligados só pela matrícula");
+        rh.Avisos.Add($"RH (TOTVS): {ativos} pessoa(s) ativas; e-mail não vem do RH (o login Microsoft usa o e-mail do cadastro)");
+        return rh;
+    }
 }

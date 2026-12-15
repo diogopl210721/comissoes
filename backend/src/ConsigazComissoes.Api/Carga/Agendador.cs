@@ -2,6 +2,7 @@
 //   ETL_AUTOMATICO=1                 liga o agendador
 //   ETL_INTERVALO_MINUTOS=60         de quanto em quanto tempo lê o Datasul (cadastros, vendas da Revenda, OS e acordos)
 //   DATASUL_FONTE=api|odbc|arquivo   de onde vêm as linhas do Datasul (ver Fontes.cs)
+//   RH_FONTE=datasul                 (opcional) RH lido do próprio TOTVS (HCM): ativos, matrícula, nome, desligamento
 //   ETL_LISTA_RH=/caminho/rh.csv     (opcional) lista do RH em CSV ou Quadro RH em .xlsx
 //   RH_API_URL / RH_API_TOKEN        (opcional) API do RH liberada pela TI: devolve as colunas da lista do RH
 //   ETL_PASTA_LICITACAO=/caminho     (opcional) pasta onde a área deixa a planilha mensal de Licitações (.xlsx)
@@ -34,9 +35,12 @@ public sealed class Agendador(IServiceProvider sp, SituacaoCarga situacao, IHttp
     }
 
     /// <summary>Lista do RH: arquivo (ETL_LISTA_RH) ou API do RH (RH_API_URL). Sem nenhum dos dois, null.</summary>
-    public static async Task<ListaRh?> LerRh(IHttpClientFactory? http)
+    public static async Task<ListaRh?> LerRh(IHttpClientFactory? http, IFonteDatasul? fonte = null)
     {
         if (Configuracao.Env("ETL_LISTA_RH") is { } arq) return Rh.LerArquivo(arq);
+        // RH_FONTE=datasul: lê o RH do próprio TOTVS (HCM) pela mesma fonte do Datasul
+        if ((Configuracao.Env("RH_FONTE") ?? "").Equals("datasul", StringComparison.OrdinalIgnoreCase) && (fonte ?? Fontes.DoAmbiente(http)) is { } f)
+            return Rh.DoHcm(await f.Consultar(Consultas.RhHcm(DateTime.Today)));
         if (Configuracao.Env("RH_API_URL") is not { } url) return null;
         var cli = http?.CreateClient("rh") ?? new HttpClient();
         using var pedido = new HttpRequestMessage(HttpMethod.Get, url);
@@ -74,9 +78,9 @@ public sealed class Agendador(IServiceProvider sp, SituacaoCarga situacao, IHttp
         try
         {
             var cfg = Executor.LerConfig();
-            var rh = await LerRh(http);
-            var resultados = new List<object>();
             var fonte = Fontes.DoAmbiente(http);
+            var rh = await LerRh(http, fonte);
+            var resultados = new List<object>();
             if (fonte is not null)
             {
                 var meses = MesesParaRecarregar(DateTime.Today);

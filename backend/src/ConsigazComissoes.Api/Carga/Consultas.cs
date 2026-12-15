@@ -66,4 +66,10 @@ public static partial class Consultas
     public static Consulta? DescItens(IEnumerable<object?> cods) { var l = SoCodigos(cods); return l.Count == 0 ? null : new("descItens", "mgcad", $"SELECT \"it-codigo\",SUBSTR(\"desc-item\",1,120) AS \"desc-item\" FROM pub.\"item\" WHERE \"it-codigo\" IN ({string.Join(',', l.Select(c => $"'{c}'"))})"); }
     public static Consulta? RepCliente(IEnumerable<object?> clis) { var l = SoNumeros(clis); return l.Count == 0 ? null : new("repCliente", "mgcad", $"SELECT \"cod-emitente\",\"cod-rep\" FROM pub.\"emitente\" WHERE \"cod-emitente\" IN ({string.Join(',', l)})"); }
     public static Consulta? Acordos(IEnumerable<object?> nrs) { var l = SoNumeros(nrs); return l.Count == 0 ? null : new("acordos", "ems2esp", $"SELECT \"nr-acordo-comercial\",\"cod-emitente\",\"cod-rep\",\"vl-servico\",\"situacao\",\"dt-cancelamento\" FROM pub.\"es-acordo-comercial-servico\" WHERE \"nr-acordo-comercial\" IN ({string.Join(',', l)})"); }
+
+    /// <summary>RH do TOTVS (HCM, banco lógico "hcm"): matrícula, nome, estabelecimento e datas. Só esses campos:
+    /// a tabela tem dados pessoais (documentos, conta bancária) que o sistema não lê. Inclui quem saiu nos últimos 13 meses
+    /// para marcar como desligado. Conferido no Datasul real em 15/12/2026 (2.441 ativos; e-mail não liberado para leitura).</summary>
+    public static Consulta RhHcm(DateTime hoje) =>
+        new("rhHcm", "hcm", $"SELECT \"cdn_estab\",\"cdn_funcionario\",SUBSTR(\"nom_pessoa_fisic\",1,120) AS \"nom_pessoa_fisic\",\"dat_admis_func\",\"dat_desligto_func\" FROM pub.\"funcionario\" WHERE \"dat_desligto_func\" IS NULL OR \"dat_desligto_func\" >= '{hoje.AddMonths(-13):yyyy-MM-dd}'");
 }

@@ -39,7 +39,7 @@ public static class Ferramentas
             {
                 var fonte = Fontes.DoAmbiente() ?? throw new InvalidOperationException("Datasul não configurado: defina DATASUL_FONTE e as variáveis da fonte (ver LEIA-ME)");
                 var simular = args.Contains("--simular");
-                var rh = await Agendador.LerRh(null);
+                var rh = await Agendador.LerRh(null, fonte);
                 if (rh is null) Console.WriteLine("AVISO: sem lista do RH, todos os representantes do Datasul entram como ATIVOS e sem e-mail pessoal.");
                 var r = await Executor.Executar(fonte, simular ? null : CriarBanco(cfg), Arg(args, "mes"), simular, Executor.LerConfig(Arg(args, "config")), rh);
                 Console.WriteLine((r.Gravado ? "Gravado: " : "Simulação (nada foi gravado): ") + string.Join(", ", r.Resumo.Select(kv => $"{kv.Key}={kv.Value}")));
