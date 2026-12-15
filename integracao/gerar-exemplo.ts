@@ -1,9 +1,9 @@
 // Gera uma carga de exemplo (dados fictícios do simulador) no formato do contrato de dados:
-//   sql/exemplo/03_carga_exemplo.sql (PostgreSQL)  e  integracao/exemplo-csv/*.csv
+//   ../sql/exemplo/03_carga_exemplo.sql (PostgreSQL)  e  integracao/exemplo-csv/*.csv
 // Serve para a TI ver o formato esperado e testar o servidor antes de ligar os dados reais.
 import fs from 'node:fs';
-import { gerarDataset } from '../src/sim/seed';
-import { PARAMS_PADRAO } from '../src/engine/regras';
+import { gerarDataset } from '../frontend/src/sim/seed';
+import { PARAMS_PADRAO } from '../frontend/src/engine/regras';
 
 const ds = gerarDataset();
 const mat = new Map(ds.profissionais.map(p => [p.id, p.matricula]));

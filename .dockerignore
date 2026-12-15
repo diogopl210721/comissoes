@@ -1,5 +1,7 @@
-node_modules
-server/node_modules
-dist
+**/node_modules
+**/.next
+frontend/out
+**/bin
+**/obj
 .git
 integracao/exemplo-csv

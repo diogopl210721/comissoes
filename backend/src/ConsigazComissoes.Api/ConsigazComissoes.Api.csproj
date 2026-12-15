@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!-- Consigaz Comissões · backend (.NET 9, padrão da TI). API, login, permissões, carga automática do Datasul.
+       Para conferir sem as bibliotecas (sem acesso ao NuGet): dotnet build -p:SemPacotes=true -->
+  <PropertyGroup>
+    <AlvoDotnet Condition="'$(AlvoDotnet)' == ''">net9.0</AlvoDotnet>
+    <TargetFramework>$(AlvoDotnet)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>ConsigazComissoes</RootNamespace>
+    <AssemblyName>ConsigazComissoes.Api</AssemblyName>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <Version>2.0.0</Version>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(SemPacotes)' != 'true'">
+    <PackageReference Include="Npgsql" Version="9.0.3" />
+    <PackageReference Include="System.Data.Odbc" Version="9.0.4" />
+  </ItemGroup>
+  <PropertyGroup Condition="'$(SemPacotes)' == 'true'">
+    <DefineConstants>$(DefineConstants);SEM_PACOTES</DefineConstants>
+  </PropertyGroup>
+  <!-- Arquivos que vão junto com o programa: ligação das tabelas, regras da carga e scripts do banco -->
+  <ItemGroup>
+    <Content Update="ligacao.json;carga.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Include="../../../sql/postgres/*.sql" Link="sql/%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

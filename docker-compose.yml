@@ -22,7 +22,6 @@ services:
     ports:
       - "8080:8080"
     environment:
-      DB_TIPO: postgres
       DB_URL: postgres://comissoes:troque-esta-senha@banco:5432/comissoes
       SEGREDO_SESSAO: troque-por-um-texto-longo-e-aleatorio
       MODULOS: COM

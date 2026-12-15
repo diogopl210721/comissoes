@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Testes do backend. Rodar: dotnet run (nesta pasta)
+       Sem bibliotecas externas (roda mesmo sem acesso ao NuGet); cada teste é um método [Teste]. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AlvoDotnet Condition="'$(AlvoDotnet)' == ''">net9.0</AlvoDotnet>
+    <TargetFramework>$(AlvoDotnet)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+    <ProjectReference Include="../../src/ConsigazComissoes.Api/ConsigazComissoes.Api.csproj" />
+  </ItemGroup>
+</Project>

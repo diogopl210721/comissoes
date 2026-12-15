@@ -4,10 +4,12 @@ Este guia mostra como colocar a plataforma no banco e na hospedagem da Consigaz.
 
 ## 0. Ligar em 4 passos
 
-1. **Instalar:** Docker (`docker build` com o `Dockerfile` do pacote) ou Node.js 20 (`cd server && npm ci && npm start`). O site já vem gerado.
-2. **Preencher as variáveis** do servidor (modelo em `server/.env.exemplo`): `DB_TIPO`, `DB_URL`, `SEGREDO_SESSAO` e, para o login sem senha, `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` e `URL_PUBLICA`.
-3. **Dizer onde está cada dado** em `server/ligacao.json` (seção 1b). Para o que vem do Datasul, ligar a carga automática (seção 1d): `ETL_AUTOMATICO=1` e as três conexões ODBC só de leitura.
-4. **Ligar o serviço.** Na partida o servidor:
+Tecnologia no padrão da TI: **backend .NET 9 (C#)**, **frontend Next.js 16 (TypeScript)** e **PostgreSQL**. O frontend é gerado como site estático e entregue pelo próprio backend: um único serviço.
+
+1. **Instalar:** `docker build` com o `Dockerfile` (roda os testes, gera o site e publica o .NET) ou `dotnet publish backend/src/ConsigazComissoes.Api -c Release` com o site de `frontend/out` na pasta `wwwroot`.
+2. **Preencher as variáveis** do serviço (modelo em `backend/.env.exemplo`): `DB_URL`, `SEGREDO_SESSAO` e, para o login sem senha, `MS_TENANT_ID`, `MS_CLIENT_ID`, `MS_CLIENT_SECRET` e `URL_PUBLICA`.
+3. **Dizer onde está cada dado** em `ligacao.json` (seção 1b). Para o Datasul, ligar a carga automática (seção 1d): `ETL_AUTOMATICO=1` e a fonte (`DATASUL_FONTE=api` com a API de integração da TI, ou `odbc`).
+4. **Ligar o serviço.** Na partida o backend:
    - cria o que faltar das tabelas da plataforma (`PREPARAR_BANCO=1`, padrão; `completo` cria também as de entrada);
    - começa a ler o Datasul de hora em hora e a carregar a planilha de Licitações que estiver na pasta combinada;
    - mostra, em **Integrações** (login do administrador) ou em `GET /api/diagnostico`, a situação de cada tabela: ok, erro (com a mensagem do banco) ou não ligada.
@@ -27,19 +29,20 @@ Uma tabela com problema não derruba as outras: ela aparece como erro no diagnó
 
 | Peça | O que é | Onde está |
 |---|---|---|
-| Site | Um único `index.html`, gerado por `npm run build`. Pode ser servido por qualquer servidor web (IIS, Nginx, Apache) ou pelo próprio servidor de referência | `dist/` |
-| Configuração | `config.json` ao lado do `index.html`. A TI edita esse arquivo sem gerar o site de novo | `public/config.json.exemplo` |
-| API | Quatro rotas: `/saude`, `/dataset`, `/eventos` e `/login` | `docs/api.yaml` |
-| Servidor de referência | Implementação pronta da API em Node.js 20, compatível com PostgreSQL e SQL Server | `server/` |
-| Contrato de dados | Tabelas de entrada que a TI alimenta | `sql/postgres`, `sql/sqlserver`, `docs/Contrato de dados - Consigaz Comissões.xlsx` |
-| Motor de cálculo | Regras de comissão em TypeScript puro (Comercial, Pós-Vendas, Revenda e Licitações), com testes automáticos e casos reais | `src/engine/` |
-| Carga do Datasul | Leitura só de leitura do TOTVS Datasul por ODBC, agendada dentro do servidor | `server/etl/` |
+| Frontend | Next.js 16 + React 19 + TypeScript. Gerado como site estático (`npm run build` cria `frontend/out`) | `frontend/` |
+| Motor de cálculo | Regras de comissão em TypeScript (Comercial, Pós-Vendas, Revenda e Licitações), com 67 testes e casos reais | `frontend/src/engine/` |
+| Backend | .NET 9 (C#, ASP.NET Core): API, login, sessão, permissões, escopo por perfil, carga automática | `backend/src/ConsigazComissoes.Api/` |
+| Testes do backend | 35 testes (escopo, permissões, senha, sessão, carga do Datasul e do RH) | `backend/tests/` |
+| Configuração do site | `config.json` ao lado do `index.html` (o backend gera um padrão se não houver) | `frontend/public/config.json.exemplo` |
+| API | Rotas em `/api` | `docs/api.yaml` |
+| Contrato de dados | Tabelas de entrada | `sql/postgres`, `docs/Contrato de dados - Consigaz Comissões.xlsx` |
+| Carga do Datasul | Somente leitura, por API da TI, ODBC ou arquivo; agendada dentro do backend | `backend/src/ConsigazComissoes.Api/Carga/`, `backend/CARGA-DATASUL.md` |
 
 O motor de cálculo não sabe de onde vêm os dados. Para trocar o simulador pelos dados reais, basta alimentar as tabelas de entrada e mudar o `config.json`. As regras, as telas e os relatórios continuam os mesmos.
 
 ## 1b. Ligar no banco: só os endereços
 
-O servidor lê cada informação do lugar indicado em **`server/ligacao.json`**. Para ligar na base da Consigaz, basta trocar o lado direito de cada linha pelo nome da tabela ou view de vocês:
+O servidor lê cada informação do lugar indicado em **`ligacao.json`**. Para ligar na base da Consigaz, basta trocar o lado direito de cada linha pelo nome da tabela ou view de vocês:
 
 ```json
 "tabelas": { "ordens_servico": "totvs.vw_esos0301", "captacoes": "sf.vw_clientes_captados" },
@@ -48,29 +51,29 @@ O servidor lê cada informação do lugar indicado em **`server/ligacao.json`**.
 
 - Em `colunas`, informe só as colunas cujo nome for diferente: o nome esperado fica à esquerda e o nome na base de vocês, à direita.
 - Deixe `""` no que ainda não existe; a plataforma segue sem essa informação.
-- A conexão com o banco fica nas variáveis do servidor: `DB_TIPO` e `DB_URL`.
+- A conexão com o banco fica na variável do servidor `DB_URL` (PostgreSQL).
 - Depois de trocar, reinicie o servidor. Não é preciso mudar nenhum código.
 
 Os nomes esperados de cada coluna estão no contrato de dados. A opção de criar as tabelas do schema `entrada` (item 2) continua valendo para quem preferir copiar os dados.
 
 ## 1d. Carga automática do Datasul e das planilhas
 
-O servidor tem a carga embutida (`server/etl/`, detalhes em `server/etl/LEIA-ME.md`). Com `ETL_AUTOMATICO=1`:
+O servidor tem a carga embutida (`Carga/`, detalhes em `backend/CARGA-DATASUL.md`). Com `ETL_AUTOMATICO=1`:
 
 | O quê | De onde | Para onde | Quando |
 |---|---|---|---|
-| Pessoas, bases, equipes e representantes | Datasul `ext-repres`, `repres`, `estabelec` (ODBC, só leitura) | `entrada.profissionais`, `bases`, `equipes`, `representantes`, `regionais` | A cada `ETL_INTERVALO_MINUTOS` (padrão 60) |
+| Pessoas, bases, equipes e representantes | Datasul `ext-repres`, `repres`, `estabelec` (API da TI ou ODBC, só leitura) | `entrada.profissionais`, `bases`, `equipes`, `representantes`, `regionais` | A cada `ETL_INTERVALO_MINUTOS` (padrão 60) |
 | Vendas da Revenda (relatório ESFT0015) | Datasul `it-nota-fisc` + `nota-fiscal` | `entrada.vendas_revenda` | Mês corrente a cada rodada; nos dias 1 a 10 também o mês anterior |
 | Ordens de serviço (ESOS0301) concluídas no mês | Datasul `es-ord-servico` + `es-it-ordem-servico` (ems2esp), descrição do item em `item` e representante do cliente em `emitente` (mgcad) | `entrada.ordens_servico` | Mesmo calendário das vendas |
 | Acordos (ESOS0306) ligados a essas OS | Datasul `es-acordo-comercial-servico` (ems2esp) | `entrada.acordos` | Mesmo calendário |
 | Quem está ativo, matrícula e e-mail | Quadro RH da folha (.xlsx) ou lista do RH (.csv) em `ETL_LISTA_RH` | entra na carga das pessoas | A cada rodada |
 | Contratos de Licitações | Planilha mensal (.xlsx) na pasta `ETL_PASTA_LICITACAO` | `entrada.licitacao_mes` e `licitacao_contratos` | Quando um arquivo novo ou alterado aparece na pasta |
 
-Requisitos: driver ODBC do OpenEdge (Progress/DataDirect) instalado no servidor, `npm i odbc` na pasta `server` e um DSN por banco lógico (`DATASUL_ODBC_MGCAD`, `DATASUL_ODBC_EMS2ESP`, `DATASUL_ODBC_EMS2MOV`) com usuário só de leitura. As consultas são somente SELECT (a carga recusa qualquer outro comando) e as colunas foram conferidas no catálogo do Datasul em 09/12/2026.
+Fonte do Datasul (`DATASUL_FONTE`): **api** (recomendado pela TI) recebe `{nome, banco, sql}` em `DATASUL_API_URL` com `DATASUL_API_TOKEN` e devolve as linhas; **odbc** usa o driver do OpenEdge (Progress/DataDirect) no servidor e um DSN por banco lógico (`DATASUL_ODBC_MGCAD`, `DATASUL_ODBC_EMS2ESP`, `DATASUL_ODBC_EMS2MOV`) com usuário só de leitura. As consultas são somente SELECT (a carga recusa qualquer outro comando) e as colunas foram conferidas no catálogo do Datasul em 09/12/2026.
 
 Situações conferidas no fonte do Datasul: OS 7 = Atendida, 16 = Executada, 10 = Cancelada; acordo 1 = Não efetivada, 2 = Normal, 3 = Cancelada. Acordo só conta como **Atendido** quando está Normal e a OS dele foi atendida (a data é a da conclusão da OS). Continuam com a TI (Salesforce ou tabela): captações, ocorrências, peças e o faturamento/lucro bruto do Pós-Vendas.
 
-O que o Datasul não tem e entra por tabela ou pela tela de importação do administrador: regionais (em `server/etl/config.json`), matriz de metas e margem da Controladoria da Revenda (`revenda_metas`), equipe da Revenda (`revenda_equipe`), metas individuais (`revenda_metas_consultor`), lançamentos do supervisor (`revenda_lancamentos`), equipe de Licitações (`licitacao_equipe`) e o DSR por localidade (`dsr_localidade`).
+O que o Datasul não tem e entra por tabela ou pela tela de importação do administrador: regionais (em `carga.json`), matriz de metas e margem da Controladoria da Revenda (`revenda_metas`), equipe da Revenda (`revenda_equipe`), metas individuais (`revenda_metas_consultor`), lançamentos do supervisor (`revenda_lancamentos`), equipe de Licitações (`licitacao_equipe`) e o DSR por localidade (`dsr_localidade`).
 
 ## 1c. A "foto" de cada leitura (staging imutável, especificação §3.2)
 
@@ -105,7 +108,7 @@ Os dados de origem mudam depois do fechamento: uma OS é corrigida, a data de um
 
 ## 2. O que a TI precisa fazer
 
-1. **Banco:** executar `sql/postgres/01_entrada.sql` e `02_plataforma.sql`, ou as versões em `sql/sqlserver/`.
+1. **Banco:** executar `sql/postgres/01_entrada.sql` e `02_plataforma.sql` (ou deixar o backend criar na partida).
 2. **Carga:** alimentar as tabelas do schema `entrada` a partir do Salesforce, do TOTVS e do RH, por view, ETL, API ou arquivo agendado. As regras de frequência, histórico e chaves de ligação estão na aba "Regras de carga" do contrato de dados. Para testar antes da carga real, use `sql/exemplo/03_carga_exemplo.sql` (só PostgreSQL) ou os CSV de `integracao/exemplo-csv/`, que têm dados fictícios.
 3. **Usuário de banco da plataforma:** SELECT no schema `entrada`; SELECT e INSERT em `plataforma.eventos`; SELECT, INSERT e DELETE em `plataforma.cargas`; SELECT em `plataforma.usuarios`. Com a carga automática ligada, também INSERT, UPDATE e DELETE nas tabelas de `entrada` que ela grava. Com `PREPARAR_BANCO=1`, permissão de criar tabelas (ou a TI roda os scripts uma vez e usa `PREPARAR_BANCO=0`).
 4. **API e site:** escolher uma das opções abaixo.
@@ -121,26 +124,28 @@ Os dados de origem mudam depois do fechamento: uma OS é corrigida, a data de um
 ```
 docker build -t consigaz-performance .
 docker run -d -p 8080:8080 \
-  -e DB_TIPO=postgres -e DB_URL="postgres://usuario:senha@servidor:5432/comissoes" \
+  -e DB_URL="postgres://usuario:senha@servidor:5432/comissoes" \
   -e SEGREDO_SESSAO="texto-longo-aleatorio" consigaz-performance
 ```
 
 Para subir uma homologação completa, com o banco e os dados de exemplo, use `docker compose up -d` e abra http://localhost:8080.
 
-**B. Servidor Windows ou Linux com Node.js 20**
+**B. Servidor Windows ou Linux com .NET 9**
 
 ```
-npm ci && npm test && npm run build          # gera dist/
-cd server && npm install --omit=dev
-copie .env.exemplo para as variáveis do serviço e ajuste DB_TIPO, DB_URL, SEGREDO_SESSAO
-node index.js                                # ou como serviço (NSSM no Windows, systemd no Linux, PM2)
+cd frontend && npm ci && npm test && npm run build                  # gera frontend/out
+cd ../backend && dotnet run --project tests/ConsigazComissoes.Testes  # testes
+dotnet publish src/ConsigazComissoes.Api -c Release -o /srv/comissoes
+copie frontend/out para /srv/comissoes/wwwroot
+ajuste as variáveis de backend/.env.exemplo no serviço (DB_URL, SEGREDO_SESSAO...)
+dotnet /srv/comissoes/ConsigazComissoes.Api.dll    # como serviço: IIS (ASP.NET Core Module), systemd ou ECS
 ```
 
-Para usar o IIS na frente, configure um proxy reverso (URL Rewrite + ARR) para a porta do Node.
+Na AWS: imagem do `Dockerfile` no ECS/Fargate (ou EC2) e PostgreSQL no RDS, região sa-east-1.
 
 **C. Outra tecnologia (.NET, Java etc.)**
 
-Sirva a pasta `dist/` como site estático e implemente as quatro rotas de `docs/api.yaml` no padrão da TI. O arquivo `server/dataset.js` mostra o mapeamento campo a campo das tabelas para o JSON.
+Sirva a pasta `frontend/out` como site estático e implemente as quatro rotas de `docs/api.yaml` no padrão da TI. O arquivo `Dados/Dataset.cs` mostra o mapeamento campo a campo das tabelas para o JSON.
 
 ## 4. `config.json` em produção
 
@@ -185,12 +190,12 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 
 **Outras formas (contingência ou homologação):**
 
-- **Senha local:** `node server/criar-usuario.js <matrícula> <login> <senha>` grava em `plataforma.usuarios` com hash scrypt. Serve para homologação.
+- **Senha local:** `dotnet ConsigazComissoes.Api.dll usuario <matrícula> <login> <senha>` grava em `plataforma.usuarios` com hash scrypt. Serve para homologação.
 - **SSO por cabeçalho:** com o site atrás do IIS (autenticação Windows), do Azure App Service ou de um proxy de SSO, defina `CABECALHO_SSO` com o nome do cabeçalho que traz o e-mail. A plataforma encontra a matrícula pelo e-mail no cadastro (`profissionais`, conforme o `ligacao.json`). **Atenção:** só use com o servidor acessível exclusivamente pelo proxy, que deve sobrescrever esse cabeçalho; se alguém chegar direto ao servidor, poderia enviá-lo por conta própria.
 - **Perfis:** saem do campo `cargo` de `entrada.profissionais` (consultor, supervisor, regional, gg, presidente, admin). As telas e os menus de cada perfil já estão prontos.
 - **Sessão:** cookie HttpOnly e SameSite assinado (HMAC-SHA256), com validade de 12 horas conferida no servidor. `SEGREDO_SESSAO` é obrigatório em produção (32+ caracteres aleatórios).
 - **Acesso à API:** tudo em `/api` exige sessão, menos `/saude`, `/login` e o login Microsoft. Profissional desligado no cadastro perde o acesso na hora, mesmo com sessão aberta.
-- **Quem pode o quê (conferido no servidor, em `server/permissoes.js`):**
+- **Quem pode o quê (conferido no servidor, em `Regras/Permissoes.cs`):**
 
 | Ação | Quem pode |
 |---|---|
@@ -212,7 +217,7 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 | Item | Situação |
 |---|---|
 | Rede | Manter a plataforma na rede interna ou atrás do SSO corporativo |
-| Filtro no servidor | **Feito (v1.11).** `server/escopo.js` recorta `/api/dataset` e `/api/eventos` pela sessão: presidente, gerente geral e ADM recebem tudo; gerente regional, só a própria regional; supervisor e consultor, só a própria base; Licitações, só quem está na equipe. E-mail de colegas não vai. Ajustes e contestações de colegas não vão para o consultor |
+| Filtro no servidor | **Feito (v1.11).** `Regras/Escopo.cs` recorta `/api/dataset` e `/api/eventos` pela sessão: presidente, gerente geral e ADM recebem tudo; gerente regional, só a própria regional; supervisor e consultor, só a própria base; Licitações, só quem está na equipe. E-mail de colegas não vai. Ajustes e contestações de colegas não vão para o consultor |
 | Cabeçalhos | **Feito.** CSP restrita (só o próprio servidor), HSTS com HTTPS, `X-Frame-Options: DENY`, `nosniff`. POST só com JSON e da mesma origem (CSRF) |
 | SSO por cabeçalho | **Feito.** `CABECALHO_SSO` só é aceito vindo dos IPs de `SSO_PROXY_IPS` (padrão: a própria máquina); direto da internet o cabeçalho é ignorado |
 | Login | Senha com scrypt, limite de tentativas por usuário e IP, mesma resposta para usuário inexistente; sessão em cookie HttpOnly assinado (HMAC) de 12 h, conferida a cada pedido, inclusive se a pessoa foi desligada |
@@ -229,4 +234,4 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 3. Rode um mês já fechado, compare com o que foi pago e trate as diferenças. A tela de Exceções mostra os motivos.
 4. Um supervisor aprova num aparelho e o painel do presidente atualiza em até `intervaloSegundos` segundos.
 
-Esse fluxo foi testado de ponta a ponta com PostgreSQL 16, o servidor de referência e a carga de exemplo. A variante SQL Server usa os mesmos comandos, adaptados para T-SQL, e deve ser validada na homologação da TI.
+Esse fluxo foi testado de ponta a ponta com PostgreSQL 16. Na migração para .NET, todas as respostas da API (login, dados por perfil, eventos, permissões) e a carga do Datasul e de Licitações foram comparadas com a versão anterior, linha a linha: idênticas.

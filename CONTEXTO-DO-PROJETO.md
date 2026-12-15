@@ -207,3 +207,11 @@ Rodado o motor da Revenda com as vendas reais de Canoas (Datasul, só leitura, 9
 
 ### v1.17 (10/12/2026)
 Todas as consultas da carga automática foram rodadas no Datasul real. A das ordens de serviço travava após 1.450 linhas (endereço maior que a largura da coluna); texto livre agora vai com SUBSTR. Conferido: OS de nov/2026 em Araucária e Canoas leem inteiras (4.684 linhas).
+
+### v2.0 (15/12/2026) · migração para o padrão da TI
+Pedido do Ali (diretor da TI, reunião de 14/12): backend em .NET 9, frontend em Next.js, banco PostgreSQL, leitura por API.
+- **Frontend:** `frontend/` em Next.js 16 + React 19, gerado como site estático (`frontend/out`). Telas e motor de cálculo em TypeScript foram mantidos (67 testes). Pasta `src/pages` virou `src/telas` (o Next.js reserva "pages").
+- **Backend:** `backend/` em .NET 9 (C#). API, login local (senhas antigas continuam valendo: mesmo scrypt), login Microsoft, sessão (cookies antigos continuam válidos), permissões, escopo por perfil, foto de cada carga, carga automática do Datasul (fontes `api`, `odbc` e `arquivo`), RH por arquivo ou API, planilha de Licitações. 35 testes.
+- **Comparação com a versão anterior (Node):** mesmas respostas em todas as rotas para admin, presidente, consultor e analista (login, dataset por perfil, eventos, permissões, CSRF, sessão) e mesmas tabelas gravadas pela carga do Datasul e de Licitações. As telas foram abertas em computador e celular com todos esses perfis, sem erro.
+- Removidos: servidor Node (`server/`) e o suporte a SQL Server (a TI escolheu PostgreSQL).
+- Pendente: contrato final da API de integração da TI (`FonteApi` usa um contrato provisório) e da API do RH.
