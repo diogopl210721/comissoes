@@ -15,7 +15,8 @@ public sealed class Microsoft(IHttpClientFactory http)
     private static readonly string Segredo = Configuracao.Env("MS_CLIENT_SECRET") ?? "";
     private static readonly string UrlPublica = (Configuracao.Env("URL_PUBLICA") ?? "").TrimEnd('/');
 
-    public static bool Ativo => Tenant != "" && Cliente != "" && Segredo != "" && UrlPublica != "";
+    // Tenant fixo da Consigaz: "common"/"organizations" aceitariam contas de qualquer empresa.
+    public static bool Ativo => Tenant != "" && Tenant is not ("common" or "organizations" or "consumers") && Cliente != "" && Segredo != "" && UrlPublica != "";
     private static string Retorno => $"{UrlPublica}/api/entrar/microsoft/retorno";
 
     public static (string url, string state, string nonce) Inicio()
@@ -51,11 +52,13 @@ public sealed class Microsoft(IHttpClientFactory http)
         var c = JsonDocument.Parse(Encoding.UTF8.GetString(Convert.FromBase64String(parte))).RootElement;
         if (Campo(c, "aud") != Cliente) throw new InvalidOperationException("Token emitido para outro aplicativo");
         var tid = Campo(c, "tid");
-        if (Tenant != "common" && Tenant != "organizations" && tid is not null && tid != Tenant) throw new InvalidOperationException("Conta de outra empresa");
+        if (tid != Tenant) throw new InvalidOperationException("Conta de outra empresa");
+        if (Campo(c, "iss") is { } iss && !iss.Contains(Tenant, StringComparison.OrdinalIgnoreCase)) throw new InvalidOperationException("Emissor do token inesperado");
         if (nonceEsperado is not null && Campo(c, "nonce") != nonceEsperado) throw new InvalidOperationException("Login expirado: tente de novo");
         if (c.TryGetProperty("exp", out var exp) && exp.TryGetInt64(out var e) && e * 1000 < DateTimeOffset.UtcNow.ToUnixTimeMilliseconds())
             throw new InvalidOperationException("Login expirado: tente de novo");
-        var email = (Campo(c, "email") ?? Campo(c, "preferred_username") ?? Campo(c, "upn") ?? "").ToLowerInvariant();
+        // preferred_username/upn são do diretório da empresa; o claim "email" pode ser editado pelo usuário (ataque nOAuth).
+        var email = (Campo(c, "preferred_username") ?? Campo(c, "upn") ?? "").ToLowerInvariant();
         if (email == "") throw new InvalidOperationException("A Microsoft não informou o e-mail");
         return email;
     }

@@ -67,7 +67,8 @@ public sealed class LimiteLogin
     {
         var agora = DateTime.UtcNow;
         _t.AddOrUpdate(chave, _ => (agora, 1), (_, t) => agora - t.ini > Janela ? (agora, 1) : (t.ini, t.n + 1));
-        if (_t.Count > 10000) _t.Clear();
+        // Nunca zera tudo (um atacante enchendo a tabela apagaria o contador da conta que ele ataca): só tira o vencido.
+        if (_t.Count > 10000) foreach (var kv in _t) if (agora - kv.Value.ini > Janela) _t.TryRemove(kv.Key, out _);
     }
 
     public void Limpar(string chave) => _t.TryRemove(chave, out _);

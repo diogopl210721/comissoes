@@ -22,16 +22,18 @@ export interface Config {
   faixa: string;
 }
 
+// Padrão SEGURO: dados reais pela API, login validado pelo servidor. O site de demonstração (GitHub Pages)
+// liga o simulador com um config.json próprio, gerado na publicação (.github/workflows/deploy.yml).
 export const CONFIG: Config = {
-  fonte: 'simulador',
-  apiUrl: '/api',
-  aoVivo: 'supabase',
+  fonte: 'api',
+  apiUrl: './api',
+  aoVivo: 'api',
   supabase: { url: 'https://kwadhzmdaakxkztggigm.supabase.co', chave: 'sb_publishable_8kEj3zY3ebOMZDYutUBv5A_wbLELNIM' },
   intervaloSegundos: 5,
   hoje: '',
   modulos: ['COM', 'PV'],
-  login: 'demo',
-  faixa: 'AMBIENTE DE SIMULAÇÃO · dados 100% fictícios · Salesforce e TOTVS simulados · data simulada 30/11/2026',
+  login: 'api',
+  faixa: '',
 };
 
 export let DATASET_EXTERNO: Dataset | null = null;

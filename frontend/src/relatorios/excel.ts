@@ -1,4 +1,5 @@
 import { urlImagem } from '../imagem';
+import { semFormula } from '../ui/ui';
 import { CONFIG } from '../config';
 // Relatórios em Excel com identidade Consigaz: logo, cabeçalho, formatos de moeda,
 // totais por fórmula, filtros e painéis congelados.
@@ -93,7 +94,7 @@ export async function gerarExcel(arquivo: string, abas: Aba[], meta: { geradoPor
       row.height = 18;
       l.forEach((v, i) => {
         const c = a.colunas[i]; const cell = row.getCell(i + 1);
-        cell.value = c?.tipo === 'data' && typeof v === 'string' ? (v ? new Date(v + 'T12:00:00') : null) : (v === '' ? null : (v as any));
+        cell.value = c?.tipo === 'data' && typeof v === 'string' ? (v ? new Date(v + 'T12:00:00') : null) : (v === '' ? null : typeof v === 'string' ? semFormula(v) : (v as any));
         cell.numFmt = FMT[c?.tipo ?? 'txt'];
         cell.font = { name: 'Arial', size: 9, color: { argb: TEXTO } };
         cell.alignment = { vertical: 'middle', horizontal: c?.tipo && c.tipo !== 'txt' ? 'right' : 'left', indent: 1 };

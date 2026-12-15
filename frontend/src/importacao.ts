@@ -107,6 +107,8 @@ async function lerExcel(buf: ArrayBuffer): Promise<string[][]> {
 export interface ResultadoLeitura { ok: boolean; faltando: string[]; registros: any[]; erros: string[]; colunas: string[] }
 
 export async function lerArquivo(arq: File, def: DefImport): Promise<ResultadoLeitura> {
+  // Arquivo grande demais (ou compactado de forma maliciosa) travaria a aba: recusa antes de ler.
+  if (arq.size > 10 * 1024 * 1024) return { ok: false, faltando: [], registros: [], erros: ['Arquivo maior que 10 MB: divida em partes'], colunas: [] };
   const tab = /\.xlsx$/i.test(arq.name) ? await lerExcel(await arq.arrayBuffer()) : lerCSV(await arq.text());
   if (!tab.length) return { ok: false, faltando: [], registros: [], erros: ['Arquivo vazio'], colunas: [] };
   const cab = tab[0].map(normCol);

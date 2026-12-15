@@ -189,9 +189,13 @@ export function Avatar({ nome, tam = 32, cor }: { nome: string; tam?: number; co
   return <span className={cx('inline-flex items-center justify-center rounded-full font-semibold shrink-0', cor ?? 'bg-crm-100 text-crm-700')} style={{ width: tam, height: tam, fontSize: tam * 0.38 }}>{ini}</span>;
 }
 
+/** Texto que o Excel leria como fórmula (=, +, -, @, tab, enter) ganha um apóstrofo na frente: um nome vindo
+ *  do TOTVS ou de planilha importada não executa nada no computador de quem abre o arquivo. */
+export const semFormula = (s: string) => (/^[=+\-@\t\r]/.test(s) ? `'${s}` : s);
+
 export function baixarCSV(nome: string, linhas: (string | number)[][]) {
   const csv = '﻿' + linhas.map(l => l.map(c => {
-    const s = typeof c === 'number' ? c.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false }) : String(c ?? '');
+    const s = typeof c === 'number' ? c.toLocaleString('pt-BR', { maximumFractionDigits: 2, useGrouping: false }) : semFormula(String(c ?? ''));
     return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }).join(';')).join('\n');
   const a = document.createElement('a');

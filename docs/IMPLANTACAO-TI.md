@@ -235,3 +235,10 @@ As permissões são as padrão do registro (`openid`, `profile`, `email`). A pla
 4. Um supervisor aprova num aparelho e o painel do presidente atualiza em até `intervaloSegundos` segundos.
 
 Esse fluxo foi testado de ponta a ponta com PostgreSQL 16. Na migração para .NET, todas as respostas da API (login, dados por perfil, eventos, permissões) e a carga do Datasul e de Licitações foram comparadas com a versão anterior, linha a linha: idênticas.
+
+## Segurança (v2.2)
+- `SEGREDO_SESSAO` com menos de 32 caracteres (ou o texto de exemplo): o servidor não sobe.
+- `SSO_PROXY_IPS`: só os IPs do proxy. O proxy deve apagar/sobrescrever o cabeçalho de SSO vindo do usuário. Recomendado `SSO_SEGREDO_PROXY`.
+- Login Microsoft: `MICROSOFT_TENANT` = ID do tenant da Consigaz; o e-mail vem do `preferred_username`/`upn`.
+- Limites: 60 ações por minuto por pessoa; evento até 20 KB; planilha até 50 MB descompactada.
+- Supervisor e regional só lançam ajuste, contestam e respondem contestação da própria equipe/regional.

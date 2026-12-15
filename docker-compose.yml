@@ -1,5 +1,5 @@
 # Ambiente completo de homologação: banco PostgreSQL + plataforma.
-# docker compose up -d  →  http://localhost:8080
+# Crie um .env com POSTGRES_PASSWORD e SEGREDO_SESSAO e rode: docker compose up -d  →  http://localhost:8080
 # Na primeira subida o banco é criado com os scripts de sql/postgres e a carga de exemplo (dados fictícios).
 services:
   banco:
@@ -7,7 +7,7 @@ services:
     environment:
       POSTGRES_DB: comissoes
       POSTGRES_USER: comissoes
-      POSTGRES_PASSWORD: troque-esta-senha
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no arquivo .env}
     volumes:
       - dados:/var/lib/postgresql/data
       - ./sql/postgres/01_entrada.sql:/docker-entrypoint-initdb.d/01_entrada.sql:ro
@@ -20,10 +20,10 @@ services:
   plataforma:
     build: .
     ports:
-      - "8080:8080"
+      - "127.0.0.1:8080:8080"   # só nesta máquina; para a rede, coloque um proxy com HTTPS na frente
     environment:
-      DB_URL: postgres://comissoes:troque-esta-senha@banco:5432/comissoes
-      SEGREDO_SESSAO: troque-por-um-texto-longo-e-aleatorio
+      DB_URL: postgres://comissoes:${POSTGRES_PASSWORD}@banco:5432/comissoes
+      SEGREDO_SESSAO: ${SEGREDO_SESSAO:?defina SEGREDO_SESSAO (32+ caracteres aleatórios) no arquivo .env}
       MODULOS: COM
       DATA_REFERENCIA: "2026-11-30"
       FAIXA: "HOMOLOGAÇÃO · dados de exemplo"

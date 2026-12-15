@@ -18,7 +18,23 @@ public static class Permissoes
     private static JsonObject? EquipeDe(JsonObject ds, string? id) => Lista(ds, "equipes").FirstOrDefault(e => Txt(e, "id") == id);
     private static string? Valor(JsonNode? n) => n switch { null => null, JsonValue v when v.TryGetValue<string>(out var s) => s, _ => n.ToJsonString() };
 
-    public static string? Autorizar(string tipo, JsonObject? dados, JsonObject? quem, JsonObject ds)
+    /// <summary>Gestor responde pela pessoa? Admin e gerente geral: todos. Supervisor: a si e à equipe que supervisiona.
+    /// Regional: quem é da própria regional. Consultor: só a si mesmo.</summary>
+    public static bool Alcanca(JsonObject quem, string? alvoId, JsonObject ds)
+    {
+        var c = Txt(quem, "cargo"); var id = Txt(quem, "id");
+        if (c is "admin" or "gg") return true;
+        if (alvoId is null) return false;
+        if (alvoId == id) return true;
+        var alvo = Lista(ds, "profissionais").FirstOrDefault(p => Txt(p, "id") == alvoId);
+        if (alvo is null) return false;
+        if (c == "supervisor") return EquipeDe(ds, Txt(alvo, "equipeId")) is { } eq && Txt(eq, "supervisorId") == id;
+        if (c == "regional") return Txt(alvo, "regionalId") is { } r && r == Txt(quem, "regionalId");
+        return false;
+    }
+
+    /// <param name="profIdDaContestacao">Acha de quem é a contestação respondida (pelo uid gravado).</param>
+    public static string? Autorizar(string tipo, JsonObject? dados, JsonObject? quem, JsonObject ds, Func<string?, string?>? profIdDaContestacao = null)
     {
         if (quem is null) return "Usuário sem cadastro na plataforma";
         if (quem["desligado"] is JsonValue dv && dv.TryGetValue<bool>(out var desl) && desl) return "Usuário desligado: acesso bloqueado";
@@ -32,9 +48,9 @@ public static class Permissoes
         switch (tipo)
         {
             case "contestar":
-                // O consultor contesta só os próprios lançamentos; gestores podem registrar pela equipe.
+                // O consultor contesta só os próprios lançamentos; gestores registram só pela equipe deles.
                 if (c == "consultor" && Valor(d["profId"]) != id) return "Você só pode contestar os seus lançamentos";
-                return null;
+                return Alcanca(quem, Valor(d["profId"]), ds) ? null : "Fora da sua equipe";
 
             case "aprovacao":
             {
@@ -62,9 +78,17 @@ public static class Permissoes
                 return c == "supervisor" && eq is not null && Txt(eq, "supervisorId") == id ? null : "Só o supervisor da equipe informa as ocorrências";
             }
 
-            case "responderContestacao":
             case "ajuste":
-                return adm || (c is not null && Gestores.Contains(c)) ? null : "Somente gestores";
+                if (!(adm || (c is not null && Gestores.Contains(c)))) return "Somente gestores";
+                return Alcanca(quem, Valor(d["profId"]), ds) ? null : "Fora da sua equipe";
+
+            case "responderContestacao":
+            {
+                if (!(adm || (c is not null && Gestores.Contains(c)))) return "Somente gestores";
+                var dono = profIdDaContestacao?.Invoke(Valor(d["id"]));
+                if (dono is null) return adm ? null : "Contestação não encontrada";
+                return Alcanca(quem, dono, ds) ? null : "Fora da sua equipe";
+            }
 
             case "rh":
             case "confirmarPagamento":
@@ -79,6 +103,8 @@ public static class Permissoes
     public static JsonObject CarimbarAutor(string tipo, JsonObject? dados, JsonObject quem)
     {
         var d = (JsonObject?)dados?.DeepClone() ?? new JsonObject();
+        // autor e data vêm da sessão e do relógio do servidor, nunca do navegador
+        d.Remove("autor"); d.Remove("data");
         if (tipo == "aprovacao" && d["evento"] is JsonObject ev) ev["userId"] = Txt(quem, "id");
         return d;
     }

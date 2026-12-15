@@ -74,7 +74,14 @@ public static class Escopo
         var revEq = Lista(ds, "revendaEquipe").ToList();
         bool DaRevenda(JsonObject m) => revEq.Any(e => Tem(bases, Txt(e, "codEstabel")) && Txt(e, "codRep") == Txt(m, "codRep"));
 
-        var saida = (JsonObject)ds.DeepClone();
+        // Só sai o que foi filtrado aqui; uma chave nova no dataset não vaza sem passar por esta lista.
+        var saida = new JsonObject();
+        foreach (var k in new[] { "recipientes" }) if (ds[k] is not null) saida[k] = ds[k]!.DeepClone();
+        var locais = Lista(ds, "profissionais").Where(p => Txt(p, "id") == id || (!string.IsNullOrEmpty(Txt(p, "baseId")) && bases.Contains(Txt(p, "baseId")!))).Select(p => Txt(p, "localidade")).OfType<string>().ToHashSet();
+        var basesNomes = Lista(ds, "bases").Where(b => Tem(bases, Txt(b, "id"))).SelectMany(b => new[] { $"{Txt(b, "nome")}-{Txt(b, "uf")}", Txt(b, "nome"), Txt(b, "id") }).OfType<string>().ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var dsr = new JsonObject();
+        if (ds["dsrLocalidade"] is JsonObject dl) foreach (var (k, v) in dl) if (locais.Contains(k) || basesNomes.Contains(k)) dsr[k] = v?.DeepClone();
+        saida["dsrLocalidade"] = dsr;
         saida["bases"] = Arr(Lista(ds, "bases").Where(b => Tem(bases, Txt(b, "id")) || Txt(b, "id") == baseQuem));
         saida["regionais"] = Arr(Lista(ds, "regionais").Where(r => Txt(r, "id") == regQuem || Lista(ds, "bases").Any(b => Tem(bases, Txt(b, "id")) && Txt(b, "regionalId") == Txt(r, "id"))));
         saida["equipes"] = Arr(eqs.Where(e => Tem(equipes, Txt(e, "id"))));
@@ -96,7 +103,9 @@ public static class Escopo
         saida["ocorrenciasSup"] = PorChave("ocorrenciasSup", equipes);
         saida["posicoesMes"] = PorChave("posicoesMes", equipes);
         saida["transferenciasEquipe"] = Arr(Lista(ds, "transferenciasEquipe").Where(t => Tem(ids, Txt(t, "profId"))));
-        saida["pagosHistoricos"] = Arr(Lista(ds, "pagosHistoricos").Where(p => string.IsNullOrEmpty(Txt(p, "codCliente")) || Tem(clientes, Txt(p, "codCliente"))));
+        var osVis = Lista(ds, "os").Where(DoRep).Select(o => Txt(o, "nr")).OfType<string>().ToHashSet();
+        var acVis = Lista(ds, "acordos").Where(DoRep).Select(a => Txt(a, "nr")).OfType<string>().ToHashSet();
+        saida["pagosHistoricos"] = Arr(Lista(ds, "pagosHistoricos").Where(p => Tem(clientes, Txt(p, "codCliente")) || Tem(osVis, Txt(p, "os")) || Tem(acVis, Txt(p, "acordo"))));
         saida["vendasRevenda"] = Arr(Lista(ds, "vendasRevenda").Where(x => Tem(bases, Txt(x, "codEstabel"))));
         saida["revendaEquipe"] = Arr(revEq.Where(e => Tem(bases, Txt(e, "codEstabel"))));
         saida["revendaMetas"] = Arr(Lista(ds, "revendaMetas").Where(m => Tem(bases, Txt(m, "codEstabel"))));
@@ -109,16 +118,27 @@ public static class Escopo
     }
 
     /// <summary>Eventos: quem não é gestor não recebe ajustes e contestações de colegas.</summary>
-    public static List<JsonObject> Eventos(List<JsonObject> linhas, JsonObject? quem)
+    /// <param name="equipesVisiveis">Equipes do escopo da pessoa: aprovações e ocorrências de outras equipes não vão.</param>
+    public static List<JsonObject> Eventos(List<JsonObject> linhas, JsonObject? quem, HashSet<string>? equipesVisiveis = null)
     {
         if (quem is null) return [];
         var cargo = Txt(quem, "cargo");
-        if ((cargo is not null && Tudo.Contains(cargo)) || cargo is "regional" or "supervisor") return linhas;
+        if (cargo is not null && Tudo.Contains(cargo)) return linhas;
         var id = Txt(quem, "id");
         static string? DadoTxt(JsonObject r, string k) => r["dados"] is JsonObject d && d[k] is JsonNode n ? (n is JsonValue v && v.TryGetValue<string>(out var s) ? s : n.ToJsonString()) : null;
+        bool EquipeOk(JsonObject r)
+        {
+            if (equipesVisiveis is null) return true;
+            var tipo = Txt(r, "tipo");
+            if (tipo == "aprovacao") { var p = (DadoTxt(r, "chave") ?? "").Split('|'); return p.Length > 1 && equipesVisiveis.Contains(p[1]); }
+            if (tipo == "informarOcorrencias") return DadoTxt(r, "equipeId") is { } e && equipesVisiveis.Contains(e);
+            return true;
+        }
+        if (cargo is "regional" or "supervisor") return linhas.Where(EquipeOk).ToList();
         var meus = linhas.Where(r => Txt(r, "tipo") == "contestar" && DadoTxt(r, "profId") == id).Select(r => Txt(r, "uid")).ToHashSet();
         return linhas.Where(r =>
         {
+            if (!EquipeOk(r)) return false;
             var tipo = Txt(r, "tipo");
             if (tipo is "ajuste" or "contestar") return DadoTxt(r, "profId") == id;
             if (tipo == "responderContestacao") return meus.Contains(DadoTxt(r, "id"));

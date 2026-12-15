@@ -63,7 +63,15 @@ public sealed partial class Xlsx
     public static Xlsx Abrir(string arquivo)
     {
         using var zip = ZipFile.OpenRead(arquivo);
-        XDocument? Ler(string caminho) { var e = zip.GetEntry(caminho); if (e is null) return null; using var s = e.Open(); return XDocument.Load(s); }
+        // Proteções: planilha descompactada acima de 50 MB, DTD (entidades) e mesclagens gigantes são recusadas.
+        XDocument? Ler(string caminho)
+        {
+            var e = zip.GetEntry(caminho); if (e is null) return null;
+            if (e.Length > 50_000_000) throw new InvalidDataException($"Planilha grande demais ({caminho})");
+            using var s = e.Open();
+            using var r = System.Xml.XmlReader.Create(s, new System.Xml.XmlReaderSettings { DtdProcessing = System.Xml.DtdProcessing.Prohibit, XmlResolver = null });
+            return XDocument.Load(r);
+        }
         XNamespace ns = "http://schemas.openxmlformats.org/spreadsheetml/2006/main";
         XNamespace nsr = "http://schemas.openxmlformats.org/officeDocument/2006/relationships";
 
@@ -96,6 +104,7 @@ public sealed partial class Xlsx
             foreach (var c in doc.Descendants(ns + "c"))
             {
                 var (l, col) = Endereco((string)c.Attribute("r")!);
+                if (l > 200_000 || col > 1_000) continue; // fora do tamanho de qualquer planilha de comissão
                 var t = (string?)c.Attribute("t");
                 var s = (int?)c.Attribute("s") ?? 0;
                 var v = c.Element(ns + "v")?.Value;
@@ -120,6 +129,7 @@ public sealed partial class Xlsx
             {
                 var partes = ((string)mc.Attribute("ref")!).Split(':');
                 var (l1, c1) = Endereco(partes[0]); var (l2, c2) = Endereco(partes[^1]);
+                if ((long)(l2 - l1 + 1) * (c2 - c1 + 1) > 10_000) continue; // mesclagem absurda: ignorada
                 for (var l = l1; l <= l2; l++) for (var c = c1; c <= c2; c++) if (l != l1 || c != c1) aba.Mestra[(l, c)] = (l1, c1);
             }
             x.Abas.Add(aba);

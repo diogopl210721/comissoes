@@ -83,24 +83,38 @@ async Task<JsonObject> Corpo(HttpContext ctx)
     if (string.IsNullOrWhiteSpace(t)) return new JsonObject();
     try { return JsonNode.Parse(t) as JsonObject ?? new JsonObject(); } catch (JsonException) { throw new ErroPedido("JSON inválido"); }
 }
-string Ip(HttpContext ctx) => ctx.Request.Headers["X-Forwarded-For"].ToString().Split(',')[0].Trim() is { Length: > 0 } f ? f : ctx.Connection.RemoteIpAddress?.ToString() ?? "";
+// X-Forwarded-For só vale vindo do proxy da TI (senão qualquer um troca de "IP" a cada tentativa de senha).
+string Ip(HttpContext ctx)
+{
+    var remoto = ctx.Connection.RemoteIpAddress?.ToString() ?? "";
+    return cfg.ProxiesSso.Contains(remoto) && ctx.Request.Headers["X-Forwarded-For"].ToString().Split(',')[^1].Trim() is { Length: > 0 } f ? f : remoto;
+}
 // O cabeçalho do SSO só vale vindo do proxy da TI (IIS/Nginx/ALB). Direto da internet, qualquer um o forjaria.
-bool ViaProxySso(HttpContext ctx) => cfg.ProxiesSso.Contains(ctx.Connection.RemoteIpAddress?.ToString() ?? "");
+bool ViaProxySso(HttpContext ctx) =>
+    cfg.ProxiesSso.Contains(ctx.Connection.RemoteIpAddress?.ToString() ?? "") &&
+    (cfg.SegredoProxySso is null || System.Security.Cryptography.CryptographicOperations.FixedTimeEquals(
+        System.Text.Encoding.UTF8.GetBytes(ctx.Request.Headers["X-Proxy-Token"].ToString()), System.Text.Encoding.UTF8.GetBytes(cfg.SegredoProxySso)));
 // Proteção contra requisição forjada (CSRF): POST só com JSON e, quando o navegador informa a origem, da mesma origem do site.
 bool OrigemOk(HttpRequest req)
 {
-    if (!(req.ContentType ?? "").Contains("application/json")) return false;
+    if (!global::Microsoft.Net.Http.Headers.MediaTypeHeaderValue.TryParse(req.ContentType, out var tipo) || !tipo.MediaType.Equals("application/json", StringComparison.OrdinalIgnoreCase)) return false;
     var origem = req.Headers.Origin.ToString();
-    if (origem == "") return true;
+    // Sem Origin: só aceita se o navegador disser que é do próprio site (ou se não for navegador)
+    if (origem == "") return req.Headers["Sec-Fetch-Site"].ToString() is "" or "same-origin" or "none";
     if (!Uri.TryCreate(origem, UriKind.Absolute, out var o)) return false;
     var host = o.IsDefaultPort ? o.Host : $"{o.Host}:{o.Port}";
     var publico = Uri.TryCreate(cfg.UrlPublica, UriKind.Absolute, out var p) ? (p.IsDefaultPort ? p.Host : $"{p.Host}:{p.Port}") : "";
-    return host == req.Host.Value || host == req.Headers["X-Forwarded-Host"].ToString() || (publico != "" && host == publico);
+    var hostProxy = cfg.ProxiesSso.Contains(req.HttpContext.Connection.RemoteIpAddress?.ToString() ?? "") ? req.Headers["X-Forwarded-Host"].ToString() : "";
+    return host == req.Host.Value || (hostProxy != "" && host == hostProxy) || (publico != "" && host == publico);
 }
 var publicas = new HashSet<string> { "/api/saude", "/api/login", "/api/entrar/microsoft", "/api/entrar/microsoft/retorno", "/api/sair", "/api/eu" };
 var tipoValido = new Regex("^[A-Za-z]{1,40}$");
 var reFoto = new Regex(@"^/api/cargas/(\d+)$");
 string Corta(string? s, int n) => s is null ? "" : s.Length > n ? s[..n] : s;
+(DateTime em, int ms) saude = (DateTime.MinValue, 0);
+var eventosPorPessoa = new System.Collections.Concurrent.ConcurrentDictionary<string, (DateTime ini, int n)>();
+// Sala de produção para todos; outras salas (homologação, testes) só o administrador.
+string SalaPermitida(string pedida, bool adm) => adm && System.Text.RegularExpressions.Regex.IsMatch(pedida, "^[a-z0-9-]{1,30}$") ? pedida : "producao";
 
 app.Use(async (ctx, next) =>
 {
@@ -113,8 +127,13 @@ app.Use(async (ctx, next) =>
     {
         if (p == "/api/saude")
         {
-            var t0 = DateTime.UtcNow; await banco.Consultar("select 1 as ok");
-            await Json(ctx, 200, new { ok = true, banco = "PostgreSQL", msBanco = (int)(DateTime.UtcNow - t0).TotalMilliseconds, versao = "2.0.0" }); return;
+            // pública: consulta o banco no máximo a cada 10 s (não serve para sobrecarregar o banco)
+            if (DateTime.UtcNow - saude.em > TimeSpan.FromSeconds(10))
+            {
+                var t0 = DateTime.UtcNow; await banco.Consultar("select 1 as ok");
+                saude = (DateTime.UtcNow, (int)(DateTime.UtcNow - t0).TotalMilliseconds);
+            }
+            await Json(ctx, 200, new { ok = true, banco = "PostgreSQL", msBanco = saude.ms, versao = "2.1.0" }); return;
         }
         if (metodo == "POST" && !OrigemOk(ctx.Request)) { await Json(ctx, 403, new { erro = "Pedido recusado" }); return; }
         var quemId = sessao.Ler(ctx.Request);
@@ -123,6 +142,7 @@ app.Use(async (ctx, next) =>
         var quem = protegida ? await plataforma.Profissional(quemId) : null;
         if (protegida && (quem is null || Plataforma.Desligado(quem))) { await Json(ctx, 403, new { erro = "Acesso bloqueado" }); return; }
         var adm = Escopo.Txt(quem, "cargo") == "admin";
+        ctx.Items["adm"] = adm;
 
         if (p == "/api/dataset" && metodo == "GET") { await Json(ctx, 200, (JsonNode?)Escopo.Dataset(await plataforma.Atual(), quem) ?? JsonValue.Create((string?)null)!); return; }
         if (p == "/api/cargas" && metodo == "GET")
@@ -135,14 +155,15 @@ app.Use(async (ctx, next) =>
         if (mFoto.Success && metodo == "GET")
         {
             if (!adm) { await Json(ctx, 403, new { erro = "Somente o administrador" }); return; }
-            var r = await banco.Consultar("select dados from plataforma.cargas where id = $1", long.Parse(mFoto.Groups[1].Value));
+            if (!long.TryParse(mFoto.Groups[1].Value, out var idFoto)) { await Json(ctx, 404, new { erro = "Carga não encontrada" }); return; }
+            var r = await banco.Consultar("select dados from plataforma.cargas where id = $1", idFoto);
             if (r.Count == 0) { await Json(ctx, 404, new { erro = "Carga não encontrada" }); return; }
             ctx.Response.ContentType = "application/json; charset=utf-8"; ctx.Response.Headers.CacheControl = "no-store";
             await ctx.Response.WriteAsync((string)r[0]["dados"]!); return;
         }
         if (p == "/api/eventos" && metodo == "GET")
         {
-            var sala = Corta(ctx.Request.Query["sala"].ToString() is { Length: > 0 } s ? s : "producao", 30);
+            var sala = SalaPermitida(ctx.Request.Query["sala"].ToString(), adm);
             var desde = long.TryParse(ctx.Request.Query["desde"], out var dd) && dd > 0 ? dd : 0;
             var linhas = await banco.Consultar("select id, uid, criado_em, tipo, dados, autor from plataforma.eventos where sala = $1 and id > $2 order by id", sala, desde);
             var evs = linhas.Select(r => new JsonObject
@@ -151,7 +172,9 @@ app.Use(async (ctx, next) =>
                 ["ts"] = (r["criado_em"] is DateTime dt ? dt.ToUniversalTime() : DateTime.UtcNow).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'"),
                 ["tipo"] = (string?)r["tipo"], ["dados"] = r["dados"] is string js ? JsonNode.Parse(js) : null, ["autor"] = (string?)r["autor"],
             }).ToList();
-            await Json(ctx, 200, new JsonArray(Escopo.Eventos(evs, quem).Select(x => (JsonNode)x).ToArray())); return;
+            var dsEu = Escopo.Dataset(await plataforma.Atual(), quem);
+            var equipesEu = dsEu is null ? null : Escopo.Lista(dsEu, "equipes").Select(e => Escopo.Txt(e, "id")).OfType<string>().ToHashSet();
+            await Json(ctx, 200, new JsonArray(Escopo.Eventos(evs, quem, equipesEu).Select(x => (JsonNode)x).ToArray())); return;
         }
         if (p == "/api/eventos" && metodo == "POST")
         {
@@ -161,9 +184,21 @@ app.Use(async (ctx, next) =>
             if (string.IsNullOrEmpty(uid) || uid == "false" || uid == "0" || tipo is null || !tipoValido.IsMatch(tipo)) { await Json(ctx, 400, new { erro = "Evento inválido" }); return; }
             if (e["dados"] is not null and not JsonObject) { await Json(ctx, 400, new { erro = "Evento inválido" }); return; }
             var dados = e["dados"] as JsonObject;
-            var recusa = Permissoes.Autorizar(tipo, dados, quem, await plataforma.Atual());
+            if (dados is not null && Dataset.Json(dados).Length > 20_000) { await Json(ctx, 400, new { erro = "Evento grande demais" }); return; }
+            // no máximo 60 eventos por minuto por pessoa (uma tela normal grava poucos)
+            var agora = DateTime.UtcNow; var idQuem = Escopo.Txt(quem, "id") ?? "";
+            var cont = eventosPorPessoa.AddOrUpdate(idQuem, _ => (agora, 1), (_, t) => agora - t.ini > TimeSpan.FromMinutes(1) ? (agora, 1) : (t.ini, t.n + 1));
+            if (cont.n > 60) { await Json(ctx, 429, new { erro = "Muitas ações em pouco tempo. Aguarde um minuto." }); return; }
+            async Task<string?> DonoDaContestacao(string? uidC)
+            {
+                if (uidC is null) return null;
+                var l = await banco.Consultar("select dados from plataforma.eventos where uid = $1 and tipo = 'contestar'", uidC);
+                return l.Count > 0 && l[0]["dados"] is string j && JsonNode.Parse(j)?["profId"] is JsonNode pn ? (pn is JsonValue pv && pv.TryGetValue<string>(out var ps) ? ps : pn.ToJsonString()) : null;
+            }
+            var donoC = tipo == "responderContestacao" ? await DonoDaContestacao(dados?["id"] is JsonValue iv ? iv.ToString() : null) : null;
+            var recusa = Permissoes.Autorizar(tipo, dados, quem, await plataforma.Atual(), _ => donoC);
             if (recusa is not null) { await Json(ctx, 403, new { erro = recusa }); return; }
-            var salaEv = Corta(e["sala"] is JsonValue sv && sv.ToString() is { Length: > 0 } ss ? ss : "producao", 30);
+            var salaEv = SalaPermitida(e["sala"] is JsonValue sv ? sv.ToString() : "", adm);
             var id = await banco.InserirEvento(salaEv, Corta(uid, 60), tipo, Dataset.Json(Permissoes.CarimbarAutor(tipo, dados, quem!)), Escopo.Txt(quem, "id"));
             await Json(ctx, 201, new { id }); return;
         }
@@ -207,11 +242,12 @@ app.Use(async (ctx, next) =>
             {
                 var partes = (ctx.Request.Cookies["cgp_ms"] ?? "").Split('.');
                 var q = ctx.Request.Query;
-                if (q["error"].ToString() != "") { Volta(q["error_description"].ToString() is { Length: > 0 } d ? d : "Login cancelado"); return; }
+                // mensagem fixa: o texto que veio no endereço não aparece na tela (evita mensagem falsa de terceiros)
+                if (q["error"].ToString() != "") { log.LogInformation("Login Microsoft recusado: {Erro}", Corta(q["error_description"].ToString(), 300)); Volta("Login cancelado ou recusado pela Microsoft"); return; }
                 if (partes.Length < 2 || partes[0] == "" || partes[0] != q["state"].ToString()) { Volta("Login expirado: tente de novo"); return; }
                 var email = await microsoft.Concluir(q["code"].ToString(), partes[1]);
                 var matricula = await plataforma.MatriculaPorEmail(email);
-                if (matricula is null) { Volta($"O e-mail {email} não está no cadastro do RH da plataforma"); return; }
+                if (matricula is null) { log.LogInformation("Login Microsoft sem cadastro: {Email}", email); Volta("Seu e-mail não está no cadastro da plataforma. Procure o administrador."); return; }
                 if (Plataforma.Desligado(await plataforma.Profissional(matricula))) { Volta("Usuário desligado: acesso bloqueado"); return; }
                 sessao.Gravar(ctx, matricula);
                 ctx.Response.Cookies.Delete("cgp_ms", new CookieOptions { Path = "/" });
@@ -241,7 +277,7 @@ app.Use(async (ctx, next) =>
     catch (Exception e)
     {
         log.LogError(e, "{Metodo} {Caminho}", metodo, p);
-        await Json(ctx, 500, new { erro = "Erro interno", detalhe = cfg.MostrarErros ? e.Message : null });
+        await Json(ctx, 500, new { erro = "Erro interno", detalhe = cfg.MostrarErros && ctx.Items["adm"] is true ? e.Message : null });
     }
 });
 
