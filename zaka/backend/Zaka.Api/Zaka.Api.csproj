@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+  <!-- Banco PostgreSQL (Npgsql) e leitura direta do Datasul por ODBC (opcional, quando a TI liberar o DSN). -->
+  <ItemGroup Condition="'$(SemPacotes)' != 'true'">
+    <PackageReference Include="Npgsql" Version="10.0.0" />
+    <PackageReference Include="System.Data.Odbc" Version="10.0.0" />
+  </ItemGroup>
+  <!-- Só para conferência local sem acesso ao NuGet: dotnet build -p:SemPacotes=true (usa o psql). -->
+  <PropertyGroup Condition="'$(SemPacotes)' == 'true'">
+    <DefineConstants>$(DefineConstants);SEM_PACOTES</DefineConstants>
+    <NuGetLockFilePath>obj/sem-pacotes.lock.json</NuGetLockFilePath>
+  </PropertyGroup>
+  <!-- Vão junto com a API: ligação das tabelas do TOTVS, regras da carga e scripts do banco. -->
+  <ItemGroup>
+    <Content Update="ligacao.json;carga.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+    <None Update="Sql/*.sql" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>
