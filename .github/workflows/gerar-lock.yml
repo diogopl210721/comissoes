@@ -1,0 +1,27 @@
+name: gerar-lock
+on:
+  push:
+    branches: [gerar-lock]
+permissions:
+  contents: write
+jobs:
+  lock:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - working-directory: zaka
+        run: |
+          rm -f backend/Zaka.Api/packages.lock.json tests/ExportSecurity/packages.lock.json
+          dotnet restore backend/Zaka.Api --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
+          dotnet restore tests/ExportSecurity --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
+          dotnet build backend/Zaka.Api --no-restore
+          dotnet restore tests/ExportSecurity --configfile NuGet.Config --locked-mode
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add zaka/backend/Zaka.Api/packages.lock.json zaka/tests/ExportSecurity/packages.lock.json
+          git commit -m "packages.lock.json gerado" || echo nada
+          git push
