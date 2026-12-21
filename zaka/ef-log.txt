@@ -1,0 +1,699 @@
+You can invoke the tool using the following command: dotnet-ef
+Tool 'dotnet-ef' (version '10.0.16') was successfully installed.
+CREATE DATABASE
+CREATE DATABASE
+CREATE SCHEMA
+CREATE TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+CREATE TABLE
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+COMMENT
+CREATE SCHEMA
+CREATE TABLE
+CREATE INDEX
+CREATE FUNCTION
+psql:zaka/backend/Zaka.Api/Sql/02_plataforma.sql:22: NOTICE:  trigger "eventos_somente_inclusao" for relation "plataforma.eventos" does not exist, skipping
+DROP TRIGGER
+CREATE TRIGGER
+CREATE TABLE
+CREATE TABLE
+The template "Class Library" was created successfully.
+
+Processing post-creation actions...
+Restoring /tmp/gerador/Gerador.csproj:
+  Determining projects to restore...
+  Restored /tmp/gerador/Gerador.csproj (in 55 ms).
+Restore succeeded.
+
+
+info : X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/11.0.101/trustedroots/codesignctl.pem'.
+info : X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/11.0.101/trustedroots/timestampctl.pem'.
+info : Adding PackageReference for package 'Microsoft.EntityFrameworkCore.Design' into project '/tmp/gerador/Gerador.csproj'.
+info : Restoring packages for /tmp/gerador/Gerador.csproj...
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.design/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.design/index.json 71ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.design/10.0.0/microsoft.entityframeworkcore.design.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.design/10.0.0/microsoft.entityframeworkcore.design.10.0.0.nupkg 4ms
+info :   GET https://api.nuget.org/v3-flatcontainer/humanizer.core/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.relational/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/newtonsoft.json/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencymodel/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/mono.texttemplating/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.abstractions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.framework/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.tasks.core/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp.workspaces/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.utilities.core/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.memory/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.msbuild/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/humanizer.core/index.json 6ms
+info :   GET https://api.nuget.org/v3-flatcontainer/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.relational/index.json 11ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.relational/10.0.0/microsoft.entityframeworkcore.relational.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/index.json 13ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/10.0.0/microsoft.extensions.logging.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencymodel/index.json 14ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencymodel/10.0.0/microsoft.extensions.dependencymodel.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/newtonsoft.json/index.json 17ms
+info :   GET https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp/index.json 18ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp/4.14.0/microsoft.codeanalysis.csharp.4.14.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/mono.texttemplating/index.json 21ms
+info :   GET https://api.nuget.org/v3-flatcontainer/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.framework/index.json 20ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.utilities.core/index.json 22ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.msbuild/index.json 21ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.framework/17.14.28/microsoft.build.framework.17.14.28.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.msbuild/4.14.0/microsoft.codeanalysis.workspaces.msbuild.4.14.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/humanizer.core/2.14.1/humanizer.core.2.14.1.nupkg 18ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.relational/10.0.0/microsoft.entityframeworkcore.relational.10.0.0.nupkg 13ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.memory/index.json 24ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.utilities.core/17.14.28/microsoft.build.utilities.core.17.14.28.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/10.0.0/microsoft.extensions.logging.10.0.0.nupkg 12ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.abstractions/index.json 25ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp.workspaces/index.json 21ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.abstractions/10.0.0/microsoft.extensions.configuration.abstractions.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp.workspaces/4.14.0/microsoft.codeanalysis.csharp.workspaces.4.14.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.memory/10.0.0/microsoft.extensions.caching.memory.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.utilities.core/17.14.28/microsoft.build.utilities.core.17.14.28.nupkg 2ms
+info :   OK https://api.nuget.org/v3-flatcontainer/newtonsoft.json/13.0.3/newtonsoft.json.13.0.3.nupkg 12ms
+info :   OK https://api.nuget.org/v3-flatcontainer/mono.texttemplating/3.0.0/mono.texttemplating.3.0.0.nupkg 7ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp/4.14.0/microsoft.codeanalysis.csharp.4.14.0.nupkg 8ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.memory/10.0.0/microsoft.extensions.caching.memory.10.0.0.nupkg 3ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.csharp.workspaces/4.14.0/microsoft.codeanalysis.csharp.workspaces.4.14.0.nupkg 6ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.tasks.core/index.json 34ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.tasks.core/17.14.28/microsoft.build.tasks.core.17.14.28.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.configuration.abstractions/10.0.0/microsoft.extensions.configuration.abstractions.10.0.0.nupkg 9ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencymodel/10.0.0/microsoft.extensions.dependencymodel.10.0.0.nupkg 21ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.framework/17.14.28/microsoft.build.framework.17.14.28.nupkg 17ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.msbuild/4.14.0/microsoft.codeanalysis.workspaces.msbuild.4.14.0.nupkg 17ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.tasks.core/17.14.28/microsoft.build.tasks.core.17.14.28.nupkg 10ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/index.json 9ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/10.0.0/microsoft.entityframeworkcore.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.common/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.analyzers/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.common/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore/10.0.0/microsoft.entityframeworkcore.10.0.0.nupkg 6ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.common/index.json 2ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.common/index.json 3ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.common/4.14.0/microsoft.codeanalysis.workspaces.common.4.14.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.common/4.14.0/microsoft.codeanalysis.common.4.14.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.analyzers/index.json 5ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition/index.json 5ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition/9.0.0/system.composition.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.analyzers/3.11.0/microsoft.codeanalysis.analyzers.3.11.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.workspaces.common/4.14.0/microsoft.codeanalysis.workspaces.common.4.14.0.nupkg 2ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.analyzers/3.11.0/microsoft.codeanalysis.analyzers.3.11.0.nupkg 5ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.codeanalysis.common/4.14.0/microsoft.codeanalysis.common.4.14.0.nupkg 11ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition/9.0.0/system.composition.9.0.0.nupkg 14ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.formats.nrbf/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.codedom/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.net.stringtools/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.windows.extensions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.permissions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.resources.extensions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.diagnostics.eventlog/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/system.formats.nrbf/index.json 3ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.formats.nrbf/9.0.0/system.formats.nrbf.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.permissions/index.json 3ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/index.json 5ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.permissions/9.0.0/system.security.permissions.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.utilities.core/17.7.2/microsoft.build.utilities.core.17.7.2.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.codedom/index.json 7ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.framework/17.7.2/microsoft.build.framework.17.7.2.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/9.0.0/microsoft.extensions.logging.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build.tasks.core/17.7.2/microsoft.build.tasks.core.17.7.2.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.codedom/9.0.0/system.codedom.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.codedom/7.0.0/system.codedom.7.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/9.0.0/system.security.cryptography.pkcs.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/7.0.2/system.security.cryptography.pkcs.7.0.2.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/index.json 44ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.codedom/6.0.0/system.codedom.6.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.windows.extensions/index.json 47ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/9.0.0/microsoft.extensions.primitives.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.net.stringtools/index.json 74ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.windows.extensions/9.0.0/system.windows.extensions.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.formats.nrbf/9.0.0/system.formats.nrbf.9.0.0.nupkg 72ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.net.stringtools/17.14.28/microsoft.net.stringtools.17.14.28.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.diagnostics.eventlog/index.json 104ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/index.json 100ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.permissions/9.0.0/system.security.permissions.9.0.0.nupkg 149ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/index.json 158ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/index.json 155ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.resources.extensions/index.json 156ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/index.json 155ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/index.json 150ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/index.json 156ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.framework/17.7.2/microsoft.build.framework.17.7.2.nupkg 149ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.tasks.core/17.7.2/microsoft.build.tasks.core.17.7.2.nupkg 148ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging/9.0.0/microsoft.extensions.logging.9.0.0.nupkg 151ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build/index.json 149ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.codedom/9.0.0/system.codedom.9.0.0.nupkg 116ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.codedom/7.0.0/system.codedom.7.0.0.nupkg 117ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.diagnostics.eventlog/9.0.0/system.diagnostics.eventlog.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/9.0.0/microsoft.extensions.primitives.9.0.0.nupkg 91ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/7.0.2/system.security.cryptography.pkcs.7.0.2.nupkg 119ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.windows.extensions/9.0.0/system.windows.extensions.9.0.0.nupkg 90ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.codedom/6.0.0/system.codedom.6.0.0.nupkg 118ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.net.stringtools/17.14.28/microsoft.net.stringtools.17.14.28.nupkg 61ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.diagnostics.eventlog/9.0.0/system.diagnostics.eventlog.9.0.0.nupkg 4ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/9.0.0/system.security.cryptography.pkcs.9.0.0.nupkg 122ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/9.0.0/system.security.cryptography.xml.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/9.0.0/microsoft.extensions.logging.abstractions.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/7.0.1/system.security.cryptography.xml.7.0.1.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/9.0.0/system.security.cryptography.protecteddata.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.resources.extensions/9.0.0/system.resources.extensions.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/9.0.0/system.configuration.configurationmanager.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/9.0.0/microsoft.extensions.dependencyinjection.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.analyzers/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/9.0.0/microsoft.extensions.options.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/9.0.0/microsoft.extensions.logging.abstractions.9.0.0.nupkg 3ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/10.0.0/microsoft.extensions.dependencyinjection.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/7.0.1/system.security.cryptography.xml.7.0.1.nupkg 3ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/10.0.0/microsoft.extensions.primitives.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/10.0.0/microsoft.extensions.options.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/9.0.0/microsoft.extensions.dependencyinjection.9.0.0.nupkg 3ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.xml/9.0.0/system.security.cryptography.xml.9.0.0.nupkg 5ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.abstractions/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.typedparts/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/10.0.0/microsoft.extensions.logging.abstractions.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.resources.extensions/9.0.0/system.resources.extensions.9.0.0.nupkg 4ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.hosting/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.attributedmodel/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.build/17.7.2/microsoft.build.17.7.2.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.convention/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.runtime/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build.utilities.core/17.7.2/microsoft.build.utilities.core.17.7.2.nupkg 172ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.abstractions/index.json 2ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/10.0.0/microsoft.extensions.options.10.0.0.nupkg 4ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection/10.0.0/microsoft.extensions.dependencyinjection.10.0.0.nupkg 4ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.primitives/10.0.0/microsoft.extensions.primitives.10.0.0.nupkg 5ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.options/9.0.0/microsoft.extensions.options.9.0.0.nupkg 7ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.attributedmodel/index.json 6ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/index.json 8ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.analyzers/index.json 9ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/index.json 8ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.logging.abstractions/10.0.0/microsoft.extensions.logging.abstractions.10.0.0.nupkg 9ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.build/17.7.2/microsoft.build.17.7.2.nupkg 10ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.runtime/index.json 9ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/9.0.0/system.configuration.configurationmanager.9.0.0.nupkg 14ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.abstractions/10.0.0/microsoft.extensions.caching.abstractions.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.analyzers/10.0.0/microsoft.entityframeworkcore.analyzers.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/10.0.0/microsoft.entityframeworkcore.abstractions.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/10.0.0/microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.runtime/9.0.0/system.composition.runtime.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.convention/index.json 11ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.convention/9.0.0/system.composition.convention.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.typedparts/index.json 15ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.attributedmodel/9.0.0/system.composition.attributedmodel.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.caching.abstractions/10.0.0/microsoft.extensions.caching.abstractions.10.0.0.nupkg 2ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.typedparts/9.0.0/system.composition.typedparts.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/10.0.0/microsoft.extensions.dependencyinjection.abstractions.10.0.0.nupkg 6ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.typedparts/9.0.0/system.composition.typedparts.9.0.0.nupkg 4ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.hosting/index.json 23ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.analyzers/10.0.0/microsoft.entityframeworkcore.analyzers.10.0.0.nupkg 10ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.composition.hosting/9.0.0/system.composition.hosting.9.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.hosting/9.0.0/system.composition.hosting.9.0.0.nupkg 2ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.convention/9.0.0/system.composition.convention.9.0.0.nupkg 18ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.protecteddata/9.0.0/system.security.cryptography.protecteddata.9.0.0.nupkg 39ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.attributedmodel/9.0.0/system.composition.attributedmodel.9.0.0.nupkg 21ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.composition.runtime/9.0.0/system.composition.runtime.9.0.0.nupkg 61ms
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.entityframeworkcore.abstractions/10.0.0/microsoft.entityframeworkcore.abstractions.10.0.0.nupkg 62ms
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/9.0.0/microsoft.extensions.dependencyinjection.abstractions.9.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/microsoft.net.stringtools/17.7.2/microsoft.net.stringtools.17.7.2.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.reflection.metadataloadcontext/index.json
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.permissions/7.0.0/system.security.permissions.7.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/7.0.0/system.configuration.configurationmanager.7.0.0.nupkg
+info :   GET https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/7.0.0/system.security.cryptography.pkcs.7.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.net.stringtools/17.7.2/microsoft.net.stringtools.17.7.2.nupkg 3ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.cryptography.pkcs/7.0.0/system.security.cryptography.pkcs.7.0.0.nupkg 2ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.reflection.metadataloadcontext/index.json 4ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.security.permissions/7.0.0/system.security.permissions.7.0.0.nupkg 5ms
+info :   GET https://api.nuget.org/v3-flatcontainer/system.reflection.metadataloadcontext/7.0.0/system.reflection.metadataloadcontext.7.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/microsoft.extensions.dependencyinjection.abstractions/9.0.0/microsoft.extensions.dependencyinjection.abstractions.9.0.0.nupkg 6ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.configuration.configurationmanager/7.0.0/system.configuration.configurationmanager.7.0.0.nupkg 12ms
+info :   OK https://api.nuget.org/v3-flatcontainer/system.reflection.metadataloadcontext/7.0.0/system.reflection.metadataloadcontext.7.0.0.nupkg 8ms
+info : Installed Microsoft.Extensions.Primitives 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.primitives/10.0.0 with content hash inRnbpCS0nwO/RuoZIAqxQUuyjaknOOnCEZB55KSMMjRhl0RQDttSmLSGsUJN3RQ3ocf5NDLFd2mOQViHqMK5w==.
+info : Installed Microsoft.Build.Framework 17.14.28 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build.framework/17.14.28 with content hash wRcyTzGV0LRAtFdrddtioh59Ky4/zbvyraP0cQkDzRSRkhgAQb0K88D/JNC6VHLIXanRi3mtV1jU0uQkBwmiVg==.
+info : Installed System.Composition.Hosting 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.composition.hosting/9.0.0 with content hash OFqSeFeJYr7kHxDfaViGM1ymk7d4JxK//VSoNF9Ux0gpqkLsauDZpu89kTHHNdCWfSljbFcvAafGyBoY094btQ==.
+info : Installed Microsoft.Extensions.Logging 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.logging/10.0.0 with content hash BStFkd5CcnEtarlcgYDBcFzGYCuuNMzPs02wN3WBsOFoYIEmYoUdAiU+au6opzoqfTYJsMTW00AeqDdnXH2CvA==.
+info : Installed Microsoft.Extensions.DependencyInjection 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.dependencyinjection/10.0.0 with content hash f0RBabswJq+gRu5a+hWIobrLWiUYPKMhCD9WO3sYBAdSy3FFH14LMvLVFZc2kPSCimBLxSuitUhsd6tb0TAY6A==.
+info : Installed System.Configuration.ConfigurationManager 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.configuration.configurationmanager/9.0.0 with content hash PdkuMrwDhXoKFo/JxISIi9E8L+QGn9Iquj2OKDWHB6Y/HnUOuBouF7uS3R4Hw3FoNmwwMo6hWgazQdyHIIs27A==.
+info : Installed System.Formats.Nrbf 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.formats.nrbf/9.0.0 with content hash F/6tNE+ckmdFeSQAyQo26bQOqfPFKEfZcuqnp4kBE6/7jP26diP+QTHCJJ6vpEfaY6bLy+hBLiIQUSxSmNwLkA==.
+info : Installed System.Resources.Extensions 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.resources.extensions/9.0.0 with content hash tvhuT1D2OwPROdL1kRWtaTJliQo0WdyhvwDpd8RM997G7m3Hya5nhbYhNTS75x6Vu+ypSOgL5qxDCn8IROtCxw==.
+info : Installed Microsoft.Extensions.Logging.Abstractions 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.logging.abstractions/9.0.0 with content hash g0UfujELzlLbHoVG8kPKVBaW470Ewi+jnptGS9KUi6jcb+k2StujtK3m26DFSGGwQ/+bVgZfsWqNzlP6YOejvw==.
+info : Installed Microsoft.Extensions.Configuration.Abstractions 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.configuration.abstractions/10.0.0 with content hash d2kDKnCsJvY7mBVhcjPSp9BkJk48DsaHPg5u+Oy4f8XaOqnEedRy/USyvnpHL92wpJ6DrTPy7htppUUzskbCXQ==.
+info : Installed Mono.TextTemplating 3.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/mono.texttemplating/3.0.0 with content hash YqueG52R/Xej4VVbKuRIodjiAhV0HR/XVbLbNrJhCZnzjnSjgMJ/dCdV0akQQxavX6hp/LC6rqLGLcXeQYU7XA==.
+info : Installed Microsoft.EntityFrameworkCore 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.entityframeworkcore/10.0.0 with content hash hHa2amRjMyBLUH/KTML6FgIAhZ0VFYkhCKwWEax0rO6iNeM1P5MflyeQLE5dniSIOZHc3Oqyv5UIyTFO4e1Auw==.
+info : Installed Microsoft.Extensions.Primitives 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.primitives/9.0.0 with content hash N3qEBzmLMYiASUlKxxFIISP4AiwuPTHF5uCh+2CWSwwzAJiIYx0kBJsS30cp1nvhSySFAVi30jecD307jV+8Kg==.
+info : Installed Microsoft.Extensions.DependencyInjection.Abstractions 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/10.0.0 with content hash L3AdmZ1WOK4XXT5YFPEwyt0ep6l8lGIPs7F5OOBZc77Zqeo01Of7XXICy47628sdVl0v/owxYJTe86DTgFwKCA==.
+info : Installed Microsoft.CodeAnalysis.Workspaces.Common 4.14.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.codeanalysis.workspaces.common/4.14.0 with content hash wNVK9JrqjqDC/WgBUFV6henDfrW87NPfo98nzah/+M/G1D6sBOPtXwqce3UQNn+6AjTnmkHYN1WV9XmTlPemTw==.
+info : Installed Microsoft.EntityFrameworkCore.Abstractions 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.entityframeworkcore.abstractions/10.0.0 with content hash C+TT9k7f1GQ8agOfV512K9iwrzi76RXVSDiLx+iWC9pz3QhEpSF1Dyk+FpVvd8ULQ+rqymfM8KQ7g48ttQVyMg==.
+info : Installed Microsoft.Extensions.Caching.Abstractions 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.caching.abstractions/10.0.0 with content hash Zcoy6H9mSoGyvr7UvlGokEZrlZkcPCICPZr8mCsSt9U/N8eeCwCXwKF5bShdA66R0obxBCwP4AxomQHvVkC/uA==.
+info : Installed Microsoft.Extensions.Options 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.options/9.0.0 with content hash y2146b3jrPI3Q0lokKXdKLpmXqakYbDIPDV6r3M8SqvSf45WwOTzkyfDpxnZXJsJQEpAsAqjUq5Pu8RCJMjubg==.
+info : Installed Microsoft.CodeAnalysis.Workspaces.MSBuild 4.14.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.codeanalysis.workspaces.msbuild/4.14.0 with content hash YU7Sguzm1Cuhi2U6S0DRKcVpqAdBd2QmatpyE0KqYMJogJ9E27KHOWGUzAOjsyjAM7sNaUk+a8VPz24knDseFw==.
+info : Installed Microsoft.EntityFrameworkCore.Analyzers 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.entityframeworkcore.analyzers/10.0.0 with content hash TxHQq0kn0tpYs2ljeRl8jtmWk720B0nteqI6mAZM77HWJpYT9Zj8SkkBBlj8K3Yeq18a6NBjz6YutE+shEk4Ag==.
+info : Installed System.Composition.Convention 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.composition.convention/9.0.0 with content hash +vuqVP6xpi582XIjJi6OCsIxuoTZfR0M7WWufk3uGDeCl3wGW6KnpylUJ3iiXdPByPE0vR5TjJgR6hDLez4FQg==.
+info : Installed Microsoft.NET.StringTools 17.14.28 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.net.stringtools/17.14.28 with content hash DMIeWDlxe0Wz0DIhJZ2FMoGQAN2yrGZOi5jjFhRYHWR5ONd0CS6IpAHlRnA7uA/5BF+BADvgsETxW2XrPiFc1A==.
+info : Installed System.Security.Cryptography.ProtectedData 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.cryptography.protecteddata/9.0.0 with content hash CJW+x/F6fmRQ7N6K8paasTw9PDZp4t7G76UjGNlSDgoHPF0h08vTzLYbLZpOLEJSg35d5wy2jCXGo84EN05DpQ==.
+info : Installed System.CodeDom 6.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.codedom/6.0.0 with content hash CPc6tWO1LAer3IzfZufDBRL+UZQcj5uS207NHALQzP84Vp/z6wF0Aa0YZImOQY8iStY0A2zI/e3ihKNPfUm8XA==.
+info : Installed Microsoft.EntityFrameworkCore.Design 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.entityframeworkcore.design/10.0.0 with content hash R7BeFniEpBrHw8kKVtWiMG4PRAwJ4K1RZoQWB32Ak8ws3uvYH98DVp9Y2UBUgbwY5lR9wPlrxp7P3GGDQ7LUSQ==.
+info : Installed Microsoft.Extensions.DependencyInjection 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.dependencyinjection/9.0.0 with content hash MCPrg7v3QgNMr0vX4vzRXvkNGgLg8vKWX0nKCWUxu2uPyMsaRgiRc1tHBnbTcfJMhMKj2slE/j2M9oGkd25DNw==.
+info : Installed Microsoft.Build.Utilities.Core 17.7.2 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build.utilities.core/17.7.2 with content hash soXfaIBW904uEP6WTDv7EbiT0vRfBdNIcqOOEOfyy27WEa8DaXVPQJYSlsDGycS7uTnYU8vlROJbbmlCTBL7hg==.
+info : Installed Microsoft.NET.StringTools 17.7.2 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.net.stringtools/17.7.2 with content hash GDm2qPXJeWR4FSwY90zYZ+Wd0CN4FE+Nu2F57Vu8avatMzNQxV9WaVEBZFKbT4JLhNcXKc0CKBO50oVoRJR5BQ==.
+info : Installed Microsoft.Extensions.DependencyInjection.Abstractions 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.dependencyinjection.abstractions/9.0.0 with content hash +6f2qv2a3dLwd5w6JanPIPs47CxRbnk+ZocMJUhv9NxP88VlOcJYZs9jY+MYSjxvady08bUZn6qgiNh7DadGgg==.
+info : Installed Microsoft.CodeAnalysis.CSharp.Workspaces 4.14.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.codeanalysis.csharp.workspaces/4.14.0 with content hash QkgCEM4qJo6gdtblXtNgHqtykS61fxW+820hx5JN6n9DD4mQtqNB+6fPeJ3GQWg6jkkGz6oG9yZq7H3Gf0zwYw==.
+info : Installed System.Composition 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.composition/9.0.0 with content hash 3Djj70fFTraOarSKmRnmRy/zm4YurICm+kiCtI0dYRqGJnLX6nJ+G3WYuFJ173cAPax/gh96REcbNiVqcrypFQ==.
+info : Installed Microsoft.Extensions.Options 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.options/10.0.0 with content hash 8oCAgXOow5XDrY9HaXX1QmH3ORsyZO/ANVHBlhLyCeWTH5Sg4UuqZeOTWJi6484M+LqSx0RqQXDJtdYy2BNiLQ==.
+info : Installed Humanizer.Core 2.14.1 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/humanizer.core/2.14.1 with content hash lQKvtaTDOXnoVJ20ibTuSIOf2i0uO0MPbDhd1jm238I+U/2ZnRENj0cktKZhtchBMtCUSRQ5v4xBCUbKNmyVMw==.
+info : Installed System.CodeDom 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.codedom/9.0.0 with content hash oTE5IfuMoET8yaZP/vdvy9xO47guAv/rOhe4DODuFBN3ySprcQOlXqO3j+e/H/YpKKR5sglrxRaZ2HYOhNJrqA==.
+info : Installed System.Security.Cryptography.Pkcs 7.0.2 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.cryptography.pkcs/7.0.2 with content hash xhFNJOcQSWhpiVGLLBQYoxAltQSQVycMkwaX1z7I7oEdT9Wr0HzSM1yeAbfoHaERIYd5s6EpLSOLs2qMchSKlA==.
+info : Installed System.Composition.TypedParts 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.composition.typedparts/9.0.0 with content hash aRZlojCCGEHDKqh43jaDgaVpYETsgd7Nx4g1zwLKMtv4iTo0627715ajEFNpEEBTgLmvZuv8K0EVxc3sM4NWJA==.
+info : Installed Microsoft.Build.Framework 17.7.2 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build.framework/17.7.2 with content hash F+SglYQv6ij5RK4Bmd1X4q01E2ry4M8/huTIZ/1Vk7ZoxdT2J3vmV23cnJZsA/ZLunOTv3B905TU5J1eFmWNPw==.
+info : Installed System.Security.Cryptography.Xml 7.0.1 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.cryptography.xml/7.0.1 with content hash MCxBCtH0GrDuvU63ZODwQHQZPchb24pUAX3MfZ6b13qg246ZD10PRdOvay8C9HBPfCXkymUNwFPEegud7ax2zg==.
+info : Installed System.Security.Cryptography.Pkcs 7.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.cryptography.pkcs/7.0.0 with content hash mjUbEXkR6DYRef6dnEYKdfec9otcAkibExL+1f9hmbGlWIUyaCnS3Y3oGZEet38waXmuY1ORE8vgv4sgD5nMYg==.
+info : Installed System.Diagnostics.EventLog 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.diagnostics.eventlog/9.0.0 with content hash qd01+AqPhbAG14KtdtIqFk+cxHQFZ/oqRSCoxU1F+Q6Kv0cl726sl7RzU9yLFGd4BUOKdN4XojXF0pQf/R6YeA==.
+info : Installed System.Composition.Runtime 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.composition.runtime/9.0.0 with content hash w1HOlQY1zsOWYussjFGZCEYF2UZXgvoYnS94NIu2CBnAGMbXFAX8PY8c92KwUItPmowal68jnVLBCzdrWLeEKA==.
+info : Installed System.Windows.Extensions 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.windows.extensions/9.0.0 with content hash U9msthvnH2Fsw7xwAvIhNHOdnIjOQTwOc8Vd0oGOsiRcGMGoBFlUD6qtYawRUoQdKH9ysxesZ9juFElt1Jw/7A==.
+info : Installed Microsoft.Extensions.Caching.Memory 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.caching.memory/10.0.0 with content hash krK19MKp0BNiR9rpBDW7PKSrTMLVlifS9am3CVc4O1Jq6GWz0o4F+sw5OSL4L3mVd56W8l6JRgghUa2KB51vOw==.
+info : Installed Microsoft.Extensions.DependencyModel 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.dependencymodel/10.0.0 with content hash RFYJR7APio/BiqdQunRq6DB+nDB6nc2qhHr77mlvZ0q0BT8PubMXN7XicmfzCbrDE/dzhBnUKBRXLTcqUiZDGg==.
+info : Installed System.Security.Permissions 7.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.permissions/7.0.0 with content hash Vmp0iRmCEno9BWiskOW5pxJ3d9n+jUqKxvX4GhLwFhnQaySZmBN2FuC0N5gjFHgyFMUjC5sfIJ8KZfoJwkcMmA==.
+info : Installed System.Security.Cryptography.Xml 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.cryptography.xml/9.0.0 with content hash GQZn5wFd+pyOfwWaCbqxG7trQ5ox01oR8kYgWflgtux4HiUNihGEgG2TktRWyH+9bw7NoEju1D41H/upwQeFQw==.
+info : Installed Microsoft.Extensions.Logging 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.logging/9.0.0 with content hash crjWyORoug0kK7RSNJBTeSE6VX8IQgLf3nUpTB9m62bPXp/tzbnOsnbe8TXEG0AASNaKZddnpHKw7fET8E++Pg==.
+info : Installed System.Reflection.MetadataLoadContext 7.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.reflection.metadataloadcontext/7.0.0 with content hash z9PvtMJra5hK8n+g0wmPtaG7HQRZpTmIPRw5Z0LEemlcdQMHuTD5D7OAY/fZuuz1L9db++QOcDF0gJTLpbMtZQ==.
+info : Installed System.Configuration.ConfigurationManager 7.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.configuration.configurationmanager/7.0.0 with content hash WvRUdlL1lB0dTRZSs5XcQOd5q9MYNk90GkbmRmiCvRHThWiojkpGqWdmEDJdXyHbxG/BhE5hmVbMfRLXW9FJVA==.
+info : Installed System.Security.Cryptography.Pkcs 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.cryptography.pkcs/9.0.0 with content hash 8tluJF8w9si+2yoHeL8rgVJS6lKvWomTDC8px65Z8MCzzdME5eaPtEQf4OfVGrAxB5fW93ncucy1+221O9EQaw==.
+info : Installed Microsoft.Build.Tasks.Core 17.14.28 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build.tasks.core/17.14.28 with content hash jk3O0tXp9QWPXhLJ7Pl8wm/eGtGgA1++vwHGWEmnwMU6eP//ghtcCUpQh9CQMwEKGDnH0aJf285V1s8yiSlKfQ==.
+info : Installed Microsoft.Build 17.7.2 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build/17.7.2 with content hash AmWnumxsMiRycFfE3kq/XnFFTAoPpCWl3UuiKQWCa5Z0+hBKVoiydzS2iXJGd3x+jry+qaTR9GzoezjV9NFT5A==.
+info : Installed System.Composition.AttributedModel 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.composition.attributedmodel/9.0.0 with content hash iri00l/zIX9g4lHMY+Nz0qV1n40+jFYAmgsaiNn16xvt2RDwlqByNG4wgblagnDYxm3YSQQ0jLlC/7Xlk9CzyA==.
+info : Installed Microsoft.Extensions.Logging.Abstractions 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.extensions.logging.abstractions/10.0.0 with content hash FU/IfjDfwaMuKr414SSQNTIti/69bHEMb+QKrskRb26oVqpx3lNFXMjs/RC9ZUuhBhcwDM2BwOgoMw+PZ+beqQ==.
+info : Installed Newtonsoft.Json 13.0.3 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/newtonsoft.json/13.0.3 with content hash HrC5BXdl00IP9zeV+0Z848QWPAoCr9P3bDEZguI+gkLcBKAOxix/tLEAAHC+UvDNPv4a2d18lOReHMOagPa+zQ==.
+info : Installed System.CodeDom 7.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.codedom/7.0.0 with content hash GLltyqEsE5/3IE+zYRP5sNa1l44qKl9v+bfdMcwg+M9qnQf47wK3H0SUR/T+3N4JEQXF3vV4CSuuo0rsg+nq2A==.
+info : Installed System.Security.Permissions 9.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/system.security.permissions/9.0.0 with content hash H2VFD4SFVxieywNxn9/epb63/IOcPPfA0WOtfkljzNfu7GCcHIBQNuwP6zGCEIi7Ci/oj8aLPUNK9sYImMFf4Q==.
+info : Installed Microsoft.EntityFrameworkCore.Relational 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.entityframeworkcore.relational/10.0.0 with content hash A3MX1ee7RDxWCUdx/KqP+74fbksz0UIhkVZh56YHvbPkEKsffCXgHU3LGkRDwqR/MrBNWLCWC/IVX79tzM30ZA==.
+info : Installed Microsoft.Build.Tasks.Core 17.7.2 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build.tasks.core/17.7.2 with content hash CmI+mDQ44GWVv0mxFcGYlvek838kK3PgNvXPo/1/Q5/Tc97tajO611uZAj2wNfwJ1kjsCef2Mza4d+SVSyd3Mg==.
+info : Installed Microsoft.Build.Utilities.Core 17.14.28 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.build.utilities.core/17.14.28 with content hash rhSdPo8QfLXXWM+rY0x0z1G4KK4ZhMoIbHROyDj8MUBFab9nvHR0NaMnjzOgXldhmD2zi2ir8d6xCatNzlhF5g==.
+info : Installed Microsoft.CodeAnalysis.Common 4.14.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.codeanalysis.common/4.14.0 with content hash PC3tuwZYnC+idaPuoC/AZpEdwrtX7qFpmnrfQkgobGIWiYmGi5MCRtl5mx6QrfMGQpK78X2lfIEoZDLg/qnuHg==.
+info : Installed Microsoft.CodeAnalysis.CSharp 4.14.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.codeanalysis.csharp/4.14.0 with content hash 568a6wcTivauIhbeWcCwfWwIn7UV7MeHEBvFB2uzGIpM2OhJ4eM/FZ8KS0yhPoNxnSpjGzz7x7CIjTxhslojQA==.
+info : Installed Microsoft.CodeAnalysis.Analyzers 3.11.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/microsoft.codeanalysis.analyzers/3.11.0 with content hash v/EW3UE8/lbEYHoC2Qq7AR/DnmvpgdtAMndfQNmpuIMx/Mto8L5JnuCfdBYtgvalQOtfNCnxFejxuRrryvUTsg==.
+info :   GET https://api.nuget.org/v3/vulnerabilities/index.json
+info :   OK https://api.nuget.org/v3/vulnerabilities/index.json 27ms
+info :   GET https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/vulnerability.base.json
+info :   GET https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/2026.12.21.09.24.14/vulnerability.update.json
+info :   OK https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/2026.12.21.09.24.14/vulnerability.update.json 27ms
+info :   OK https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/vulnerability.base.json 29ms
+warn : NU1902: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+warn : NU1903: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-23rf-6693-g89p
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6588-8gv4-xfgh
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-7hqp-7c5m-4vq6
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-8q5v-6pqq-x66h
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-c399-9853-6jmj
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-cvvh-rhrc-wg4q
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-g8r8-53c2-pm3f
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mmjf-rqrv-855v
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r955-8q5j-3h83
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf
+info : Package 'Microsoft.EntityFrameworkCore.Design' is compatible with all the specified frameworks in project '/tmp/gerador/Gerador.csproj'.
+info : PackageReference for package 'Microsoft.EntityFrameworkCore.Design' version '10.0.0' added to file '/tmp/gerador/Gerador.csproj'.
+info : Generating MSBuild file /tmp/gerador/obj/Gerador.csproj.nuget.g.props.
+info : Generating MSBuild file /tmp/gerador/obj/Gerador.csproj.nuget.g.targets.
+info : Writing assets file to disk. Path: /tmp/gerador/obj/project.assets.json
+log  : Restored /tmp/gerador/Gerador.csproj (in 2.62 sec).
+info : X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/11.0.101/trustedroots/codesignctl.pem'.
+info : X.509 certificate chain validation will use the fallback certificate bundle at '/usr/share/dotnet/sdk/11.0.101/trustedroots/timestampctl.pem'.
+info : Adding PackageReference for package 'Npgsql.EntityFrameworkCore.PostgreSQL' into project '/tmp/gerador/Gerador.csproj'.
+info : Restoring packages for /tmp/gerador/Gerador.csproj...
+info :   GET https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/index.json 80ms
+info :   GET https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/10.0.0/npgsql.entityframeworkcore.postgresql.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/npgsql.entityframeworkcore.postgresql/10.0.0/npgsql.entityframeworkcore.postgresql.10.0.0.nupkg 3ms
+info :   GET https://api.nuget.org/v3-flatcontainer/npgsql/index.json
+info :   OK https://api.nuget.org/v3-flatcontainer/npgsql/index.json 10ms
+info :   GET https://api.nuget.org/v3-flatcontainer/npgsql/10.0.0/npgsql.10.0.0.nupkg
+info :   OK https://api.nuget.org/v3-flatcontainer/npgsql/10.0.0/npgsql.10.0.0.nupkg 4ms
+info : Installed Npgsql.EntityFrameworkCore.PostgreSQL 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/npgsql.entityframeworkcore.postgresql/10.0.0 with content hash E2+uSWxSB8LdsUVwPaqRWOcGOP92biry2JEwc0KJMdLJF+aZdczeIdEXVwEyv4nSVMQJH0o8tLhyAMiR6VF0lw==.
+info : Installed Npgsql 10.0.0 from https://api.nuget.org/v3/index.json to /home/runner/.nuget/packages/npgsql/10.0.0 with content hash xZAYhPOU2rUIFpV48xsqhCx9vXs6Y+0jX2LCoSEfDFYMw9jtAOUk3iQsCnDLrFIv9NT3JGMihn7nnuZsPKqJmA==.
+info :   CACHE https://api.nuget.org/v3/vulnerabilities/index.json
+info :   CACHE https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/vulnerability.base.json
+info :   CACHE https://api.nuget.org/v3-vulnerabilities/2026.12.12.05.31.20/2026.12.21.09.24.14/vulnerability.update.json
+warn : NU1902: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+warn : NU1903: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-23rf-6693-g89p
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6588-8gv4-xfgh
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-7hqp-7c5m-4vq6
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-8q5v-6pqq-x66h
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-c399-9853-6jmj
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-cvvh-rhrc-wg4q
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-g8r8-53c2-pm3f
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mmjf-rqrv-855v
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r955-8q5j-3h83
+warn : NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf
+info : Package 'Npgsql.EntityFrameworkCore.PostgreSQL' is compatible with all the specified frameworks in project '/tmp/gerador/Gerador.csproj'.
+info : PackageReference for package 'Npgsql.EntityFrameworkCore.PostgreSQL' version '10.0.0' added to file '/tmp/gerador/Gerador.csproj'.
+info : Generating MSBuild file /tmp/gerador/obj/Gerador.csproj.nuget.g.targets.
+info : Writing assets file to disk. Path: /tmp/gerador/obj/project.assets.json
+log  : Restored /tmp/gerador/Gerador.csproj (in 474 ms).
+/tmp/gerador/Gerador.csproj : warning NU1902: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-23rf-6693-g89p
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6588-8gv4-xfgh
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-7hqp-7c5m-4vq6
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-8q5v-6pqq-x66h
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-c399-9853-6jmj
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-cvvh-rhrc-wg4q
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-g8r8-53c2-pm3f
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mmjf-rqrv-855v
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r955-8q5j-3h83
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf
+/tmp/gerador/Gerador.csproj : warning NU1902: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-23rf-6693-g89p
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6588-8gv4-xfgh
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-7hqp-7c5m-4vq6
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-8q5v-6pqq-x66h
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-c399-9853-6jmj
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-cvvh-rhrc-wg4q
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-g8r8-53c2-pm3f
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mmjf-rqrv-855v
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r955-8q5j-3h83
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf
+Build started...
+Build succeeded.
+  Determining projects to restore...
+  Restored /home/runner/work/comissoes/comissoes/zaka/backend/Zaka.Api/Zaka.Api.csproj (in 639 ms).
+  Determining projects to restore...
+  Restored /home/runner/work/comissoes/comissoes/zaka/backend/Zaka.Api/Zaka.Api.csproj (in 171 ms).
+  Restored /home/runner/work/comissoes/comissoes/zaka/tests/ExportSecurity/ExportSecurity.csproj (in 171 ms).
+  Zaka.Api -> /home/runner/work/comissoes/comissoes/zaka/backend/Zaka.Api/bin/Debug/net10.0/Zaka.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:06.80
+Reference `..\..\home\runner\work\comissoes\comissoes\zaka\backend\Zaka.Api\Zaka.Api.csproj` added to the project.
+/tmp/gerador/Gerador.csproj : warning NU1902: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-23rf-6693-g89p
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6588-8gv4-xfgh
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-7hqp-7c5m-4vq6
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-8q5v-6pqq-x66h
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-c399-9853-6jmj
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-cvvh-rhrc-wg4q
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-g8r8-53c2-pm3f
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mmjf-rqrv-855v
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r955-8q5j-3h83
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf
+Build started...
+Build succeeded.
+Done. To undo this action, use 'ef migrations remove'
+=== build estrito ===
+  Zaka.Api -> /home/runner/work/comissoes/comissoes/zaka/backend/Zaka.Api/bin/Debug/net10.0/Zaka.Api.dll
+
+Build succeeded.
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:03.24
+=== aplicar migrations num banco vazio ===
+/tmp/gerador/Gerador.csproj : warning NU1902: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known moderate severity vulnerability, https://github.com/advisories/GHSA-2fmv-rv2c-59x7
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Pkcs' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-846f-f764-76mx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-23rf-6693-g89p
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-37gx-xxp4-5rgx
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-6588-8gv4-xfgh
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-7hqp-7c5m-4vq6
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-8q5v-6pqq-x66h
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-c399-9853-6jmj
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-cvvh-rhrc-wg4q
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-g8r8-53c2-pm3f
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-mmjf-rqrv-855v
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-r955-8q5j-3h83
+/tmp/gerador/Gerador.csproj : warning NU1903: Package 'System.Security.Cryptography.Xml' 9.0.0 has a known high severity vulnerability, https://github.com/advisories/GHSA-w3x6-4m5h-cxqf
+Build started...
+Build succeeded.
+Failed executing DbCommand (15ms) [Parameters=[], CommandType='Text', CommandTimeout='30']
+SELECT "MigrationId", "ProductVersion"
+FROM plataforma.__ef_migrations
+ORDER BY "MigrationId";
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Applying migration '20261221124253_Inicial'.
+Applying migration '20261231000000_RegrasDoBanco'.
+Acquiring an exclusive lock for migration application. See https://aka.ms/efcore-docs-migrations-lock for more information if this takes too long.
+Done.
+=== comparar estrutura: scripts SQL x migrations ===
+HA DIFERENCAS (ver ef-diferencas.txt)
+  Determining projects to restore...
+  Restored /home/runner/work/comissoes/comissoes/zaka/backend/Zaka.Api/Zaka.Api.csproj (in 199 ms).
+  Restored /home/runner/work/comissoes/comissoes/zaka/tests/ExportSecurity/ExportSecurity.csproj (in 199 ms).
+=== FIM OK ===

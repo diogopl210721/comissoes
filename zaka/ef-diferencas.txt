@@ -1,0 +1,15 @@
+9d8
+<     ADD CONSTRAINT eventos_uid_key UNIQUE (uid);
+30d28
+<     ADD CONSTRAINT usuarios_login_key UNIQUE (login);
+366,367d363
+< ALTER TABLE ONLY plataforma.eventos
+< ALTER TABLE ONLY plataforma.usuarios
+614,615c610,613
+< \restrict eEa8aRMnWA2hIqb8mXDB1O3qAQerYDgwEw4Z3gXmuLQ9RdJ6cYxW4NjGoUPMlfN
+< \unrestrict eEa8aRMnWA2hIqb8mXDB1O3qAQerYDgwEw4Z3gXmuLQ9RdJ6cYxW4NjGoUPMlfN
+---
+> CREATE UNIQUE INDEX eventos_uid_key ON plataforma.eventos USING btree (uid);
+> CREATE UNIQUE INDEX usuarios_login_key ON plataforma.usuarios USING btree (login);
+> \restrict a6zGZvbuiqvdXAjmCcTaYc8e3GwxpMm5S9RVE6HkV4hVamrj9p6GY2zddDfVoau
+> \unrestrict a6zGZvbuiqvdXAjmCcTaYc8e3GwxpMm5S9RVE6HkV4hVamrj9p6GY2zddDfVoau
