@@ -1,0 +1,65 @@
+name: gerar-ef
+on:
+  push:
+    branches: [gerar-ef]
+permissions:
+  contents: write
+jobs:
+  ef:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    services:
+      pg:
+        image: postgres:16
+        env: { POSTGRES_PASSWORD: postgres }
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 10
+    env:
+      PGPASSWORD: postgres
+      CS: Host=localhost;Username=postgres;Password=postgres
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with: { dotnet-version: '10.0.x' }
+      - name: Gerar modelo e migration
+        shell: bash
+        run: |
+          set -o pipefail
+          L=$PWD/zaka/ef-log.txt; : > $L
+          {
+          dotnet tool install --global dotnet-ef --version '10.*'
+          export PATH="$PATH:$HOME/.dotnet/tools"
+          psql -h localhost -U postgres -c "create database modelo" -c "create database ef"
+          psql -h localhost -U postgres -d modelo -v ON_ERROR_STOP=1 -f zaka/backend/Zaka.Api/Sql/01_entrada.sql -f zaka/backend/Zaka.Api/Sql/02_plataforma.sql
+          mkdir /tmp/gerador && cd /tmp/gerador
+          dotnet new classlib -f net10.0 -n Gerador -o . 
+          dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.0
+          dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.0
+          dotnet ef dbcontext scaffold "$CS;Database=modelo" Npgsql.EntityFrameworkCore.PostgreSQL --schema entrada --schema plataforma \
+            --context ComissoesDb --namespace Zaka.Api.Features.Dados.Modelo --context-namespace Zaka.Api.Features.Dados.Modelo \
+            --output-dir Modelo --no-onconfiguring --force
+          cp Modelo/*.cs $GITHUB_WORKSPACE/zaka/backend/Zaka.Api/Features/Dados/Modelo/
+          cd $GITHUB_WORKSPACE/zaka
+          rm -f backend/Zaka.Api/packages.lock.json tests/ExportSecurity/packages.lock.json
+          dotnet restore backend/Zaka.Api --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
+          dotnet restore tests/ExportSecurity --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
+          dotnet build backend/Zaka.Api --no-restore -p:TreatWarningsAsErrors=false
+          dotnet ef migrations add Inicial --project backend/Zaka.Api --output-dir Migrations --no-build -- 2>&1 || dotnet ef migrations add Inicial --project backend/Zaka.Api --output-dir Migrations
+          echo "=== build estrito ==="
+          dotnet build backend/Zaka.Api --no-restore
+          echo "=== aplicar migrations num banco vazio ==="
+          DB_URL="$CS;Database=ef" dotnet ef database update --project backend/Zaka.Api
+          echo "=== comparar estrutura: scripts SQL x migrations ==="
+          pg_dump -h localhost -U postgres --schema-only --no-owner -n entrada -n plataforma modelo | grep -v '^--' | grep -v '^SET\|^SELECT pg_catalog' | sed '/^$/d' | sort > /tmp/a.sql
+          pg_dump -h localhost -U postgres --schema-only --no-owner -n entrada -n plataforma -T 'plataforma.__ef_migrations' ef | grep -v '^--' | grep -v '^SET\|^SELECT pg_catalog' | sed '/^$/d' | sort > /tmp/b.sql
+          diff /tmp/a.sql /tmp/b.sql > ef-diferencas.txt && echo "ESTRUTURA IDENTICA" || echo "HA DIFERENCAS (ver ef-diferencas.txt)"
+          dotnet restore tests/ExportSecurity --configfile NuGet.Config --locked-mode
+          echo "=== FIM OK ==="
+          } 2>&1 | tee -a $L
+      - name: Salvar no branch
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A zaka
+          git commit -m "EF Core: modelo, migration inicial e lockfiles gerados" || echo nada
+          git push
