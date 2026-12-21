@@ -38,7 +38,7 @@ jobs:
           dotnet ef dbcontext scaffold "$CS;Database=modelo" Npgsql.EntityFrameworkCore.PostgreSQL --schema entrada --schema plataforma \
             --context ComissoesDb --namespace Zaka.Api.Features.Dados.Modelo --context-namespace Zaka.Api.Features.Dados.Modelo \
             --output-dir Modelo --no-onconfiguring --force
-          cp Modelo/*.cs $GITHUB_WORKSPACE/zaka/backend/Zaka.Api/Features/Dados/Modelo/
+          cp Modelo/*.cs $GITHUB_WORKSPACE/zaka/backend/Zaka.Api/Features/Dados/Modelo/ && rm -rf Modelo
           cd $GITHUB_WORKSPACE/zaka
           rm -f backend/Zaka.Api/packages.lock.json tests/ExportSecurity/packages.lock.json
           dotnet restore backend/Zaka.Api --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
@@ -46,11 +46,11 @@ jobs:
           dotnet build backend/Zaka.Api --no-restore -p:TreatWarningsAsErrors=false
           # A ferramenta de design do EF fica só no gerador (startup), fora da API.
           dotnet add /tmp/gerador/Gerador.csproj reference $PWD/backend/Zaka.Api/Zaka.Api.csproj
-          dotnet ef migrations add Inicial --project backend/Zaka.Api --startup-project /tmp/gerador --output-dir Migrations
+          dotnet ef migrations add Inicial --project backend/Zaka.Api --startup-project /tmp/gerador --context ComissoesDb --output-dir Migrations
           echo "=== build estrito ==="
           dotnet build backend/Zaka.Api --no-restore
           echo "=== aplicar migrations num banco vazio ==="
-          DB_URL="$CS;Database=ef" dotnet ef database update --project backend/Zaka.Api --startup-project /tmp/gerador
+          DB_URL="$CS;Database=ef" dotnet ef database update --project backend/Zaka.Api --startup-project /tmp/gerador --context ComissoesDb
           echo "=== comparar estrutura: scripts SQL x migrations ==="
           pg_dump -h localhost -U postgres --schema-only --no-owner -n entrada -n plataforma modelo | grep -v '^--' | grep -v '^SET\|^SELECT pg_catalog' | sed '/^$/d' | sort > /tmp/a.sql
           pg_dump -h localhost -U postgres --schema-only --no-owner -n entrada -n plataforma -T 'plataforma.__ef_migrations' ef | grep -v '^--' | grep -v '^SET\|^SELECT pg_catalog' | sed '/^$/d' | sort > /tmp/b.sql
