@@ -13,10 +13,6 @@
     <!-- Entity Framework Core: modelo das tabelas e migrations (o banco é criado e atualizado por elas). -->
     <PackageReference Include="Microsoft.EntityFrameworkCore" Version="10.0.0" />
     <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.0">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
   </ItemGroup>
   <!-- Só para conferência local sem acesso ao NuGet: dotnet build -p:SemPacotes=true (usa o psql). -->
   <PropertyGroup Condition="'$(SemPacotes)' == 'true'">

@@ -44,11 +44,13 @@ jobs:
           dotnet restore backend/Zaka.Api --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
           dotnet restore tests/ExportSecurity --configfile NuGet.Config --force-evaluate -p:NuGetAudit=true -p:NuGetAuditMode=all
           dotnet build backend/Zaka.Api --no-restore -p:TreatWarningsAsErrors=false
-          dotnet ef migrations add Inicial --project backend/Zaka.Api --output-dir Migrations --no-build -- 2>&1 || dotnet ef migrations add Inicial --project backend/Zaka.Api --output-dir Migrations
+          # A ferramenta de design do EF fica só no gerador (startup), fora da API.
+          dotnet add /tmp/gerador/Gerador.csproj reference $PWD/backend/Zaka.Api/Zaka.Api.csproj
+          dotnet ef migrations add Inicial --project backend/Zaka.Api --startup-project /tmp/gerador --output-dir Migrations
           echo "=== build estrito ==="
           dotnet build backend/Zaka.Api --no-restore
           echo "=== aplicar migrations num banco vazio ==="
-          DB_URL="$CS;Database=ef" dotnet ef database update --project backend/Zaka.Api
+          DB_URL="$CS;Database=ef" dotnet ef database update --project backend/Zaka.Api --startup-project /tmp/gerador
           echo "=== comparar estrutura: scripts SQL x migrations ==="
           pg_dump -h localhost -U postgres --schema-only --no-owner -n entrada -n plataforma modelo | grep -v '^--' | grep -v '^SET\|^SELECT pg_catalog' | sed '/^$/d' | sort > /tmp/a.sql
           pg_dump -h localhost -U postgres --schema-only --no-owner -n entrada -n plataforma -T 'plataforma.__ef_migrations' ef | grep -v '^--' | grep -v '^SET\|^SELECT pg_catalog' | sed '/^$/d' | sort > /tmp/b.sql
@@ -60,6 +62,6 @@ jobs:
         if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A zaka
+          git add -A zaka ':!zaka/**/obj/**' ':!zaka/**/bin/**'
           git commit -m "EF Core: modelo, migration inicial e lockfiles gerados" || echo nada
           git push
