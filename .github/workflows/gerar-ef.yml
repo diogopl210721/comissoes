@@ -17,6 +17,7 @@ jobs:
     env:
       PGPASSWORD: postgres
       CS: Host=localhost;Username=postgres;Password=postgres
+      DB_URL: Host=localhost;Username=postgres;Password=postgres;Database=ef
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
