@@ -38,7 +38,7 @@ jobs:
           dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL --version 10.0.0
           dotnet ef dbcontext scaffold "$CS;Database=modelo" Npgsql.EntityFrameworkCore.PostgreSQL --schema entrada --schema plataforma \
             --context ComissoesDb --namespace Zaka.Api.Features.Dados.Modelo --context-namespace Zaka.Api.Features.Dados.Modelo \
-            --output-dir Modelo --no-onconfiguring --force
+            --output-dir Modelo --no-onconfiguring --no-pluralize --force
           cp Modelo/*.cs $GITHUB_WORKSPACE/zaka/backend/Zaka.Api/Features/Dados/Modelo/ && rm -rf Modelo
           cd $GITHUB_WORKSPACE/zaka
           rm -f backend/Zaka.Api/packages.lock.json tests/ExportSecurity/packages.lock.json
